@@ -1,0 +1,432 @@
+/* ==========================================================================
+   SapaHukum — Putaran 25
+   /tentang ultra interaktif, swipe tabs + scroll bar, FAQ, foto latar kartu
+   kategori. FLAT: tanpa gradient dekoratif, tanpa glow.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Swipe tabs: panah, drag, dan scroll bar kustom
+   -------------------------------------------------------------------------- */
+.swipe-wrap {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-2);
+  margin-bottom: var(--s-6);
+}
+
+.swipe-track {
+  cursor: grab;
+  user-select: none;
+}
+
+.swipe-track:active {
+  cursor: grabbing;
+}
+
+.swipe-arrow {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease),
+    opacity var(--dur) var(--ease);
+}
+
+.swipe-arrow:hover:not(:disabled) {
+  background: var(--surface-muted);
+  border-color: var(--green-mid);
+}
+
+.swipe-arrow:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Bar scroll kustom: selalu terlihat, bisa diklik/digeser. */
+.swipe-scrollbar {
+  grid-column: 1 / -1;
+  position: relative;
+  height: 6px;
+  margin-top: var(--s-2);
+  border-radius: var(--r-full);
+  background: var(--border);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.swipe-scrollbar-thumb {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: var(--r-full);
+  background: var(--cta);
+  transition: left 0.12s linear, width 0.12s linear;
+}
+
+@media (max-width: 560px) {
+  .swipe-arrow {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Category card: foto latar dekoratif di balik teks
+   -------------------------------------------------------------------------- */
+.category-tilt {
+  display: grid;
+  min-width: 0;
+  height: 100%;
+}
+
+.category-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: 260px;
+}
+
+/* Foto latar dekoratif: aset lokal dulu, foto stok internet sebagai lapisan
+   cadangan bila aset lokal gagal dimuat (dua lapis background-image). */
+.category-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image: var(--cat-photo), var(--cat-photo-fallback);
+  background-size: cover;
+  background-position: center;
+  opacity: 0.22;
+  transition: opacity 0.35s var(--ease), transform 0.6s var(--ease);
+}
+
+.category-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* Scrim flat: satu warna solid, bukan gradasi. */
+  background: var(--surface);
+  opacity: 0.72;
+  transition: opacity 0.35s var(--ease);
+}
+
+.category-card:hover .category-photo,
+.category-card:focus-within .category-photo {
+  opacity: 0.4;
+  transform: scale(1.04);
+}
+
+.category-card:hover::after,
+.category-card:focus-within::after {
+  opacity: 0.6;
+}
+
+[data-theme='dark'] .category-card::after {
+  background: var(--surface);
+  opacity: 0.78;
+}
+
+[data-theme='dark'] .category-card:hover::after,
+[data-theme='dark'] .category-card:focus-within::after {
+  opacity: 0.66;
+}
+
+/* --------------------------------------------------------------------------
+   3. Tilt 3D generik (kartu kategori & langkah kerja)
+   -------------------------------------------------------------------------- */
+.tilt3d {
+  --t3-rx: 0deg;
+  --t3-ry: 0deg;
+  --t3-x: 50%;
+  --t3-y: 50%;
+  transform: perspective(900px) rotateX(var(--t3-rx)) rotateY(var(--t3-ry));
+  transition: transform 0.22s var(--ease);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.tilt3d.is-active {
+  transition: transform 0.08s linear;
+}
+
+/* Sorotan tepi tipis mengikuti kursor (satu lapis warna, tanpa glow). */
+.category-tilt.is-active .category-card::before,
+.workflow-tilt.is-active .workflow-step::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--t3-x) var(--t3-y),
+    rgba(245, 218, 191, 0.16) 0%,
+    rgba(245, 218, 191, 0.06) 26%,
+    transparent 55%
+  );
+}
+
+.workflow-tilt {
+  height: 100%;
+}
+
+.workflow-tilt .workflow-step {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+@media (pointer: coarse) {
+  .tilt3d {
+    transform: none;
+    will-change: auto;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. Teks magnetik (hover) + animasi judul
+   -------------------------------------------------------------------------- */
+.hover-magnet-text {
+  display: inline;
+}
+
+.hm-word {
+  display: inline-block;
+  transform: translate(var(--hm-x, 0px), var(--hm-y, 0px));
+  transition: transform 0.18s var(--ease), color var(--dur) var(--ease);
+}
+
+.hm-word:hover {
+  color: var(--cta);
+}
+
+[data-theme='dark'] .hm-word:hover {
+  color: var(--bordo-hover);
+}
+
+/* Judul section: garis bawah tumbuh saat hover (flat, tanpa glow). */
+.section-title {
+  position: relative;
+}
+
+.section-title::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  height: 2px;
+  width: 0;
+  background: var(--cta);
+  transition: width 0.4s var(--ease);
+}
+
+.section-title:hover::after {
+  width: min(100%, 240px);
+}
+
+/* Standar kerja: setiap butir bereaksi saat hover. */
+.standard-list li {
+  display: flex;
+  gap: var(--s-3);
+  align-items: flex-start;
+  margin-top: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-md);
+  border-left: 2px solid transparent;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
+}
+
+.standard-list li:hover {
+  background: var(--surface-muted);
+  border-left-color: var(--cta);
+  transform: translateX(3px);
+}
+
+/* --------------------------------------------------------------------------
+   5. FAQ: kartu interaktif, satu terbuka, sub-pertanyaan animasi
+   -------------------------------------------------------------------------- */
+.faq-list {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.faq-item {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+
+/* Sorotan pointer tipis pada kartu FAQ. */
+.faq-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle at var(--faq-x, 50%) var(--faq-y, 50%),
+    rgba(108, 21, 30, 0.08) 0%,
+    transparent 45%
+  );
+  transition: opacity var(--dur) var(--ease);
+}
+
+.faq-item:hover::before {
+  opacity: 1;
+}
+
+.faq-item:hover,
+.faq-item.is-open {
+  border-color: var(--border-strong);
+}
+
+.faq-item.is-open {
+  background: var(--surface);
+}
+
+.faq-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  width: 100%;
+  padding: var(--s-4) var(--s-5);
+  text-align: left;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.faq-q {
+  font-weight: 600;
+  font-size: var(--text-md);
+  line-height: 1.4;
+  min-width: 0;
+}
+
+.faq-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--border-strong);
+  color: var(--ink-soft);
+}
+
+.faq-item.is-open .faq-toggle {
+  background: var(--cta);
+  border-color: var(--cta);
+  color: #fff;
+}
+
+.faq-a {
+  padding: 0 var(--s-5);
+}
+
+.faq-a-inner {
+  padding-top: var(--s-3);
+  padding-bottom: var(--s-4);
+  border-top: 1px solid var(--border);
+}
+
+.faq-a-main {
+  color: var(--ink-soft);
+  line-height: 1.65;
+  font-size: var(--text-sm);
+}
+
+.faq-subs {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+  padding: 0;
+  list-style: none;
+}
+
+.faq-sub {
+  border-left: 2px solid var(--border-strong);
+  padding-left: var(--s-3);
+}
+
+.faq-sub-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  width: 100%;
+  padding: var(--s-2) 0;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.faq-sub-btn:hover {
+  color: var(--cta);
+}
+
+.faq-sub-btn svg {
+  flex: none;
+  transition: transform 0.22s var(--ease);
+}
+
+.faq-sub-btn svg.is-rot {
+  transform: rotate(180deg);
+}
+
+.faq-sub-a {
+  margin: 0 0 var(--s-2);
+  color: var(--ink-muted);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+}
+
+[data-theme='dark'] .faq-item.is-open {
+  background: var(--surface-muted);
+}
+
+/* --------------------------------------------------------------------------
+   6. CTA banner 3D: pembungkus tilt menjaga radius & menghilangkan shadow
+   -------------------------------------------------------------------------- */
+.cta-banner-wrap {
+  border-radius: var(--r-xl);
+}
+
+.cta-banner-wrap .cta-banner {
+  box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   7. Reduced motion: perilaku tetap fungsional, hanya gerak yang dikurangi
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .tilt3d,
+  .hm-word,
+  .section-title::after,
+  .category-photo,
+  .swipe-scrollbar-thumb {
+    transition: none;
+  }
+
+  .tilt3d {
+    transform: none;
+  }
+}

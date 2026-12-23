@@ -1,0 +1,378 @@
+/* ==========================================================================
+   SapaHukum — Putaran 22
+   Bottom nav Masuk/Daftar, footer mobile, hero frameless, about swipe murni,
+   KPI 3D, tipografi eyebrow/judul section. FLAT: tanpa gradient, tanpa glow.
+   Dimuat terakhir agar menimpa aturan lama.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Bottom nav: tombol terakhir = Masuk / Daftar
+   -------------------------------------------------------------------------- */
+@media (max-width: 1023px) {
+  .bottom-nav a,
+  .bottom-nav-auth {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 3px;
+    min-height: 58px;
+    padding: 6px 2px;
+    border: 0;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .bottom-nav a[aria-current='page'],
+  .bottom-nav-auth[aria-current='page'] {
+    color: var(--cta);
+    box-shadow: inset 0 2px 0 var(--cta);
+  }
+
+  .bottom-nav-auth {
+    color: var(--cta);
+  }
+
+  .bottom-nav-auth span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+[data-theme='dark'] .bottom-nav a[aria-current='page'],
+[data-theme='dark'] .bottom-nav-auth[aria-current='page'],
+[data-theme='dark'] .bottom-nav-auth {
+  color: var(--bordo-hover);
+}
+
+[data-theme='dark'] .bottom-nav a[aria-current='page'],
+[data-theme='dark'] .bottom-nav-auth[aria-current='page'] {
+  box-shadow: inset 0 2px 0 var(--bordo-hover);
+}
+
+/* --------------------------------------------------------------------------
+   2. Footer: desktop tetap, versi mobile ringkas + accordion
+   -------------------------------------------------------------------------- */
+.footer-mobile {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .footer-desktop {
+    display: none;
+  }
+
+  .footer-mobile {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  .footer-mobile-brand {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .footer-mobile-brand p {
+    font-size: var(--text-xs);
+    color: #9fbdb9;
+  }
+
+  .footer-acc {
+    border-top: 1px solid rgba(245, 218, 191, 0.18);
+  }
+
+  .footer-acc summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    color: #d9e8e6;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .footer-acc summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .footer-acc summary::after {
+    content: '+';
+    font-size: 1rem;
+    color: var(--cream);
+  }
+
+  .footer-acc[open] summary::after {
+    content: '−';
+  }
+
+  .footer-acc ul {
+    display: grid;
+    gap: 2px;
+    padding-bottom: var(--s-3);
+    list-style: none;
+  }
+
+  .footer-acc a {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    font-size: var(--text-sm);
+    color: #d9e8e6;
+  }
+
+  .footer-copy {
+    font-size: 11px;
+    color: #8fb0ac;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. Hero Beranda frameless: teks & CTA langsung di atas media
+   -------------------------------------------------------------------------- */
+.hero.hero-photo .hero-inner {
+  display: block;
+}
+
+.hero-copy {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-4);
+  max-width: 620px;
+}
+
+.hero.hero-photo .hero-title {
+  margin: 0;
+  color: #fdf8f3;
+  font-size: clamp(2.1rem, 5vw, 3.9rem);
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  text-shadow: 0 1px 2px rgba(4, 20, 19, 0.45);
+}
+
+.hero-lead {
+  margin: 0;
+  color: #e8f1ef;
+  font-size: clamp(var(--text-md), 1vw + 0.7rem, var(--text-lg));
+  font-weight: 500;
+  line-height: 1.6;
+  text-shadow: 0 1px 2px rgba(4, 20, 19, 0.45);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  margin-top: var(--s-2);
+}
+
+[data-theme='dark'] .hero.hero-photo .hero-title {
+  color: var(--ink);
+}
+
+[data-theme='dark'] .hero-lead {
+  color: var(--ink-soft);
+}
+
+@media (max-width: 560px) {
+  .hero-copy {
+    gap: var(--s-3);
+  }
+
+  .hero-actions {
+    width: 100%;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. About: swipe/viewport + indikator bar saja (tanpa prev/next)
+   -------------------------------------------------------------------------- */
+.about-controls {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--s-5);
+}
+
+.about-dots {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 22px;
+  padding: 0 var(--s-2);
+}
+
+.about-dot {
+  width: 22px;
+  height: 6px;
+  padding: 0;
+  border-radius: var(--r-full);
+  border: 0;
+  background: var(--border-strong);
+  transition: width var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+
+.about-dot.is-active {
+  width: 40px;
+  background: var(--cta);
+}
+
+[data-theme='dark'] .about-dot {
+  background: var(--border);
+}
+
+[data-theme='dark'] .about-dot.is-active {
+  background: var(--bordo-hover);
+}
+
+.about-viewport::-webkit-scrollbar {
+  height: 6px;
+}
+
+.about-viewport::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: var(--r-full);
+}
+
+/* --------------------------------------------------------------------------
+   5. Monitor KPI: tinggi seragam + kartu 3D (lift, micro-tilt, klik)
+   -------------------------------------------------------------------------- */
+.monitor-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: var(--s-3);
+  align-items: stretch;
+}
+
+.monitor-kpis > * {
+  display: grid;
+  min-width: 0;
+}
+
+.monitor-kpi {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  align-content: start;
+  height: 100%;
+  min-width: 0;
+  padding: var(--s-4) var(--s-4) var(--s-5);
+  border-radius: var(--r-lg);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(245, 218, 191, 0.18);
+  transform-style: preserve-3d;
+  transform: perspective(700px) rotateX(var(--kpi-rx, 0deg)) rotateY(var(--kpi-ry, 0deg))
+    translateY(var(--kpi-lift, 0px));
+  transition: transform 0.22s var(--ease), border-color 0.22s var(--ease),
+    background-color 0.22s var(--ease);
+  will-change: transform;
+}
+
+.monitor-kpi:hover,
+.monitor-kpi:focus-visible {
+  --kpi-lift: -4px;
+  border-color: rgba(245, 218, 191, 0.42);
+  background: rgba(255, 255, 255, 0.1);
+  outline: none;
+}
+
+.monitor-kpi.is-pressed {
+  --kpi-lift: -1px;
+  border-color: var(--cream);
+  background: rgba(245, 218, 191, 0.14);
+}
+
+.monitor-kpi-value {
+  align-self: end;
+  font-size: clamp(var(--text-2xl), 3vw, var(--text-3xl));
+}
+
+.monitor-kpi span:last-child {
+  min-height: 2.6em;
+  display: flex;
+  align-items: flex-end;
+}
+
+@media (max-width: 560px) {
+  .monitor-kpis {
+    grid-template-columns: 1fr;
+  }
+
+  .monitor-kpi span:last-child {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .monitor-kpi {
+    transform: none;
+    transition: border-color 0.22s var(--ease);
+  }
+
+  .monitor-kpi:hover,
+  .monitor-kpi:focus-visible,
+  .monitor-kpi.is-pressed {
+    transform: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6. Tipografi: eyebrow tegas, judul section lebih proporsional
+   -------------------------------------------------------------------------- */
+.eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--green);
+}
+
+.eyebrow::before {
+  width: 22px;
+  height: 2px;
+  opacity: 0.7;
+}
+
+[data-theme='dark'] .eyebrow {
+  color: var(--green);
+}
+
+.eyebrow-light {
+  color: var(--cream) !important;
+}
+
+.section-title,
+.section-head-row h2,
+.about-intro h2 {
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
+  line-height: 1.12;
+}
+
+/* Deskripsi singkat di area eyebrow (Progres & Galeri). */
+.eyebrow-block {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.eyebrow-desc {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.monitor-head .eyebrow-desc {
+  color: #b7d0cd;
+}
+
+[data-theme='dark'] .eyebrow-desc {
+  color: var(--ink-muted);
+}

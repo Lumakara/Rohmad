@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.tmp/
+.venv-mig/
+*.local
+.env
+.env.*
+!.env.example
+
+# Artefak lokal, bukan bagian repo
+build.log
+dev-roh.log
+.tmp-video.html
+public/probe.html
+tunnel.log
+tunnel.err

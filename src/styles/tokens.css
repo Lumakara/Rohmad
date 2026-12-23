@@ -1,0 +1,150 @@
+/* ==========================================================================
+   SapaHukum — Design Tokens
+   Palet 3 warna (psikologi warna):
+   - Cream   = kanvas hangat, ramah dibaca, tidak mengintimidasi
+   - Deep Green = stabilitas, kepercayaan hukum, otoritas, kejelasan
+   - Bordo   = ketegasan, urgensi, fokus aksi (CTA utama & tab aktif)
+   Semua nama token lama dipertahankan agar stylesheet lain ikut ter-recolor.
+   ========================================================================== */
+
+:root {
+  /* --- Palet mentah --- */
+  --cream: #f5dabf;
+  --cream-50: #fdf8f3;
+  --cream-100: #faf0e4;
+  --cream-200: #efe0ce;
+
+  --green: #0f3d3a;
+  --green-deep: #092826;
+  --green-mid: #18544f;
+  --green-soft: #e3eceb;
+
+  --bordo: #6c151e;
+  --bordo-deep: #520e15;
+  --bordo-hover: #8a1e29;
+  --bordo-tint: #f7e8ea;
+
+  /* --- Brand (alias ke palet) --- */
+  --brand: var(--green);
+  --brand-strong: var(--green-mid);
+  --brand-deep: var(--green-deep);
+  --brand-soft: var(--green-soft);
+  --brand-tint: var(--cream-100);
+
+  /* --- CTA / aksi utama (bordo) --- */
+  --cta: var(--bordo);
+  --cta-hover: var(--bordo-hover);
+  --cta-deep: var(--bordo-deep);
+  --cta-tint: var(--bordo-tint);
+
+  /* --- Neutrals --- */
+  --bg: var(--cream-50);
+  --surface: #ffffff;
+  --surface-muted: var(--cream-100);
+  --surface-sunken: var(--cream-200);
+  --border: #ecdfd1;
+  --border-strong: #d8c2ab;
+  --ink: #122b29;
+  --ink-soft: #3f5552;
+  --ink-muted: #5f706d;
+
+  /* --- Status (selalu disertai label teks) --- */
+  --status-new: #1f5f8b;
+  --status-new-bg: #e6f0f7;
+  --status-wait: #7a4f0f;
+  --status-wait-bg: #fbf0dd;
+  --status-progress: var(--green-mid);
+  --status-progress-bg: var(--green-soft);
+  --status-info: var(--green);
+  --status-info-bg: var(--green-soft);
+  --status-done: #1f6a4c;
+  --status-done-bg: #e2f1ea;
+  --status-off: #5f5856;
+  --status-off-bg: #eeedec;
+  --status-danger: var(--bordo);
+  --status-danger-bg: var(--bordo-tint);
+
+  /* --- Typography: heading editorial dengan karakter, body sans jelas --- */
+  --font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino,
+    "Book Antiqua", Georgia, "Times New Roman", serif;
+  --font-body: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Consolas", monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+  --text-4xl: 3rem;
+  --text-5xl: 3.75rem;
+
+  /* --- Spacing (4px base) --- */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.25rem;
+  --s-6: 1.5rem;
+  --s-8: 2rem;
+  --s-10: 2.5rem;
+  --s-12: 3rem;
+  --s-16: 4rem;
+  --s-20: 5rem;
+  --s-24: 6rem;
+
+  /* --- Radius (kartu lembut 14–20px) --- */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --r-card: 14px;
+  --r-full: 999px;
+
+  /* --- Elevation (berlapis, hangat) --- */
+  --shadow-xs: 0 1px 2px rgba(9, 40, 38, 0.05);
+  --shadow-sm: 0 1px 3px rgba(9, 40, 38, 0.06), 0 2px 8px rgba(9, 40, 38, 0.04);
+  --shadow-md: 0 6px 18px rgba(9, 40, 38, 0.08), 0 2px 6px rgba(9, 40, 38, 0.04);
+  --shadow-lg: 0 14px 36px rgba(9, 40, 38, 0.12), 0 4px 10px rgba(9, 40, 38, 0.05);
+  --shadow-xl: 0 26px 64px rgba(9, 40, 38, 0.18);
+
+  /* --- Layout --- */
+  --container: 1160px;
+  --container-narrow: 760px;
+  --header-h: 72px;
+  --sidebar-w: 264px;
+
+  /* --- Motion --- */
+  --ease: cubic-bezier(0.2, 0.6, 0.25, 1);
+  --dur-fast: 120ms;
+  --dur: 200ms;
+  --dur-slow: 320ms;
+
+  /* --- Focus ring --- */
+  --ring: 0 0 0 3px rgba(15, 61, 58, 0.28);
+}
+
+/* Area internal: sidebar Deep Green, kanvas cream */
+.admin-theme {
+  --bg: #f7f4ef;
+  --surface: #ffffff;
+  --surface-muted: var(--cream-100);
+  --sidebar-bg: var(--green);
+  --sidebar-bg-deep: var(--green-deep);
+  --sidebar-ink: #e6efee;
+  --sidebar-ink-muted: #a9c1be;
+  --sidebar-active-bg: rgba(245, 218, 191, 0.16);
+  --sidebar-active-ink: #ffffff;
+  --sidebar-border: rgba(255, 255, 255, 0.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur: 0ms;
+    --dur-slow: 0ms;
+  }
+}

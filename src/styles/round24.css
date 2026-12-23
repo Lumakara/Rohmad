@@ -1,0 +1,450 @@
+/* ==========================================================================
+   SapaHukum — Putaran 24
+   Swipe tabs/chips, svc 2-kolom mobile, status dark theme, panel chatbot,
+   sinematik /tentang. FLAT: tanpa gradient, tanpa glow. Dimuat terakhir.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. .category-tabs & .chip-row: satu baris, swipe horizontal
+   -------------------------------------------------------------------------- */
+.category-tabs,
+.chip-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--s-2);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
+  min-width: 0;
+}
+
+.category-tabs::-webkit-scrollbar,
+.chip-row::-webkit-scrollbar {
+  display: none;
+}
+
+.category-tabs > *,
+.chip-row > * {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .category-tabs,
+  .chip-row {
+    /* Tepi kanan jadi petunjuk bahwa masih ada isi untuk digeser. */
+    padding-inline-end: var(--s-6);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. /layanan: toolbar & filter menempel saat di-scroll
+   -------------------------------------------------------------------------- */
+.catalog-toolbar,
+.catalog-filters {
+  position: sticky;
+  z-index: 8;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding-block: var(--s-3);
+  margin-inline: calc(var(--s-4) * -1);
+  padding-inline: var(--s-4);
+}
+
+/* Saran istilah sehari-hari di bawah kolom pencarian katalog. */
+.toolbar-search-form {
+  position: relative;
+}
+
+.suggest-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 12;
+  width: min(100%, 320px);
+  margin: var(--s-1) 0 0;
+  padding: var(--s-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  list-style: none;
+}
+
+.suggest-list button {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-sm);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  text-align: left;
+}
+
+.suggest-list button:hover,
+.suggest-list button:focus-visible {
+  background: var(--brand-tint);
+  color: var(--brand-deep);
+}
+
+/* Header sticky (±72px) + toolbar → filter menempel di bawah toolbar. */
+.catalog-toolbar {
+  top: var(--header-h, 72px);
+}
+
+.catalog-filters {
+  top: calc(var(--header-h, 72px) + 64px);
+  border-bottom: 1px solid var(--border);
+}
+
+.catalog-filters .pill-tabs {
+  margin: 0;
+}
+
+[data-theme='dark'] .catalog-toolbar,
+[data-theme='dark'] .catalog-filters {
+  background: var(--bg);
+}
+
+@media (max-width: 560px) {
+  .catalog-toolbar,
+  .catalog-filters {
+    padding-inline: var(--s-3);
+    margin-inline: calc(var(--s-3) * -1);
+  }
+  .catalog-filters {
+    top: calc(var(--header-h, 72px) + 56px);
+  }
+}
+@media (max-width: 640px) {
+  .svc-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-2);
+  }
+
+  /* Kartu ringkas: foto di atas, isi minimal, tetap 2 kolom tanpa overflow. */
+  .svc-card-photo {
+    display: flex;
+    grid-template-columns: none;
+  }
+
+  .svc-photo {
+    aspect-ratio: 16 / 11;
+    min-height: 0;
+    height: auto;
+  }
+
+  .svc-body {
+    padding: var(--s-2);
+    gap: 4px;
+  }
+
+  .svc-badge {
+    display: inline-flex;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 9px;
+    padding: 2px 7px;
+  }
+
+  .svc-title {
+    font-size: var(--text-xs);
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .svc-tagline {
+    display: none;
+  }
+
+  .svc-facts {
+    padding: var(--s-2);
+    gap: 2px;
+  }
+
+  .svc-fact {
+    font-size: 10px;
+    min-width: 0;
+  }
+
+  .svc-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .svc-actions .btn {
+    width: 100%;
+    min-height: 34px;
+    padding-block: 5px;
+    font-size: 10px;
+  }
+
+  /* Tombol pratinjau sekunder disembunyikan; judul tetap membuka detail. */
+  .svc-actions .btn-secondary {
+    display: none;
+  }
+}
+
+/* Room for the tilt transform without clipping inside the scroll container. */
+.svc-card-photo {
+  transform-origin: center;
+}
+
+/* --------------------------------------------------------------------------
+   3. /status: hasil + invoice terpadu di Dark Theme (flat, kontras AA)
+   -------------------------------------------------------------------------- */
+.status-result {
+  min-width: 0;
+}
+
+/* Kartu hasil status SELALU berpermukaan gelap (di light & dark). Di dark
+   theme token --green berubah jadi terang, jadi permukaannya dikunci ke
+   Deep Green flat dan seluruh teks isi memakai warna terang. */
+[data-theme='dark'] .status-result {
+  background: var(--green-deep);
+  color: #e6efee;
+  border-color: rgba(245, 218, 191, 0.24);
+}
+
+[data-theme='dark'] .status-result .matter-head h3 {
+  /* --cream-50 dibalik jadi gelap di dark theme; kartu ini tetap gelap → pakai terang literal. */
+  color: #fdf8f3;
+}
+
+[data-theme='dark'] .status-result .matter-summary {
+  color: #d5e5e3;
+}
+
+[data-theme='dark'] .status-result .monitor-detail dd {
+  color: #e6efee;
+}
+
+[data-theme='dark'] .status-result .matter-progress-bar {
+  background: var(--surface-sunken);
+  border-color: var(--border-strong);
+}
+
+[data-theme='dark'] .matter-invoices li {
+  background: var(--surface-muted);
+  border-color: var(--border-strong);
+}
+
+[data-theme='dark'] .matter-invoices li strong {
+  color: var(--cream);
+}
+
+[data-theme='dark'] .matter-invoices .inline-note {
+  color: var(--ink-muted);
+}
+
+/* --------------------------------------------------------------------------
+   4. Panel chatbot: composer tidak terpotong, thread benar-benar scroll
+   -------------------------------------------------------------------------- */
+.ai-panel {
+  /* Batas tinggi tetap + baris grid yang boleh menyusut = composer selalu terlihat. */
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-height: min(620px, calc(100dvh - 140px));
+  min-height: 0;
+}
+
+.ai-thread {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.ai-composer {
+  min-height: 0;
+  padding-bottom: max(var(--s-3), env(safe-area-inset-bottom));
+}
+
+@media (max-width: 1023px) {
+  .ai-panel {
+    max-height: calc(100dvh - 58px - 130px - env(safe-area-inset-bottom));
+    bottom: calc(58px + var(--s-3) + 56px);
+  }
+}
+
+@media (max-width: 560px) {
+  .ai-panel {
+    left: var(--s-3);
+    right: var(--s-3);
+    width: auto;
+    max-height: calc(100dvh - 58px - 118px - env(safe-area-inset-bottom));
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5b. /masuk: tombol penyedia identitas (Google) di kartu auth
+   -------------------------------------------------------------------------- */
+.auth-providers {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+}
+
+.auth-google {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 44px;
+}
+
+.auth-google-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--r-full);
+  background: var(--surface-muted);
+  border: 1px solid var(--border-strong);
+  color: var(--cta);
+  font-weight: 700;
+  font-size: 11px;
+}
+
+[data-theme='dark'] .auth-google-mark {
+  color: var(--cream);
+}
+
+/* --------------------------------------------------------------------------
+   5. /tentang: sinematik, ikon, animasi teks, category grid 3D (flat)
+   -------------------------------------------------------------------------- */
+.about-cinema {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Pita aksen tipis: satu warna solid, bukan gradasi. */
+.about-cinema::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 3px;
+  background: var(--cta);
+  z-index: 2;
+}
+
+/* Animasi teks: per-kata naik dari mask (flat, tanpa glow). */
+.about-cinema .split-word,
+.about-cinema [class*='split'] {
+  will-change: transform, clip-path;
+}
+
+/* Ikon garis di tiap langkah alur kerja. */
+.workflow-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-muted);
+  color: var(--cta);
+  font-size: 15px;
+}
+
+/* Category grid: kartu 3D interaktif, tetap flat (tanpa bayangan berwarna). */
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: var(--s-4);
+  perspective: 1200px;
+  min-width: 0;
+}
+
+.category-card {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transform-style: preserve-3d;
+  transform: perspective(900px) rotateX(var(--cat-rx, 0deg)) rotateY(var(--cat-ry, 0deg))
+    translateZ(0);
+  transition: transform 0.25s var(--ease), border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+  will-change: transform;
+}
+
+.category-card:hover,
+.category-card:focus-within {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.category-card > * {
+  transform: translateZ(18px);
+}
+
+.category-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.category-card-head h3 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Fokus keyboard tetap datar: tanpa tilt, ring jelas. */
+.category-card:focus-within {
+  --cat-rx: 0deg;
+  --cat-ry: 0deg;
+}
+
+[data-theme='dark'] .category-card {
+  background: var(--surface);
+  border-color: var(--border-strong);
+}
+
+[data-theme='dark'] .workflow-icon {
+  background: var(--surface-muted);
+  color: var(--cream);
+}
+
+@media (pointer: coarse) {
+  .category-card {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category-card {
+    transform: none;
+    transition: border-color var(--dur) var(--ease);
+  }
+  .about-cinema .split-word,
+  .about-cinema [class*='split'] {
+    will-change: auto;
+  }
+}
+
+/* Parallax scroll: elemen dalam section gerak lebih lambat dari scroll. */
+.about-cinema .cinema-layer {
+  transform: translate3d(0, var(--cinema-y, 0px), 0);
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-cinema .cinema-layer {
+    transform: none;
+    will-change: auto;
+  }
+}

@@ -1,0 +1,240 @@
+/* ==========================================================================
+   SapaHukum — Round 3: hero sinematik (video background)
+   Dimuat terakhir; menimpa .hero-bg/.hero-overlay dari redesign.css.
+   ========================================================================== */
+
+.hero.hero-photo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  /* Pas di bawah header sticky: tanpa celah, tetap satu layar penuh. */
+  min-height: max(640px, calc(100svh - var(--header-h)));
+  padding-block: clamp(var(--s-20), 14vh, var(--s-24));
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--green-deep);
+  /* Hero langsung menempel ke header sticky: tanpa margin/padding atas di luar. */
+  margin: 0;
+}
+
+/* Lapisan media: poster (hero-bg), video, lalu overlay gradasi. */
+.hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+.hero-media .hero-bg {
+  position: absolute;
+  inset: 0;
+  background-image: url('https://images.pexels.com/videos/17154494/aerial-aerial-footage-africa-city-skyline-17154494.jpeg?auto=compress&cs=tinysrgb&w=1920');
+  background-size: cover;
+  background-position: center 40%;
+  opacity: 1;
+}
+.hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  opacity: 1;
+  /* Ken Burns / drift CSS cadangan: latar tetap hidup tanpa mengganggu teks. */
+  animation: hero-drift 16s ease-in-out infinite;
+}
+
+.hero-media.is-ready .hero-video {
+  opacity: 1;
+}
+
+@keyframes hero-drift {
+  from {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.04) translate3d(0, -12px, 0);
+  }
+  to {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+/* Scrim fungsional FLAT (bukan gradasi dekoratif): satu warna solid agar teks
+   cream tetap ≥ AA di atas video. Warna rata, tanpa glow. */
+.hero-media .hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(9, 40, 38, 0.62);
+}
+
+.hero.hero-photo .hero-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: grid;
+  gap: var(--s-6);
+  justify-items: start;
+  padding-bottom: 0;
+}
+
+.hero-spicy {
+  width: min(420px, 100%);
+}
+
+.hero.hero-photo h1 {
+  max-width: 20ch;
+  font-size: clamp(2.35rem, 5.4vw, 4.15rem);
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  color: var(--ink);
+  text-shadow: none;
+}
+.hero-accent {
+  display: block;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.hero.hero-photo p.lead {
+  max-width: 52ch;
+  margin-top: var(--s-6);
+  margin-bottom: var(--s-8);
+  color: var(--ink-soft);
+  font-size: clamp(var(--text-md), 1.15vw + 0.7rem, var(--text-lg));
+  line-height: 1.72;
+  text-shadow: none;
+}
+.hero.hero-photo .hero-eyebrow {
+  color: var(--cream);
+  margin-bottom: var(--s-6);
+}
+.hero-eyebrow-badge {
+  color: #eaf3f1;
+  border: 1px solid rgba(253, 248, 243, 0.28);
+  background: rgba(253, 248, 243, 0.1);
+}
+
+/* CTA utama di atas video: beri tepi terang agar bentuk tombol tetap terbaca
+   (bordo vs Deep Green hanya ~1.06:1; tepi cream mencapai 3.9:1 — ambang non-text 3:1). */
+.hero.hero-photo .btn-cta {
+  box-shadow: inset 0 0 0 1px rgba(245, 238, 226, 0.55), 0 10px 30px rgba(4, 20, 19, 0.45);
+}
+.hero.hero-photo .btn-cta:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px rgba(245, 238, 226, 0.7), 0 14px 34px rgba(4, 20, 19, 0.5);
+}
+
+.hero-trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3) var(--s-6);
+  margin: var(--s-10) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.hero-trust li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.hero-trust svg {
+  color: var(--cream);
+  opacity: 0.9;
+}
+
+/* Petunjuk gulir halus di dasar hero. */
+.hero-cue {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(var(--s-5), 4vh, var(--s-8));
+  z-index: 3;
+  display: inline-flex;
+  justify-content: center;
+  align-items: flex-end;
+  width: 30px;
+  height: 46px;
+  border-radius: var(--r-full);
+  border: 1px solid rgba(253, 248, 243, 0.42);
+  transform: translateX(-50%);
+  transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+.hero-cue > span {
+  width: 3px;
+  height: 10px;
+  margin-bottom: 8px;
+  border-radius: var(--r-full);
+  background: var(--cream);
+  animation: hero-cue-drop 2.2s var(--ease) infinite;
+}
+.hero-cue:hover {
+  border-color: var(--cream);
+  background: rgba(253, 248, 243, 0.12);
+}
+
+@keyframes hero-cue-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* Kontras aman di layar pendek / sempit. */
+@media (max-width: 900px) {
+  .hero.hero-photo {
+    min-height: max(560px, 92svh);
+    text-align: left;
+  }
+  .hero.hero-photo h1 {
+    max-width: 18ch;
+  }
+  .hero-trust {
+    margin-top: var(--s-8);
+    gap: var(--s-2) var(--s-4);
+  }
+}
+
+@media (max-width: 560px) {
+  .hero.hero-photo {
+    min-height: max(540px, 100svh);
+    padding-block: var(--s-16) calc(var(--s-24) + 40px);
+  }
+  .hero.hero-photo h1 {
+    font-size: clamp(2rem, 9vw, 2.6rem);
+  }
+  .hero-trust {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: var(--s-6);
+    gap: var(--s-2);
+  }
+  .hero-trust li {
+    font-size: var(--text-xs);
+  }
+  .hero-cue {
+    display: none;
+  }
+}
+
+/* Reduced motion: video tidak dipasang (lihat HeroMedia); matikan drift & cue. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-video,
+  .hero-media.is-ready .hero-video {
+    animation: none;
+    transform: none;
+    opacity: 0;
+  }
+  .hero-cue > span {
+    animation: none;
+    opacity: 1;
+  }
+}

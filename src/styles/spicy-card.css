@@ -1,0 +1,288 @@
+/* ==========================================================================
+   Spicy-Rat-83 (adaptasi) — flat, tanpa gradient/glow.
+   From Uiverse.io by Smit-Prajapati
+   https://uiverse.io/Smit-Prajapati/spicy-rat-83
+   MIT License, Copyright (c) Smit-Prajapati (Smit Prajapati)
+   ========================================================================== */
+
+.sr83-card {
+  position: relative;
+  display: grid;
+  place-content: center;
+  width: 100%;
+  min-height: 200px;
+  padding: var(--s-6);
+  border-radius: var(--r-md);
+  background: #0f3d3a; /* deep green flat */
+  color: #f5dabf; /* cream flat */
+  overflow: hidden;
+  isolation: isolate;
+  transition: border-radius var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+
+.sr83-card:hover {
+  border-radius: 0;
+  transform: scale(1.02);
+}
+
+.sr83-border {
+  position: absolute;
+  inset: 0;
+  border: 2px solid #f5dabf;
+  opacity: 0;
+  transform: rotate(10deg);
+  transition: inset var(--dur) var(--ease), opacity var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
+  pointer-events: none;
+}
+
+.sr83-card:hover .sr83-border {
+  inset: 15px;
+  opacity: 1;
+  transform: rotate(0deg);
+}
+
+.sr83-content {
+  position: relative;
+  display: grid;
+  place-items: center;
+  transition: transform var(--dur) var(--ease);
+}
+
+.sr83-logo {
+  position: relative;
+  height: 35px;
+  width: 33px;
+  overflow: hidden;
+  transition: width var(--dur-slow) var(--ease);
+}
+
+.sr83-logo1,
+.sr83-logo2 {
+  position: absolute;
+  top: 0;
+  height: 33px;
+}
+
+.sr83-logo1 {
+  left: 0;
+}
+
+.sr83-logo2 {
+  left: 33px;
+}
+
+.sr83-mark {
+  height: 100%;
+  width: auto;
+  fill: currentColor;
+}
+
+.sr83-trail {
+  position: absolute;
+  right: 0;
+  height: 100%;
+  width: 100%;
+  opacity: 0;
+  /* Flat: tidak ada gradient/glow. */
+  background: #f5dabf;
+}
+
+.sr83-card:hover .sr83-logo {
+  width: 66px;
+}
+
+.sr83-card:hover .sr83-trail {
+  animation: sr83-trail 1s ease-in-out;
+}
+
+/* Override @keyframes trail asli: gradient diganti kedip opasitas flat. */
+@keyframes sr83-trail {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.28;
+  }
+  70% {
+    opacity: 0.28;
+  }
+  95% {
+    opacity: 0;
+  }
+}
+
+.sr83-bottom-text {
+  position: absolute;
+  left: 50%;
+  bottom: -18px;
+  transform: translateX(-50%);
+  font-size: 6px;
+  text-transform: uppercase;
+  padding: 0 5px 0 8px;
+  color: #f5dabf;
+  background: #0f3d3a;
+  opacity: 0;
+  letter-spacing: 7px;
+  transition: all var(--dur) var(--ease);
+}
+
+.sr83-card:hover .sr83-bottom-text {
+  letter-spacing: 3px;
+  opacity: 1;
+  transform: translateX(-50%);
+}
+
+.sr83-logo-bottom-text {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin-top: 30px;
+  padding-left: 8px;
+  font-size: 11px;
+  color: #f5dabf;
+  opacity: 0;
+  transition: all var(--dur) var(--ease);
+}
+
+.sr83-card:hover .sr83-logo-bottom-text {
+  opacity: 1;
+  letter-spacing: 9.5px;
+}
+
+/* Teks konten: selalu terlihat, tidak bergantung hover. */
+.sr83-copy {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  margin-top: var(--s-4);
+  text-align: center;
+}
+
+.sr83-eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f5dabf;
+}
+
+.sr83-title {
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: #fdf8f3;
+}
+
+.sr83-meta {
+  font-size: var(--text-xs);
+  color: #d8c8b8;
+}
+
+/* CTA di dalam kartu: satu komponen, bukan elemen terpisah. */
+.sr83-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+}
+
+.sr83-actions .btn {
+  min-height: 40px;
+  font-size: var(--text-sm);
+}
+
+/* Mode terang di halaman publik: kartu tetap hijau gelap, teks cream. */
+[data-theme='light'] .sr83-card,
+:root:not([data-theme='dark']) .sr83-card {
+  background: #0f3d3a;
+  color: #f5dabf;
+}
+
+/* Mode gelap: jaga permukaan kartu gelap & teks terang (token dibalik). */
+[data-theme='dark'] .sr83-card {
+  background: #0d2422;
+  border: 1px solid #332e2b;
+}
+
+[data-theme='dark'] .sr83-border {
+  border-color: #f5dabf;
+}
+
+[data-theme='dark'] .sr83-title {
+  color: #fdf8f3;
+}
+
+[data-theme='dark'] .sr83-eyebrow {
+  color: #f5dabf;
+}
+
+[data-theme='dark'] .sr83-meta {
+  color: #c9bfb5;
+}
+
+[data-theme='dark'] .sr83-bottom-text {
+  color: #f5dabf;
+  background: #0d2422;
+}
+
+[data-theme='dark'] .sr83-logo-bottom-text {
+  color: #f5dabf;
+}
+
+[data-theme='dark'] .sr83-trail {
+  background: #f5dabf;
+}
+
+/* Tombol ghost di atas kartu gelap: kontras aman di dua tema. */
+.sr83-actions .btn-hero-ghost {
+  --btn-bg: rgba(253, 248, 243, 0.12);
+  --btn-ink: #fdf8f3;
+  --btn-border: rgba(253, 248, 243, 0.55);
+  backdrop-filter: none;
+}
+
+.sr83-actions .btn-hero-ghost:hover:not(:disabled) {
+  --btn-bg: rgba(253, 248, 243, 0.2);
+  --btn-border: #fdf8f3;
+  color: #fff;
+}
+
+.sr83-actions .btn-cta {
+  --btn-bg: #6c151e;
+  --btn-border: #6c151e;
+  color: #fff;
+}
+
+[data-theme='dark'] .sr83-actions .btn-cta {
+  --btn-bg: #b4575f;
+  --btn-border: #b4575f;
+  color: #fff;
+}
+
+@media (max-width: 480px) {
+  .sr83-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sr83-actions .btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sr83-card:hover {
+    transform: none;
+  }
+  .sr83-card:hover .sr83-trail {
+    animation: none;
+  }
+  .sr83-border,
+  .sr83-logo,
+  .sr83-bottom-text,
+  .sr83-logo-bottom-text {
+    transition: none;
+  }
+}
