@@ -14,3 +14,8 @@ dev-roh.log
 public/probe.html
 tunnel.log
 tunnel.err
+
+.vercel
+.env*
+.tmp-struk/
+.hermes-tmp.*
