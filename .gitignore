@@ -10,6 +10,8 @@ dist/
 # Artefak lokal, bukan bagian repo
 build.log
 dev-roh.log
+dev.log
+vite-dev.log
 .tmp-video.html
 public/probe.html
 tunnel.log

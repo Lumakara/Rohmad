@@ -1,15 +1,9 @@
 import { useState } from 'react'
-import { Bot, Check, Sparkles } from 'lucide-react'
+import { Bot } from 'lucide-react'
 import { Alert, CardHead, Field } from '../../components/ui'
 import { useSession } from '../../context/SessionContext'
 import { demoRoles } from '../../data/team'
 import { canWrite } from '../../lib/roles'
-import {
-  isAiConfigured,
-  loadAiConfig,
-  saveAiConfig,
-  type AiConfig,
-} from '../../lib/aiClient'
 import { AdminHead, RoleGate } from './shared'
 import { SupabaseConnectionPanel } from '../../components/admin/SupabaseConnectionPanel'
 
@@ -59,22 +53,9 @@ export default function AdminSettings() {
     email: '',
     address: '',
   })
-  const [ai, setAi] = useState<AiConfig>(() => loadAiConfig())
-
   const save = (e: React.FormEvent) => {
     e.preventDefault()
     pushToast('info', 'Pengaturan disimpan pada sesi ini.')
-  }
-
-  const saveAi = (e: React.FormEvent) => {
-    e.preventDefault()
-    saveAiConfig(ai)
-    pushToast(
-      'success',
-      isAiConfigured(ai)
-        ? 'Konfigurasi CS AI tersimpan dan siap memanggil endpoint Anda.'
-        : 'Konfigurasi tersimpan. Chat memakai panduan internal selama endpoint belum lengkap.',
-    )
   }
 
   return (
@@ -149,74 +130,28 @@ export default function AdminSettings() {
               </div>
             </form>
 
-            <form className="card card-pad" onSubmit={saveAi} noValidate>
+            <div className="card card-pad">
               <CardHead
                 title="Asisten CS AI"
-                desc="Endpoint OpenAI-compatible untuk chat di situs publik."
+                desc="Koneksi AI dikelola di server (Neoxr via Edge Function chat-proxy), bukan di browser."
                 action={
-                  <span
-                    className={`ai-status${isAiConfigured(ai) ? ' is-ready' : ''}`}
-                    aria-live="polite"
-                  >
+                  <span className="ai-status is-ready" aria-live="polite">
                     <Bot size={13} aria-hidden="true" />
-                    {isAiConfigured(ai) ? 'Terhubung' : 'Panduan internal'}
+                    Terhubung via Neoxr
                   </span>
                 }
               />
               <div className="stack-sm" style={{ marginTop: 'var(--s-4)' }}>
-                <Field
-                  id="ai-base"
-                  label="Base URL"
-                  hint="Contoh: https://api.openai.com/v1 — nilai disimpan di browser ini."
-                >
-                  <input
-                    id="ai-base"
-                    className="input"
-                    value={ai.baseUrl}
-                    placeholder="https://api.contoh.ai/v1"
-                    onChange={(e) => setAi((c) => ({ ...c, baseUrl: e.target.value }))}
-                  />
-                </Field>
-                <div className="form-row">
-                  <Field id="ai-key" label="API Key">
-                    <input
-                      id="ai-key"
-                      className="input"
-                      type="password"
-                      value={ai.apiKey}
-                      placeholder="sk-…"
-                      autoComplete="off"
-                      onChange={(e) => setAi((c) => ({ ...c, apiKey: e.target.value }))}
-                    />
-                  </Field>
-                  <Field id="ai-model" label="Model">
-                    <input
-                      id="ai-model"
-                      className="input"
-                      value={ai.model}
-                      placeholder="gpt-4o-mini"
-                      onChange={(e) => setAi((c) => ({ ...c, model: e.target.value }))}
-                    />
-                  </Field>
-                </div>
-                <div className="cluster">
-                  <button className="btn btn-cta" type="submit">
-                    <Check size={15} aria-hidden="true" /> Simpan koneksi AI
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={() => setAi({ baseUrl: '', apiKey: '', model: '' })}
-                  >
-                    Kosongkan
-                  </button>
-                </div>
                 <p className="inline-note">
-                  <Sparkles size={12} aria-hidden="true" /> Bila endpoint kosong atau gagal dipanggil,
-                  chat tetap menjawab dari panduan internal layanan SapaHukum.
+                  Base URL, API key, dan model tidak perlu diisi di sini. Kredensial hanya ada di
+                  server; chat publik memanggil Edge Function <code>chat-proxy</code>.
+                </p>
+                <p className="inline-note">
+                  Bila proxy Neoxr gagal atau belum ter-deploy, chat tetap menjawab dari panduan
+                  internal layanan SapaHukum.
                 </p>
               </div>
-            </form>
+            </div>
           </div>
 
           <div className="stack-sm">

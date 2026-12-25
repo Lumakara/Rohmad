@@ -97,11 +97,12 @@
 
 /* Header sticky (±72px) + toolbar → filter menempel di bawah toolbar. */
 .catalog-toolbar {
-  top: var(--header-h, 72px);
+  top: 0;
 }
 
+/* Filter menempel tepat di bawah toolbar; kedua elemen tanpa gap. */
 .catalog-filters {
-  top: calc(var(--header-h, 72px) + 64px);
+  top: 0;
   border-bottom: 1px solid var(--border);
 }
 
@@ -121,7 +122,7 @@
     margin-inline: calc(var(--s-3) * -1);
   }
   .catalog-filters {
-    top: calc(var(--header-h, 72px) + 56px);
+    top: 0;
   }
 }
 @media (max-width: 640px) {
@@ -447,4 +448,38 @@
     transform: none;
     will-change: auto;
   }
+}
+
+/* --------------------------------------------------------------------------
+   3. Pencarian cerdas: lapisan input di paling depan, unggulan disembunyikan
+   -------------------------------------------------------------------------- */
+.catalog-toolbar {
+  /* menempel flush di tepi atas viewport — tanpa celah header */
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.catalog-filters {
+  z-index: 29;
+}
+
+/* Saat pencarian aktif, toolbar naik ke lapisan terdepan. */
+.catalog.is-searching .catalog-toolbar {
+  z-index: 60;
+}
+
+.catalog.is-searching .toolbar-search {
+  position: relative;
+  z-index: 61;
+}
+
+.catalog.is-searching .suggest-list {
+  z-index: 62;
+}
+
+/* Saat mencari hanya hasil yang tampil: unggulan & judul katalog disembunyikan. */
+.catalog.is-searching .featured-rail-wrap,
+.catalog.is-searching .catalog-head {
+  display: none;
 }

@@ -1,11 +1,11 @@
 import { Suspense, lazy } from 'react'
 import { Navigate, Route, Routes, useParams } from 'react-router-dom'
 import { PublicLayout, Toaster } from './layouts/PublicLayout'
+import { ADMIN_BASE } from './lib/adminRoutes'
 
 /* --- Publik ------------------------------------------------------------- */
 const Home = lazy(() => import('./pages/public/Home'))
 const Services = lazy(() => import('./pages/public/Services'))
-const About = lazy(() => import('./pages/public/About'))
 const ServiceDetail = lazy(() => import('./pages/public/ServiceDetail'))
 const Articles = lazy(() => import('./pages/public/Articles'))
 const ArticleDetail = lazy(() => import('./pages/public/ArticleDetail'))
@@ -17,17 +17,7 @@ const NotFound = lazy(() => import('./pages/public/NotFound'))
 
 /* --- Dashboard internal ------------------------------------------------- */
 const AdminGate = lazy(() => import('./layouts/AdminGate'))
-const AdminDashboard = lazy(() => import('./pages/admin/Dashboard'))
-const AdminConsultations = lazy(() => import('./pages/admin/Consultations'))
-const AdminClients = lazy(() => import('./pages/admin/Clients'))
-const AdminMatters = lazy(() => import('./pages/admin/Matters'))
-const AdminAssignments = lazy(() => import('./pages/admin/Assignments'))
-const AdminAppointments = lazy(() => import('./pages/admin/Appointments'))
-const AdminPayments = lazy(() => import('./pages/admin/Payments'))
-const AdminContent = lazy(() => import('./pages/admin/Content'))
-const AdminTeam = lazy(() => import('./pages/admin/Team'))
-const AdminMonitoring = lazy(() => import('./pages/admin/Monitoring'))
-const AdminSettings = lazy(() => import('./pages/admin/Settings'))
+const AdminWorkspace = lazy(() => import('./pages/admin/AdminWorkspace'))
 
 /** Pertahankan slug saat memindahkan rute lama (`/wawasan/:slug` → `/artikel/:slug`). */
 function RedirectSlug({ to }: { to: string }) {
@@ -64,7 +54,7 @@ export function App() {
           {/* Publik */}
           <Route path="/" element={<PublicLayout />}>
             <Route index element={<Home />} />
-            <Route path="tentang" element={<About />} />
+            <Route path="tentang" element={<Navigate to="/" replace />} />
             <Route path="layanan" element={<Services />} />
             {/* Alias pusat katalog — rute alternatif tetap mengarah rapi ke /layanan. */}
             <Route path="layanan-khusus" element={<Navigate to="/layanan" replace />} />
@@ -88,19 +78,10 @@ export function App() {
           {/* Rute lama dialihkan ke profil klien. */}
           <Route path="/portal" element={<Navigate to="/profil" replace />} />
 
-          {/* Dashboard internal */}
-          <Route path="/admin" element={<AdminGate />}>
-            <Route index element={<AdminDashboard />} />
-            <Route path="permintaan" element={<AdminConsultations />} />
-            <Route path="klien" element={<AdminClients />} />
-            <Route path="perkara" element={<AdminMatters />} />
-            <Route path="penugasan" element={<AdminAssignments />} />
-            <Route path="jadwal" element={<AdminAppointments />} />
-            <Route path="pembayaran" element={<AdminPayments />} />
-            <Route path="konten" element={<AdminContent />} />
-            <Route path="tim" element={<AdminTeam />} />
-            <Route path="monitoring" element={<AdminMonitoring />} />
-            <Route path="pengaturan" element={<AdminSettings />} />
+          {/* Dashboard internal: satu rute acak, section lewat ?s=<key acak>. */}
+          <Route path={ADMIN_BASE} element={<AdminGate />}>
+            <Route index element={<AdminWorkspace />} />
+            <Route path="*" element={<AdminWorkspace />} />
           </Route>
         </Routes>
       </Suspense>

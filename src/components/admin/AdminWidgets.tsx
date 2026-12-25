@@ -199,20 +199,28 @@ export function Drawer({
   footer?: ReactNode
 }) {
   const ref = useRef<HTMLDivElement>(null)
+  /* Ref agar effect fokus tidak bergantung pada identitas onClose (arrow inline
+     dari pemanggil → effect ulang tiap render → fokus direbut balik ke tombol
+     tutup sehingga input tidak bisa diketik). */
+  const closeRef = useRef(onClose)
+
+  useEffect(() => {
+    closeRef.current = onClose
+  }, [onClose])
 
   useEffect(() => {
     if (!open) return
     const prev = document.activeElement as HTMLElement | null
-    ref.current?.querySelector<HTMLElement>('button, input, select, textarea')?.focus()
+    ref.current?.querySelector<HTMLElement>('input, select, textarea, button')?.focus()
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') closeRef.current()
     }
     document.addEventListener('keydown', onKey)
     return () => {
       document.removeEventListener('keydown', onKey)
       prev?.focus()
     }
-  }, [open, onClose])
+  }, [open])
 
   if (!open) return null
   return (

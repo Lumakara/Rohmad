@@ -10,7 +10,7 @@
  *
  * Aturan (docs/02-PRD.md §7, docs/12-FRONTEND-ARCHITECTURE.md):
  *  - Jangan gabungkan kedua jenis catatan ke satu array lalu disaring di view.
- *  - Hanya route /admin/* yang boleh mengimpor modul ini.
+ *  - Hanya route dashboard internal (ADMIN_BASE) yang boleh mengimpor modul ini.
  *  - Pada sistem produksi, pemisahan ini harus ditegakkan di server
  *    (otorisasi per-fields), bukan hanya di frontend.
  *  - `scripts/smoke-test.mjs` memverifikasi tidak ada route non-admin

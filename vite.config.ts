@@ -102,7 +102,8 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), neoxrProxy(env.NEOXR_API_KEY ?? '')],
     server: {
       host: '127.0.0.1',
-      port: 5173,
+      port: 1234,
+      strictPort: true,
       // Tunnel publik (cloudflared/ngrok) butuh host diizinkan.
       allowedHosts: ['.trycloudflare.com', '.ngrok-free.app', '.ngrok.app', '.lhr.life'],
       // Panaskan rute utama saat server siap agar klik pertama tidak cold compile.
@@ -114,7 +115,6 @@ export default defineConfig(({ mode }) => {
           './src/pages/public/Home.tsx',
           './src/pages/public/Services.tsx',
           './src/pages/public/Articles.tsx',
-          './src/pages/public/Status.tsx',
           './src/pages/public/Login.tsx',
         ],
       },

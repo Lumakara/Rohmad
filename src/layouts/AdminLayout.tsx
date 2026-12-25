@@ -2,15 +2,16 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useSession } from '../context/SessionContext'
 import { demoRoles } from '../data/team'
-import { demoTickets } from '../data/platform'
+import type { DemoTicket } from '../data/platform'
 import { navGroupsForRole } from '../lib/roles'
 import type { RoleId } from '../data/types'
 import { Badge } from '../components/ui'
 import { RouteTransition } from '../components/MotionPrimitives'
 import { adminIcons } from '../lib/icons'
 import { CommandPalette } from '../components/admin/CommandPalette'
+import { ADMIN_BASE, adminPath } from '../lib/adminRoutes'
 import { QuickActionsDock } from '../components/admin/QuickActions'
-import { readToggles } from '../lib/monitorData'
+import { readToggles, useTickets } from '../lib/monitorData'
 import { play, unlock } from '../lib/sound'
 import {
   ArrowUpRight,
@@ -26,7 +27,7 @@ import {
 
 function Brand({ onNavigate }: { onNavigate?: () => void }) {
   return (
-    <Link className="brand" to="/admin" aria-label="Dashboard internal SapaHukum" onClick={onNavigate}>
+    <Link className="brand" to={ADMIN_BASE} aria-label="Dashboard internal SapaHukum" onClick={onNavigate}>
       <span className="brand-mark" aria-hidden="true">
         SH
       </span>
@@ -39,16 +40,16 @@ function Brand({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 /** Hitungan ringkas untuk badge operasional di navigasi. */
-function operationalSummary(matters: { status: string }[]) {
-  const openTickets = demoTickets.filter((t) => t.status !== 'Selesai')
+function operationalSummary(matters: { status: string }[], tickets: DemoTicket[] = []) {
+  const openTickets = tickets.filter((t) => t.status !== 'Selesai')
   const escalated = openTickets.filter((t) => t.priority === 'Tinggi')
   const toggles = readToggles()
   const aiOn = Number(toggles.gemini_chat) + Number(toggles.chatgpt_3)
   return {
     counts: {
-      '/admin/permintaan': openTickets.length,
-      '/admin/perkara': matters.filter((m) => m.status === 'baru').length,
-      '/admin/monitoring': escalated.length,
+      permintaan: openTickets.length,
+      perkara: matters.filter((m) => m.status === 'baru').length,
+      monitoring: escalated.length,
     } as Record<string, number>,
     ai: aiOn === 2 ? 'aktif' : aiOn === 1 ? 'sebagian' : 'nonaktif',
   }
@@ -66,12 +67,14 @@ function SidebarNav({
   ai?: string
 }) {
   const { activeRole } = useSession()
+  const { pathname, search } = useLocation()
+  const currentSection = new URLSearchParams(search).get('s')
   const q = query.trim().toLowerCase()
   const matches = (text: string) => !q || text.toLowerCase().includes(q)
   const groups = useMemo(
     () =>
       navGroupsForRole(activeRole)
-        .map((group) => ({ ...group, items: group.items.filter((i) => matches(`${i.label} ${i.to}`)) }))
+        .map((group) => ({ ...group, items: group.items.filter((i) => matches(`${i.label} ${i.id}`)) }))
         .filter((group) => group.items.length > 0),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [activeRole, q],
@@ -101,20 +104,29 @@ function SidebarNav({
             {isOpen
               ? group.items.map((item) => {
                   const Icon = adminIcons[item.icon]
+                  const href = adminPath(item.id as Parameters<typeof adminPath>[0])
                   return (
-                    <NavLink key={item.to} to={item.to} end={item.to === '/admin'} onClick={onNavigate}>
+                    <NavLink
+                      key={item.id}
+                      to={href}
+                      end={item.id === 'dashboard'}
+                      onClick={onNavigate}
+                      className={item.id === 'dashboard'
+                        ? pathname === ADMIN_BASE && !search ? 'active' : undefined
+                        : currentSection === item.id ? 'active' : undefined}
+                    >
                       <span className="admin-nav-icon" aria-hidden="true">
                         <Icon size={16} />
                       </span>
                       {item.label}
-                      {item.to === '/admin/monitoring' ? (
+                      {item.id === 'monitoring' ? (
                         <span
                           className={`admin-ai-dot is-${ai}`}
                           aria-label={`Status API AI: ${ai}`}
                           title={`API AI: ${ai}`}
                         />
                       ) : null}
-                      {counts[item.to] ? <span className="nav-count">{counts[item.to]}</span> : null}
+                      {counts[item.id] ? <span className="nav-count">{counts[item.id]}</span> : null}
                     </NavLink>
                   )
                 })
@@ -189,7 +201,8 @@ function AdminDrawer({
   const [query, setQuery] = useState('')
   const panelRef = useRef<HTMLElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
-  const { counts, ai } = useMemo(() => operationalSummary(matters), [matters])
+  const { rows: tickets } = useTickets()
+  const { counts, ai } = useMemo(() => operationalSummary(matters, tickets), [matters, tickets])
 
   /* Fokus awal + jebakan Tab di dalam panel. */
   useEffect(() => {
@@ -296,15 +309,16 @@ export function AdminLayout({
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const { adminName, activeRole, matters, pushToast } = useSession()
+  const { rows: tickets } = useTickets()
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const toggleRef = useRef<HTMLButtonElement>(null)
   const wasOpen = useRef(false)
 
-  const summary = useMemo(() => operationalSummary(matters), [matters])
+  const summary = useMemo(() => operationalSummary(matters, tickets), [matters, tickets])
 
   /* Pintasan "Dashboard" di drawer mengarah ke /admin/monitoring. */
-  const isDashboard = pathname === '/admin' || pathname === '/admin/monitoring'
+  const isDashboard = pathname === ADMIN_BASE
 
   /* Ctrl/Cmd + K membuka perintah cepat. */
   useEffect(() => {
@@ -360,6 +374,19 @@ export function AdminLayout({
         <aside className="admin-sidebar">
           <div className="admin-sidebar-head">
             <Brand />
+            <button
+              type="button"
+              className="admin-palette-trigger"
+              aria-label="Buka perintah cepat (Ctrl+K)"
+              aria-haspopup="dialog"
+              onClick={() => setPaletteOpen(true)}
+            >
+              <span className="admin-search-icon" aria-hidden="true">
+                <Search size={16} />
+              </span>
+              <span className="admin-search-placeholder">cari...</span>
+              <kbd className="palette-kbd">Ctrl K</kbd>
+            </button>
           </div>
           <SidebarNav counts={summary.counts} ai={summary.ai} />
           <div className="admin-sidebar-foot">
@@ -388,19 +415,6 @@ export function AdminLayout({
           </div>
 
           <div className="admin-topbar">
-            <button
-              type="button"
-              className="admin-search admin-search-trigger"
-              aria-label="Buka perintah cepat (Ctrl+K)"
-              aria-haspopup="dialog"
-              onClick={() => setPaletteOpen(true)}
-            >
-              <span className="admin-search-icon" aria-hidden="true">
-                <Search size={16} />
-              </span>
-              <span className="admin-search-placeholder">cari...</span>
-              <kbd className="palette-kbd">Ctrl K</kbd>
-            </button>
             {isDashboard ? (
               <span className="admin-role-pill admin-live-pill" title="Halaman ini memakai data realtime">
                 <span className="conn-dot" /> Live
@@ -410,8 +424,8 @@ export function AdminLayout({
               <span className="admin-role-pill">
                 <ShieldCheck size={14} aria-hidden="true" /> Role: {roleLabel}
               </span>
-              {summary.counts['/admin/permintaan'] > 0 ? (
-                <Badge tone="new">{summary.counts['/admin/permintaan']} tiket aktif</Badge>
+              {summary.counts.permintaan > 0 ? (
+                <Badge tone="new">{summary.counts.permintaan} tiket aktif</Badge>
               ) : (
                 <Badge tone="off">Tidak ada tiket aktif</Badge>
               )}
@@ -465,10 +479,11 @@ export function AdminLayout({
 /** Aksi command palette: navigasi modul + aksi cepat. */
 function paletteActions(navigate: (to: string) => void, pushToast: (tone: ToastTone, msg: string) => void) {
   const items: { id: string; label: string; hint?: string; run: () => void }[] = [
-    { id: 'nav-dashboard', label: 'Buka Dashboard & Monitoring', hint: '/admin/monitoring', run: () => navigate('/admin/monitoring') },
-    { id: 'nav-matters', label: 'Buka Perkara & Layanan', hint: '/admin/perkara', run: () => navigate('/admin/perkara') },
-    { id: 'nav-team', label: 'Buka Tim & Kapasitas', hint: '/admin/tim', run: () => navigate('/admin/tim') },
-    { id: 'nav-settings', label: 'Buka Pengaturan & Koneksi', hint: '/admin/pengaturan', run: () => navigate('/admin/pengaturan') },
+    { id: 'nav-dashboard', label: 'Buka Dashboard', hint: '/admin', run: () => navigate('/admin') },
+    { id: 'nav-monitoring', label: 'Buka Monitoring', hint: '/admin?s=monitoring', run: () => navigate('/admin?s=monitoring') },
+    { id: 'nav-matters', label: 'Buka Perkara & Layanan', hint: '/admin?s=perkara', run: () => navigate('/admin?s=perkara') },
+    { id: 'nav-team', label: 'Buka Tim & Kapasitas', hint: '/admin?s=tim', run: () => navigate('/admin?s=tim') },
+    { id: 'nav-settings', label: 'Buka Pengaturan & Koneksi', hint: '/admin?s=pengaturan', run: () => navigate('/admin?s=pengaturan') },
     { id: 'site-public', label: 'Lihat situs publik', hint: '/', run: () => navigate('/') },
     {
       id: 'refresh-tickets',

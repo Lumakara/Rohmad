@@ -1,5 +1,5 @@
 import type { Service } from '../data/types'
-import { serviceCategories, services } from '../data/services'
+import { serviceCategories } from '../data/services'
 
 /**
  * Pencarian berbasis bahasa sehari-hari (docs/02-PRD.md §3).
@@ -39,13 +39,17 @@ const scoreOf = (service: Service, tokens: string[]) => {
   return score
 }
 
-export const searchServices = (query: string, categoryId?: string | null): Service[] => {
+export const searchServices = (
+  query: string,
+  categoryId: string | null | undefined,
+  pool: Service[],
+): Service[] => {
   const tokens = normalize(query).split(' ').filter(Boolean)
-  const pool = categoryId ? services.filter((s) => s.categoryId === categoryId) : services
+  const scoped = categoryId ? pool.filter((s) => s.categoryId === categoryId) : pool
 
-  if (tokens.length === 0) return pool
+  if (tokens.length === 0) return scoped
 
-  return pool
+  return scoped
     .map((service) => ({ service, score: scoreOf(service, tokens) }))
     .filter((entry) => entry.score > 0)
     .sort((a, b) => b.score - a.score || a.service.title.localeCompare(b.service.title))

@@ -7,13 +7,8 @@ import { estimateDuration } from '../../lib/services'
 import { serviceCategories, serviceBySlug, services } from '../../data/services'
 import { formatIdr, t } from '../../lib/i18n'
 import { useSession } from '../../context/SessionContext'
-import {
-  demoReference,
-  hasSensitiveHint,
-  isBlank,
-  minLen,
-  type Errors,
-} from '../../lib/validation'
+import { hasSensitiveHint, isBlank, minLen, type Errors } from '../../lib/validation'
+import { submitConsultation } from '../../lib/consultation'
 
 type Channel = 'formulir' | 'whatsapp' | 'booking'
 
@@ -52,6 +47,7 @@ export default function Consultation() {
 
   const [channel, setChannel] = useState<Channel>('formulir')
   const [submitted, setSubmitted] = useState<{ reference: string; channel: Channel } | null>(null)
+  const [sending, setSending] = useState(false)
   const [errors, setErrors] = useState<Errors>({})
   const [serviceSlug, setServiceSlug] = useState(preselectedService?.slug ?? '')
   const [form, setForm] = useState({
@@ -119,15 +115,32 @@ export default function Consultation() {
     return Object.keys(next).length === 0
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!validate()) {
       pushToast('danger', 'Formulir belum lengkap. Periksa kolom yang ditandai.')
       return
     }
-    const reference = demoReference('DEMO-KON', 900 + Math.floor(Math.random() * 99))
-    setSubmitted({ reference, channel })
-    pushToast('success', `Permintaan konsultasi tercatat dengan referensi ${reference}.`)
+    if (sending) return
+    setSending(true)
+    /* Referensi acak, bukan berurutan: tidak bisa ditebak dari nomor sebelumnya. */
+    const reference = `KON-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 9000) + 1000)}`
+    const res = await submitConsultation({
+      reference,
+      name: form.name,
+      contact: form.contact,
+      channel,
+      categoryId: form.category,
+      situation: form.summary,
+      timeframe: form.timeframe,
+    })
+    setSending(false)
+    if (!res.ok) {
+      pushToast('danger', `Permintaan gagal dikirim: ${res.error}`)
+      return
+    }
+    setSubmitted({ reference: res.reference, channel })
+    pushToast('success', `Permintaan konsultasi tercatat dengan referensi ${res.reference}.`)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 

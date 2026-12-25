@@ -17,9 +17,21 @@ import { useTickets } from '../../lib/monitorData'
 import { play } from '../../lib/sound'
 import { AdminHead, RoleGate } from './shared'
 
-const blank = (): AdminClientRow => ({
+/**
+ * Referensi klien: RM + 4 digit acak, tidak memakai data pribadi dan tidak
+ * bisa ditebak. Dijamin unik terhadap baris yang sudah ada.
+ */
+const makeReference = (taken: string[]) => {
+  const used = new Set(taken)
+  for (;;) {
+    const ref = `RM${String(Math.floor(Math.random() * 9000) + 1000)}`
+    if (!used.has(ref)) return ref
+  }
+}
+
+const blank = (taken: string[]): AdminClientRow => ({
   id: `cli-new-${Date.now()}`,
-  reference: `DEMO-KLIEN-${String(Date.now()).slice(-4)}`,
+  reference: makeReference(taken),
   displayName: '',
   type: 'individu',
   clientSince: new Date().toISOString().slice(0, 10),
@@ -52,7 +64,7 @@ export default function AdminClients() {
   }, [rows, query, type])
 
   const openNew = () => {
-    setDraft(blank())
+    setDraft(blank(rows.map((r) => r.reference)))
     setIsNew(true)
     setError('')
   }
@@ -66,8 +78,8 @@ export default function AdminClients() {
   const submit = async () => {
     if (!draft) return
     if (draft.displayName.trim().length < 3) return setError('Nama klien minimal 3 karakter.')
-    if (!/^[A-Z]+(?:-[A-Z]+)*-\d{4,8}$/i.test(draft.reference.trim()))
-      return setError('Referensi harus berformat DEMO-KLIEN-0001 (huruf, strip, angka).')
+    if (!/^[A-Z]{2,6}-?[0-9A-Z]{4,12}$/i.test(draft.reference.trim()))
+      return setError('Referensi harus berformat RM1234 (2–6 huruf diikuti 4–12 angka/huruf).')
     const res = await save(draft)
     if (!res.ok) return setError(res.error)
     play('success')
@@ -235,7 +247,7 @@ export default function AdminClients() {
                 className="input"
                 value={draft.reference}
                 onChange={(e) => setDraft({ ...draft, reference: e.target.value.toUpperCase() })}
-                placeholder="DEMO-KLIEN-0004"
+                placeholder="RM1234"
               />
             </Field>
             <Field id="cli-name" label="Nama klien" required>

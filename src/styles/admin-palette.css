@@ -1,0 +1,39 @@
+/* Trigger command palette dipindah ke header sidebar (admin-sidebar-head)
+   agar admin-topbar tidak bertumpuk. */
+.admin-palette-trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  margin-top: var(--s-4);
+  padding: var(--s-2) var(--s-4);
+  min-height: 38px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--sidebar-border);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--sidebar-ink-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.admin-palette-trigger:hover,
+.admin-palette-trigger:focus-visible {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #fff;
+}
+
+.admin-palette-trigger .admin-search-icon {
+  position: static;
+  transform: none;
+  display: inline-flex;
+  color: inherit;
+}
+
+.admin-palette-trigger .palette-kbd {
+  color: var(--sidebar-ink-muted);
+  border-color: var(--sidebar-border);
+}

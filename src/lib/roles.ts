@@ -7,7 +7,8 @@ import type { RoleId } from '../data/types'
  * Menyembunyikan menu bukan kontrol keamanan.
  */
 export interface AdminNavItem {
-  to: string
+  /** id section: /admin?s=<id> */
+  id: string
   label: string
   /** nama ikon lucide-react */
   icon: LucideIconName
@@ -24,31 +25,16 @@ const all: RoleId[] = ['super-admin', 'admin-layanan', 'advokat', 'staf-admin']
 export const adminNavGroups: AdminNavGroup[] = [
   {
     label: 'Ringkasan',
-    items: [{ to: '/admin/monitoring', label: 'Dashboard', icon: 'LayoutDashboard', roles: all }],
+    items: [{ id: 'dashboard', label: 'Dashboard', icon: 'LayoutDashboard', roles: all }],
   },
   {
     label: 'Pelayanan',
     items: [
+      { id: 'permintaan', label: 'Permintaan Konsultasi', icon: 'Inbox', roles: all },
+      { id: 'klien', label: 'Klien', icon: 'Users', roles: all },
+      { id: 'perkara', label: 'Perkara & Layanan', icon: 'Briefcase', roles: all },
       {
-        to: '/admin/permintaan',
-        label: 'Permintaan Konsultasi',
-        icon: 'Inbox',
-        roles: ['super-admin', 'admin-layanan', 'advokat', 'staf-admin'],
-      },
-      {
-        to: '/admin/klien',
-        label: 'Klien',
-        icon: 'Users',
-        roles: ['super-admin', 'admin-layanan', 'advokat', 'staf-admin'],
-      },
-      {
-        to: '/admin/perkara',
-        label: 'Perkara & Layanan',
-        icon: 'Briefcase',
-        roles: all,
-      },
-      {
-        to: '/admin/penugasan',
+        id: 'penugasan',
         label: 'Penugasan Advokat',
         icon: 'ArrowRightLeft',
         roles: ['super-admin', 'admin-layanan'],
@@ -58,32 +44,22 @@ export const adminNavGroups: AdminNavGroup[] = [
   {
     label: 'Operasional',
     items: [
-      { to: '/admin/jadwal', label: 'Jadwal', icon: 'CalendarDays', roles: all },
-      {
-        to: '/admin/pembayaran',
-        label: 'Pembayaran Manual',
-        icon: 'CreditCard',
-        roles: ['super-admin', 'admin-layanan', 'staf-admin', 'advokat'],
-      },
+      { id: 'jadwal', label: 'Jadwal', icon: 'CalendarDays', roles: all },
+      { id: 'pembayaran', label: 'Pembayaran Manual', icon: 'CreditCard', roles: all },
     ],
   },
   {
     label: 'Pengelolaan',
     items: [
       {
-        to: '/admin/konten',
+        id: 'konten',
         label: 'Konten Publik',
         icon: 'Newspaper',
         roles: ['super-admin', 'admin-layanan', 'advokat'],
       },
-      { to: '/admin/tim', label: 'Tim & Pengguna', icon: 'UsersRound', roles: ['super-admin'] },
-      {
-        to: '/admin/monitoring',
-        label: 'Monitoring',
-        icon: 'Activity',
-        roles: ['super-admin', 'admin-layanan'],
-      },
-      { to: '/admin/pengaturan', label: 'Pengaturan', icon: 'Settings', roles: ['super-admin'] },
+      { id: 'tim', label: 'Tim & Pengguna', icon: 'UsersRound', roles: ['super-admin'] },
+      { id: 'monitoring', label: 'Monitoring', icon: 'Activity', roles: ['super-admin', 'admin-layanan'] },
+      { id: 'pengaturan', label: 'Pengaturan', icon: 'Settings', roles: ['super-admin'] },
     ],
   },
 ]
@@ -101,8 +77,7 @@ const writeMatrix: Record<RoleId, string[]> = {
   'staf-admin': ['jadwal', 'pembayaran'],
 }
 
-export const canWrite = (role: RoleId, module: string) =>
-  writeMatrix[role].includes(module)
+export const canWrite = (role: RoleId, module: string) => writeMatrix[role].includes(module)
 
 /** Advokat + staf tidak boleh melihat catatan strategi internal. */
 export const canReadInternalNotes = (role: RoleId) =>

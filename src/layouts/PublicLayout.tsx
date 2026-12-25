@@ -6,7 +6,6 @@ import {
   Home,
   Mail,
   MapPin,
-  Menu,
   Newspaper,
   Phone,
   Search,
@@ -19,6 +18,7 @@ import {
 import { t } from '../lib/i18n'
 import { useSession } from '../context/SessionContext'
 import { searchServices } from '../lib/search'
+import { useServices } from '../lib/catalog'
 import { PillNav } from '../components/ReactBits'
 import { RouteTransition, ScrollProgress } from '../components/MotionPrimitives'
 import { categoryIcon, categoryShort } from '../lib/triage'
@@ -26,16 +26,17 @@ import LegalTipsPill from '../components/LegalTipsPill'
 import IntroGate from '../components/IntroGate'
 import { ThemeToggle } from '../components/ThemeControls'
 import { attachGlobalSfx } from '../lib/sound'
+import { ADMIN_BASE } from '../lib/adminRoutes'
 
-/* Header desktop: hamburger membuka drawer yang sama dengan mobile
-   (ThemeToggle dkk. kini hanya hidup di dalam drawer, bukan di header). */
+/* Header: tanpa hamburger/drawer — navigasi mobile lewat bottom-nav,
+   preferensi tema langsung di header. */
 /* Diunduh setelah first paint (requestIdleCallback), bukan saat layout mount. */
 const FloatingAiAssistant = lazy(() => import('../components/FloatingAiAssistant'))
 
 const publicNav = [
   { to: '/', label: t.nav.home, icon: Home, end: true, prefetch: () => import('../pages/public/Home') },
   { to: '/layanan', label: 'Layanan', icon: Briefcase, prefetch: () => import('../pages/public/Services') },
-  { to: '/tentang', label: 'Tentang', icon: MapPin, prefetch: () => import('../pages/public/About') },
+
   { to: '/artikel', label: 'Artikel', icon: Newspaper, prefetch: () => import('../pages/public/Articles') },
   { to: '/kontak', label: 'Kontak', icon: Mail, prefetch: () => import('../pages/public/Contact') },
 ]
@@ -51,7 +52,7 @@ const prefetchRoute = (key: string, fn?: () => Promise<unknown>) => {
 
 function Brand({ isAdmin }: { isAdmin?: boolean }) {
   return (
-    <Link className="brand" to={isAdmin ? '/admin' : '/'} aria-label="SapaHukum — beranda">
+    <Link className="brand" to={isAdmin ? ADMIN_BASE : '/'} aria-label="SapaHukum — beranda">
       <span className="brand-mark" aria-hidden="true">
         SH
       </span>
@@ -72,8 +73,12 @@ function HeaderSearch({ onNavigate }: { onNavigate?: () => void }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const reduce = useReducedMotion()
   const navigate = useNavigate()
+  const { data: catalog } = useServices()
 
-  const suggestions = useMemo(() => (q.trim() ? searchServices(q).slice(0, 5) : []), [q])
+  const suggestions = useMemo(
+    () => (q.trim() ? searchServices(q, null, catalog).slice(0, 5) : []),
+    [q, catalog],
+  )
 
   useEffect(() => {
     if (!open) return
@@ -218,7 +223,6 @@ function HeaderSearch({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 export function PublicLayout() {
-  const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [assistantReady, setAssistantReady] = useState(false)
   const { pathname } = useLocation()
@@ -252,18 +256,6 @@ export function PublicLayout() {
     window.scrollTo({ top: 0, behavior: 'auto' })
   }, [pathname])
 
-  useEffect(() => {
-    if (!menuOpen) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenuOpen(false)
-    }
-    document.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
-    }
-  }, [menuOpen])
 
   useEffect(() => {
     return attachGlobalSfx()
@@ -293,78 +285,14 @@ export function PublicLayout() {
           />
           <div className="header-actions">
             <HeaderSearch />
+            <ThemeToggle compact />
             <Link className="btn btn-secondary btn-sm header-portal" to={portalTarget}>
               <UserRound size={16} aria-hidden="true" />
               <span>{portalLabel}</span>
             </Link>
           </div>
-          <button
-            type="button"
-            className="nav-toggle"
-            aria-expanded={menuOpen}
-            aria-controls="mobile-nav"
-            aria-label={menuOpen ? 'Tutup menu' : 'Buka menu'}
-            onClick={() => setMenuOpen((v) => !v)}
-          >
-            <Menu size={20} aria-hidden="true" />
-          </button>
         </div>
       </header>
-
-      {menuOpen ? (
-        <div className="mobile-drawer" id="mobile-nav" role="dialog" aria-modal="true">
-          <div className="drawer-head">
-            <Brand />
-            <button
-              type="button"
-              className="btn-icon"
-              aria-label="Tutup menu"
-              onClick={() => setMenuOpen(false)}
-            >
-              <X size={18} aria-hidden="true" />
-            </button>
-          </div>
-          <div className="drawer-body">
-            <nav className="drawer-nav" aria-label="Navigasi seluler">
-              {publicNav.map((item) => {
-                const Icon = item.icon
-                return (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    end={item.end}
-                    onClick={() => setMenuOpen(false)}
-                    onMouseEnter={() => prefetchRoute(item.to, item.prefetch)}
-                    onFocus={() => prefetchRoute(item.to, item.prefetch)}
-                  >
-                    <Icon size={18} aria-hidden="true" />
-                    {item.label}
-                  </NavLink>
-                )
-              })}
-              <NavLink to={portalTarget} onClick={() => setMenuOpen(false)}>
-                <UserRound size={18} aria-hidden="true" />
-                {portalLabel}
-              </NavLink>
-            </nav>
-            <div className="drawer-cta">
-              <div className="drawer-prefs">
-                <ThemeToggle />
-              </div>
-              <Link
-                className="btn btn-cta btn-block"
-                to="/konsultasi"
-                onClick={() => setMenuOpen(false)}
-              >
-                Konsultasi
-              </Link>
-              <Link className="btn btn-secondary btn-block" to="/layanan" onClick={() => setMenuOpen(false)}>
-                Katalog layanan
-              </Link>
-            </div>
-          </div>
-        </div>
-      ) : null}
 
       <main id="main">
         <RouteTransition>
@@ -451,7 +379,7 @@ export function PublicLayout() {
           <details className="footer-acc">
             <summary>Kantor</summary>
             <ul>
-              <li><Link to="/tentang">Tentang</Link></li>
+
               <li><Link to="/artikel">Artikel</Link></li>
               <li><Link to="/kontak">Kontak</Link></li>
             </ul>

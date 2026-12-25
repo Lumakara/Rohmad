@@ -12,6 +12,7 @@ import { internalNotes } from '../../data/internal-notes'
 import { advocates } from '../../data/team'
 import { appointmentStatusMap, consultationStatusMap, matterStatusMap, priorityMap } from '../../lib/status'
 import { formatDate, formatIdr } from '../../lib/i18n'
+import { adminPath } from '../../lib/adminRoutes'
 import { AdminHead } from './shared'
 import { MagicBento } from '../../components/admin/MagicBento'
 import { checkDemoMode } from '../../lib/demo'
@@ -81,7 +82,7 @@ export default function AdminDashboard() {
               title="Perkara terbaru"
               desc="Status dan advokat penanggung jawab. Seluruh data simulasi."
               action={
-                <Link className="btn btn-link btn-sm" to="/admin/perkara">
+                <Link className="btn btn-link btn-sm" to={adminPath('perkara')}>
                   Semua perkara
                 </Link>
               }
@@ -127,7 +128,7 @@ export default function AdminDashboard() {
               title="Permintaan konsultasi masuk"
               desc="Perlu ditinjau admin pelayanan."
               action={
-                <Link className="btn btn-link btn-sm" to="/admin/permintaan">
+                <Link className="btn btn-link btn-sm" to={adminPath('permintaan')}>
                   Semua permintaan
                 </Link>
               }
@@ -253,7 +254,7 @@ export default function AdminDashboard() {
                 Role aktif: <strong>{activeRole}</strong>. Role hanya mengubah tampilan menu dan aksi.
                 Catatan internal hanya tampil di area dashboard, tidak pernah di portal klien.
               </p>
-              <Link className="btn btn-secondary btn-sm" to="/admin/penugasan">
+              <Link className="btn btn-secondary btn-sm" to={adminPath('penugasan')}>
                 Buka penugasan advokat
               </Link>
             </div>

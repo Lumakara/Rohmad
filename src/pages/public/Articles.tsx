@@ -13,9 +13,10 @@ import {
   Share2,
   X,
 } from 'lucide-react'
-import { Breadcrumb, EmptyState } from '../../components/ui'
-import { Magnetic, MaskReveal, PillTabs } from '../../components/MotionPrimitives'
-import { BlurText, PageBackdrop, SpotlightCard } from '../../components/Bits'
+import { EmptyState } from '../../components/ui'
+import { Magnetic, PillTabs } from '../../components/MotionPrimitives'
+import { SpotlightCard } from '../../components/Bits'
+import { PublicHero } from '../../components/PublicHero'
 import { articleCategories, articles } from '../../data/articles'
 import { articlePhoto, articlePhotoFallback } from '../../data/media'
 import { formatDate } from '../../lib/i18n'
@@ -274,22 +275,12 @@ export default function Articles() {
 
   return (
     <>
-      <div className="page-hero">
-        <PageBackdrop variant="dot" className="article-backdrop" />
-        <div className="container">
-          <Breadcrumb items={[{ label: 'Beranda', to: '/' }, { label: 'Artikel' }]} />
-          <MaskReveal>
-            <span className="eyebrow">Artikel</span>
-            <h1 style={{ marginTop: 'var(--s-3)' }}>
-              <BlurText text="Bacaan hukum dalam bahasa sehari-hari" />
-            </h1>
-          </MaskReveal>
-          <p className="lead">
-            Artikel edukasi umum untuk membantu Anda memahami istilah, tahapan, dan pilihan langkah.
-            Semua artikel bersifat informatif dan tidak menggantikan konsultasi profesional.
-          </p>
-        </div>
-      </div>
+      <PublicHero
+        eyebrow="Artikel"
+        crumbs={[{ label: 'Beranda', to: '/' }, { label: 'Artikel' }]}
+        title="Bacaan hukum dalam bahasa sehari-hari"
+        lead="Artikel edukasi umum untuk membantu Anda memahami istilah, tahapan, dan pilihan langkah. Semua artikel bersifat informatif dan tidak menggantikan konsultasi profesional."
+      />
 
       <section className="section-tight">
         <div className="container">

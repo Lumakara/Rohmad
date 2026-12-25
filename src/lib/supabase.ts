@@ -18,6 +18,31 @@ export const supabase: SupabaseClient | null =
 
 export const isSupabaseConfigured = Boolean(supabase)
 
+/** Helper ambil layanan yang dipublish (status='publish') dari DB. */
+export const fetchPublishedServices = async () => {
+  if (!isSupabaseConfigured) return []
+  const { data, error } = await supabase!
+    .from('services')
+    .select('*')
+    .eq('status', 'publish')
+    .order('popular', { ascending: false })
+    .order('title', { ascending: true })
+  if (error) console.error('fetchPublishedServices error:', error)
+  return data || []
+}
+
+/** Helper ambil artikel yang dipublish (status='publish') dari DB. */
+export const fetchPublishedArticles = async () => {
+  if (!isSupabaseConfigured) return []
+  const { data, error } = await supabase!
+    .from('articles')
+    .select('*')
+    .eq('status', 'publish')
+    .order('published_at', { ascending: false })
+  if (error) console.error('fetchPublishedArticles error:', error)
+  return data || []
+}
+
 /** Panggil Edge Function lewat supabase.functions bila sudah terkonfigurasi. */
 export const functionsEndpoint = () =>
   url ? `${url.replace(/\/+$/, '')}/functions/v1` : null

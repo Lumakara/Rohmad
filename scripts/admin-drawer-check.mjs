@@ -111,7 +111,7 @@ const check = (name, cond, detail = '') => {
   }
 }
 
-await S('Page.navigate', { url: BASE + '/admin' })
+await S('Page.navigate', { url: BASE + '/p7Qk2vX9aF' })
 /* Tunggu gate admin benar-benar ter-mount (SPA + modul vite bisa lambat). */
 for (let i = 0; i < 60; i++) {
   if (await evaluate(`Boolean(document.querySelector('.admin-auth-card, .admin-mobile-bar'))`)) break
@@ -121,15 +121,28 @@ for (let i = 0; i < 60; i++) {
 /* Mode demo lokal: masuk tanpa kredensial sungguhan. */
 const onGate = await evaluate(`Boolean(document.querySelector('.admin-auth-card'))`)
 if (onGate) {
+  /* Isi kredensial QA (akun disposable, password dari env atau default lokal). */
+  const QA_EMAIL = process.env.QA_EMAIL || 'admin.qa@sapahukum.test'
+  const QA_PASS = process.env.QA_PASS || 'QaAdmin#2026'
+  await evaluate(`(() => {
+    const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set
+    const [em, pw] = document.querySelectorAll('.admin-auth-card input')
+    if (em) { set.call(em, ${JSON.stringify(QA_EMAIL)}); em.dispatchEvent(new Event('input', { bubbles: true })) }
+    if (pw) { set.call(pw, ${JSON.stringify(QA_PASS)}); pw.dispatchEvent(new Event('input', { bubbles: true })) }
+    return true
+  })()`)
+  await sleep(200)
   await evaluate(`(() => {
     const btn = [...document.querySelectorAll('.admin-auth-card button')].find((b) => b.type === 'submit')
     btn?.click()
     return true
   })()`)
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 80; i++) {
     if (await evaluate(`Boolean(document.querySelector('.admin-mobile-bar'))`)) break
     await sleep(250)
   }
+  const err = await evaluate(`document.querySelector('.admin-auth-error')?.textContent || null`)
+  if (err) console.error(`      login gagal: ${err}`)
 }
 
 const shell = await evaluate(`(() => {

@@ -6,6 +6,7 @@
  * muat ulang data, dan toggle tema. Semua aksi bertuliskan efek jelas.
  */
 import { useEffect, useState } from 'react'
+import { adminPath } from '../../lib/adminRoutes'
 import { useNavigate } from 'react-router-dom'
 import {
   Command,
@@ -124,7 +125,7 @@ function QuickActionsModal({
     }
     window.dispatchEvent(new CustomEvent('sapahukum:escalation-filter', { detail: on }))
     pushToast('info', on ? 'Filter eskalasi aktif: hanya tiket prioritas tinggi.' : 'Filter eskalasi dimatikan.')
-    onGoto('/admin/monitoring')
+    onGoto(adminPath('monitoring'))
   }
 
   const refresh = () => {

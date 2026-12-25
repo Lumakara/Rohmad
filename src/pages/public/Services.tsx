@@ -18,7 +18,8 @@ import { EmptyState } from '../../components/ui'
 import ServiceCard from '../../components/ServiceCard'
 import { PublicHero } from '../../components/PublicHero'
 import { PillTabs } from '../../components/MotionPrimitives'
-import { categoryById, serviceCategories, services } from '../../data/services'
+import { categoryById, serviceCategories } from '../../data/services'
+import { useServices } from '../../lib/catalog'
 import { servicePhoto, servicePhotoFallback } from '../../data/media'
 import { searchServices, searchSuggestions } from '../../lib/search'
 import { estimateDuration } from '../../lib/services'
@@ -40,9 +41,15 @@ const SORT_OPTIONS: { id: SortId; label: string; hint: string }[] = [
   { id: 'tercepat', label: 'Estimasi Tercepat', hint: 'Durasi pengerjaan paling singkat' },
 ]
 
-function FeaturedRail({ onPreview }: { onPreview: (s: Service) => void }) {
+function FeaturedRail({
+  services,
+  onPreview,
+}: {
+  services: Service[]
+  onPreview: (s: Service) => void
+}) {
   const railRef = useRef<HTMLDivElement>(null)
-  const featured = useMemo(() => services.filter((s) => s.popular).slice(0, 5), [])
+  const featured = useMemo(() => services.filter((s) => s.popular).slice(0, 5), [services])
 
   const scrollBy = (dir: 1 | -1) => {
     const rail = railRef.current
@@ -281,17 +288,20 @@ function SortModal({
 
 
 export default function Services() {
+  const { data: services, loading } = useServices()
   const [params, setParams] = useSearchParams()
   const query = params.get('q') ?? ''
   const activeCategory = params.get('kategori')
   const [searchInput, setSearchInput] = useState(query)
   const [suggestOpen, setSuggestOpen] = useState(false)
+  /* Pencarian cerdas: input terisi atau saran terbuka. */
+  const searchActive = suggestOpen || searchInput.trim().length > 0
   const [sort, setSort] = useState<SortId>('relevan')
   const [sortOpen, setSortOpen] = useState(false)
   const [preview, setPreview] = useState<Service | null>(null)
 
   const results = useMemo(() => {
-    const found = [...searchServices(query, activeCategory)]
+    const found = [...searchServices(query, activeCategory, services)]
     if (sort === 'populer') return found.sort((a, b) => Number(b.popular ?? false) - Number(a.popular ?? false))
     if (sort === 'tercepat') {
       const rank: Record<string, number> = {
@@ -305,7 +315,7 @@ export default function Services() {
       return found.sort((a, b) => (rank[a.categoryId] ?? 9) - (rank[b.categoryId] ?? 9))
     }
     return found
-  }, [query, activeCategory, sort])
+  }, [query, activeCategory, sort, services])
 
   const countByCategory = useMemo(() => {
     const map = new Map<string, number>()
@@ -313,7 +323,7 @@ export default function Services() {
       map.set(service.categoryId, (map.get(service.categoryId) ?? 0) + 1)
     }
     return map
-  }, [])
+  }, [services])
 
   const setCategory = (id: string | null) => {
     const next = new URLSearchParams(params)
@@ -350,7 +360,11 @@ export default function Services() {
         ]}
       />
 
-      <section className="section section-alt" id="katalog" aria-labelledby="katalog-title">
+      <section
+        className={`section section-alt catalog${searchActive ? ' is-searching' : ''}`}
+        id="katalog"
+        aria-labelledby="katalog-title"
+      >
         <div className="container">
           <div className="catalog-head">
             <div>
@@ -442,9 +456,11 @@ export default function Services() {
             />
           </div>
 
-          <FeaturedRail onPreview={setPreview} />
+          <FeaturedRail services={services} onPreview={setPreview} />
 
-          {results.length === 0 ? (
+          {loading ? (
+            <p className="toolbar-meta">Memuat katalog layanan…</p>
+          ) : results.length === 0 ? (
             <EmptyState
               title="Tidak ada layanan yang cocok"
               body="Coba kata kunci yang lebih umum, misalnya “utang”, “anak”, atau “kontrak”. Anda juga dapat menghapus filter kategori."

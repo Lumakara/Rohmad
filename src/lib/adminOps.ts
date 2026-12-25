@@ -216,7 +216,7 @@ export function useAdminAppointments() {
   const create = useCallback(
     async (input: Omit<Appointment, 'id' | 'reference'>) => {
       if (!supabase) {
-        const row: Appointment = { ...input, id: `apt-new-${++apptSeq}`, reference: `DEMO-JDW-${300 + apptSeq}` }
+        const row: Appointment = { ...input, id: `apt-new-${++apptSeq}`, reference: `JDW-${300 + apptSeq}` }
         table.setRows((prev) => [...prev, row])
         return { ok: true as const, row }
       }

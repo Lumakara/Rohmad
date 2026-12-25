@@ -1,4 +1,5 @@
 import type { Advocate, StaffMember, TeamMemberRole } from './types'
+import { adminPath } from '../lib/adminRoutes'
 
 /**
  * PLACEHOLDER — tidak ada nama advokat asli.
@@ -59,25 +60,25 @@ export const demoRoles: TeamMemberRole[] = [
     id: 'super-admin',
     label: 'Super Admin',
     description: 'Mengelola konfigurasi dan akses seluruh modul.',
-    landingPath: '/admin',
+    landingPath: adminPath('dashboard'),
   },
   {
     id: 'admin-layanan',
     label: 'Admin Pelayanan',
     description: 'Menangani konsultasi, klien, alur layanan, dan penugasan advokat.',
-    landingPath: '/admin/permintaan',
+    landingPath: adminPath('permintaan'),
   },
   {
     id: 'advokat',
     label: 'Advokat',
     description: 'Menangani perkara yang ditugaskan dan memperbarui progres klien.',
-    landingPath: '/admin/perkara',
+    landingPath: adminPath('perkara'),
   },
   {
     id: 'staf-admin',
     label: 'Staf Administrasi',
     description: 'Mengelola jadwal, administrasi, dan pembayaran manual.',
-    landingPath: '/admin/jadwal',
+    landingPath: adminPath('jadwal'),
   },
 ]
 

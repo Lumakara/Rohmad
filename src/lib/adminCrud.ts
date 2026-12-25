@@ -12,7 +12,8 @@ import { isSupabaseConfigured, supabase } from './supabase'
 import { clients as seedClients } from '../data/operations'
 import { advocates as seedAdvocates } from '../data/team'
 import { articles as seedArticles } from '../data/articles'
-import type { Article, Client } from '../data/types'
+import { services as seedServices } from '../data/services'
+import type { Article, Client, Service } from '../data/types'
 
 export type DataMode = 'live' | 'mock' | 'local'
 export type RealtimeState = 'live' | 'polling' | 'demo'
@@ -70,6 +71,22 @@ export interface AdminArticleRow {
   publishedAt: string | null
 }
 
+export interface AdminServiceRow {
+  slug: string
+  title: string
+  categoryId: string
+  tagline: string
+  summary: string
+  commonSituations: string[]
+  scope: string[]
+  steps: Service['steps']
+  preparation: string[]
+  priceFrom: number | null
+  keywords: string[]
+  popular: boolean
+  status: 'draft' | 'publish'
+}
+
 /* --------------------------------- Seed ---------------------------------- */
 
 const seedClientRows: AdminClientRow[] = seedClients.map((c) => ({
@@ -106,47 +123,35 @@ const seedArticleRows: AdminArticleRow[] = seedArticles.map((a) => ({
   publishedAt: a.publishedAt,
 }))
 
-const seedInvoiceRows: InvoiceRow[] = [
-  {
-    id: 'inv-demo-001',
-    reference: 'INV-2026-0001',
-    clientId: seedClients[0]?.id ?? null,
-    clientName: seedClients[0]?.displayName ?? 'Klien Demo A',
-    matterRef: 'DEMO-RHM-001',
-    amount: 2500000,
-    status: 'pending',
-    qrUrl: '',
-    invoiceUrl: '',
-    items: [{ label: 'Konsultasi awal perceraian', qty: 1, price: 2500000 }],
-    issuedAt: '2026-12-16T09:00:00+07:00',
-    paidAt: null,
-  },
-  {
-    id: 'inv-demo-002',
-    reference: 'INV-2026-0002',
-    clientId: seedClients[1]?.id ?? null,
-    clientName: seedClients[1]?.displayName ?? 'Klien Demo B',
-    matterRef: 'DEMO-RHM-003',
-    amount: 1500000,
-    status: 'paid',
-    qrUrl: '',
-    invoiceUrl: '',
-    items: [{ label: 'Telaah kontrak bisnis', qty: 1, price: 1500000 }],
-    issuedAt: '2026-12-10T10:30:00+07:00',
-    paidAt: '2026-12-11T14:00:00+07:00',
-  },
-]
+const seedServiceRows: AdminServiceRow[] = seedServices.map((s) => ({
+  slug: s.slug,
+  title: s.title,
+  categoryId: s.categoryId,
+  tagline: s.tagline,
+  summary: s.summary,
+  commonSituations: s.commonSituations,
+  scope: s.scope,
+  steps: s.steps,
+  preparation: s.preparation,
+  priceFrom: s.priceFrom,
+  keywords: s.keywords,
+  popular: s.popular ?? false,
+  status: 'publish',
+}))
+
+const seedInvoiceRows: InvoiceRow[] = []
 
 /* ------------------------------- Storage key ------------------------------ */
 
 const LOCAL_KEY = 'sapahukum:admin-crud'
-type RealtimeTable = 'clients' | 'advocates' | 'articles' | 'invoices'
+type RealtimeTable = 'clients' | 'advocates' | 'articles' | 'invoices' | 'services'
 
 interface LocalCache {
   clients: AdminClientRow[]
   advocates: AdminAdvocateRow[]
   articles: AdminArticleRow[]
   invoices: InvoiceRow[]
+  services: AdminServiceRow[]
 }
 
 function readLocal(): LocalCache {
@@ -155,6 +160,7 @@ function readLocal(): LocalCache {
     advocates: seedAdvocateRows,
     articles: seedArticleRows,
     invoices: seedInvoiceRows,
+    services: seedServiceRows,
   }
   try {
     const raw = localStorage.getItem(LOCAL_KEY)
@@ -165,6 +171,7 @@ function readLocal(): LocalCache {
       advocates: parsed.advocates ?? base.advocates,
       articles: parsed.articles ?? base.articles,
       invoices: parsed.invoices ?? base.invoices,
+      services: parsed.services ?? base.services,
     }
   } catch {
     return base

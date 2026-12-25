@@ -28,7 +28,7 @@ const walk = (dir) =>
 /* 1. Route -> file */
 const app = readFileSync(join(root, 'src/App.tsx'), 'utf8')
 const lazyImports = [...app.matchAll(/import\('\.\/(pages\/[^']+)'\)/g)].map((m) => m[1])
-check('App.tsx punya route lazy', lazyImports.length >= 20, `${lazyImports.length} ditemukan`)
+check('App.tsx punya route lazy', lazyImports.length >= 11, `${lazyImports.length} ditemukan`)
 for (const rel of lazyImports) {
   const ok = ['', '.tsx', '.ts'].some((ext) => existsSync(join(root, 'src', rel + ext)))
   check(`Halaman ada: ${rel}`, ok)
@@ -96,20 +96,24 @@ const ai = readFileSync(join(root, 'src/lib/aiClient.ts'), 'utf8')
 check('aiClient memakai endpoint /chat/completions', ai.includes('/chat/completions'))
 check('aiClient membaca env VITE_AI_BASE_URL', ai.includes('VITE_AI_BASE_URL'))
 check('aiClient menyimpan konfigurasi di localStorage', ai.includes('localStorage'))
-check('Admin pengaturan menyediakan konfigurasi AI', readFileSync(join(root, 'src/pages/admin/Settings.tsx'), 'utf8').includes('saveAiConfig'))
+check('Admin pengaturan tidak lagi meminta baseUrl/apiKey/model AI', (() => {
+  const s = readFileSync(join(root, 'src/pages/admin/Settings.tsx'), 'utf8')
+  return !s.includes('saveAiConfig') && !s.includes('id="ai-base"') && !s.includes('id="ai-key"')
+})())
 
 /* 9. Nama demo, bukan nama asli yang dikarang — dataset utama pakai "Demo" */
 const ops = readFileSync(join(root, 'src/data/operations.ts'), 'utf8')
 check('Email mock memakai domain .invalid', !/@(?!contoh\.invalid)[a-z]+\.(com|co\.id|id)/i.test(ops))
-check('Referensi perkara memakai prefix DEMO-', /DEMO-RHM-\d{3}/.test(ops))
+check('Referensi perkara memakai prefix DEMO-', [...ops.matchAll(/reference:\s*'([^']+)'/g)].every((m) => m[1].startsWith('DEMO-')))
 
 /* 10. Build output ada */
 check('dist/index.html ada (jalankan npm run build)', existsSync(join(root, 'dist/index.html')))
 
 /* 11. Data terpisah: file catatan internal ada dan tipe terpisah */
 const internal = readFileSync(join(root, 'src/data/internal-notes.ts'), 'utf8')
+const types = readFileSync(join(root, 'src/data/types.ts'), 'utf8')
 check('InternalNote audience internal-only', internal.includes("audience: 'internal'"))
-check('ClientProgressNote punya approval', ops.includes("approval: 'disetujui'"))
+check('ClientProgressNote punya approval', types.includes("approval: 'disetujui' | 'menunggu-persetujuan'"))
 
 console.log(failed === 0 ? '\nSemua smoke test lulus.' : `\n${failed} smoke test gagal.`)
 process.exit(failed === 0 ? 0 : 1)
