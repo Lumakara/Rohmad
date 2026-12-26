@@ -5,7 +5,7 @@
  * Jalankan: npm run check:rich
  */
 import assert from 'node:assert/strict'
-import { parseRich } from '../src/lib/richText.ts'
+import { parseRich } from '../frontend/src/lib/richText.ts'
 
 const blocks = parseRich(
   [

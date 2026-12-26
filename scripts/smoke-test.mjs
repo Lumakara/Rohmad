@@ -9,7 +9,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
-const root = resolve(import.meta.dirname, '..')
+const root = resolve(import.meta.dirname, '..', 'frontend')
 let failed = 0
 const check = (name, cond, detail = '') => {
   if (cond) console.log(`PASS  ${name}`)
