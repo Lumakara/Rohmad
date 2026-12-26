@@ -1,0 +1,12 @@
+HTTP/1.1 204 No Content
+Host: 127.0.0.1:8000
+Connection: close
+X-Powered-By: PHP/8.3.38
+Cache-Control: no-cache, private
+Date: Sat, 26 Dec 2026 08:09:55 GMT
+Access-Control-Allow-Origin: http://localhost:1234
+Vary: Origin
+Access-Control-Allow-Credentials: true
+Set-Cookie: XSRF-TOKEN=eyJpdiI6IlBNRnFRMmNwQksxcE5jR05YYUJUQkE9PSIsInZhbHVlIjoicVByTTZQZFRkemFvVUFIM2FPSGxvTlN3ZytleEdjWjJqNlF4NDg3b2JsT2RWSU1PTWxKVDFMRUxabUJnY1c0WlBUYUo4TEtNSVk3UzF3QXA3MzNIMjJpVC8zbG1reVhCZk5QOS9udnBWbi9mcTFQVUJ3QlVzMkE3Yjg4RzhYYkYiLCJtYWMiOiI3YmU5N2M4ZGMzOTAwYjQ4YjVmYjhmODFmM2Y4OTg3Nzk4ZjY2Y2Q4NTgxNDcyZjBlZjhkYTRhZTFiOGFmODVkIiwidGFnIjoiIn0%3D; expires=Sat, 26 Dec 2026 10:09:55 GMT; Max-Age=7200; path=/; samesite=lax
+Set-Cookie: rohmad-session=eyJpdiI6InQ2WEtUTnB1NytHZUwxSXBXMGZQTkE9PSIsInZhbHVlIjoibUVRZ2VWbXhvKy9JSnpLT2wrL21yWW8xWENTWkZkeGdzUmVEdGIxL2NoVmZyejdiVFVaMHRlbnBXcWdFSWcxc00yOHM5VlNnaXBqbjNpUlg4RXhKQkJDdlhOR2lvZTl1NlNnVGt2bGhSOExLdXFiVGFQc3V2Q1pvb29nemk5RDkiLCJtYWMiOiJlMzU2NmNlY2VkYzQyY2NmOTZiYWJmMTQ5MmM3ZWIxYmM3MDFmMTM5MDRjMmQwMWRhZDQ2ZTU4Nzk0ODUzNWI3IiwidGFnIjoiIn0%3D; expires=Sat, 26 Dec 2026 10:09:55 GMT; Max-Age=7200; path=/; httponly; samesite=lax
+

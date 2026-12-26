@@ -1,7 +1,6 @@
 node_modules/
 dist/
 .tmp/
-.venv-mig/
 *.local
 .env
 .env.*
@@ -16,8 +15,23 @@ vite-dev.log
 public/probe.html
 tunnel.log
 tunnel.err
-
-.vercel
-.env*
 .tmp-struk/
 .hermes-tmp.*
+
+# Frontend subproject
+frontend/node_modules/
+frontend/dist/
+frontend/.vercel/
+frontend/.env
+frontend/.env.*
+!.env.example
+
+# Backend subproject (Laravel)
+backend/vendor/
+backend/node_modules/
+backend/public/build/
+backend/storage/
+backend/database/*.sqlite
+backend/.env
+backend/.env.*
+!.backend/.env.example
