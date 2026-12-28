@@ -13,10 +13,16 @@ class InvoiceResource extends JsonResource
             'id' => $this->id,
             'reference' => $this->reference,
             'clientId' => $this->client_id,
+            'clientName' => $this->whenLoaded('client', fn () => $this->client?->name ?? $this->client?->display_name ?? ''),
             'amount' => $this->amount,
             'status' => $this->status,
             'dueAt' => $this->due_at?->toIso8601String(),
-            'createdAt' => $this->created_at?->toIso8601String(),
+            'issuedAt' => $this->issued_at?->toIso8601String(),
+            'paidAt' => $this->paid_at?->toIso8601String(),
+            'qrUrl' => $this->qr_url,
+            'invoiceUrl' => $this->invoice_url,
+            'matterRef' => $this->matter_ref,
+            'items' => $this->items ?? [],
         ];
     }
 }

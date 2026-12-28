@@ -1,0 +1,345 @@
+
+# REMEDIATION AND TESTING
+## Secure Code Fixes and Regression Validation
+
+# 1. OBJECTIVE
+
+Repair verified vulnerabilities in the Rohmad source code.
+
+All changes must be made in:
+
+C:\Users\shisi\roh
+
+Never directly modify the deployed source code on the VPS.
+
+The goal is to eliminate the root cause while preserving the application's intended functionality.
+
+# 2. REMEDIATION PRINCIPLES
+
+Follow these principles:
+
+1. Fix the root cause.
+2. Make minimal effective changes.
+3. Preserve existing functionality.
+4. Preserve user data.
+5. Avoid unrelated refactoring.
+6. Prefer framework-native security controls.
+7. Enforce security on the server.
+8. Add regression tests.
+9. Review every code change.
+10. Verify the fix before deployment.
+
+Do not simply suppress scanner warnings.
+
+Do not weaken security controls to make existing tests pass.
+
+# 3. PRIORITY CLASSIFICATION
+
+Use:
+
+- CRITICAL.
+- HIGH.
+- MEDIUM.
+- LOW.
+- INFORMATIONAL.
+
+Use CVSS v4.0 when the available evidence supports a defensible score.
+
+Consider:
+- Exploitability.
+- Impact.
+- Exposure.
+- Business context.
+- Confidence.
+- Dependencies.
+- Potential chained risks.
+
+# 4. REMEDIATION ORDER
+
+Use the following default order:
+
+### LOW
+
+Repair lower-impact vulnerabilities after the initial risk assessment.
+
+### MEDIUM
+
+Address moderate security weaknesses.
+
+### HIGH
+
+Prioritize significant vulnerabilities.
+
+### CRITICAL
+
+Immediately evaluate containment and remediation.
+
+IMPORTANT:
+
+Do not delay an actively exposed Critical vulnerability until the end of the sequence.
+
+A Critical vulnerability may require immediate safe containment before other work continues.
+
+# 5. BEFORE MODIFYING CODE
+
+Perform the following:
+
+1. Confirm the local project root.
+2. Inspect Git status.
+3. Identify user modifications.
+4. Identify affected files.
+5. Create a security branch or backup.
+6. Record the baseline revision.
+7. Identify the finding ID.
+8. Understand the affected behavior.
+9. Identify related tests.
+10. Prepare the proposed fix.
+
+Do not overwrite user work.
+
+# 6. REMEDIATION ANALYSIS
+
+For every finding:
+
+1. Understand the vulnerability.
+2. Locate the source evidence.
+3. Identify the security boundary.
+4. Determine the root cause.
+5. Identify affected code paths.
+6. Identify related endpoints.
+7. Evaluate potential regressions.
+8. Design the minimal patch.
+9. Define the expected security behavior.
+10. Define the test required to verify it.
+
+# 7. BACKEND REMEDIATION
+
+Review fixes involving:
+
+- Authentication.
+- Authorization.
+- Policies and Gates.
+- Middleware.
+- Session configuration.
+- Token handling.
+- Input validation.
+- Output encoding.
+- Database operations.
+- Mass assignment.
+- File storage.
+- File download access.
+- Error handling.
+- Logging.
+- Rate limiting.
+- Configuration security.
+
+Ensure authorization is enforced server-side.
+
+Never rely on frontend visibility or user-submitted role information.
+
+# 8. FRONTEND REMEDIATION
+
+Review fixes involving:
+
+- React components.
+- Route guards.
+- API clients.
+- Zustand state.
+- Browser storage.
+- Input validation.
+- Rendering.
+- Unsafe DOM operations.
+- Error handling.
+- Dependency updates.
+- Sensitive information exposure.
+
+Remember that hiding interface elements does not secure backend resources.
+
+# 9. DEPENDENCY REMEDIATION
+
+Before updating a vulnerable dependency:
+
+- Identify the advisory.
+- Check the affected version range.
+- Check available fixed versions.
+- Evaluate breaking changes.
+- Check framework compatibility.
+- Review changelog information.
+- Run relevant tests.
+
+Avoid uncontrolled mass upgrades.
+
+Do not delete lockfiles merely to eliminate dependency warnings.
+
+# 10. SECURITY REGRESSION TESTS
+
+Every significant security fix should have an appropriate regression test.
+
+Examples:
+
+### Authorization
+
+Verify that users without the required permission cannot access protected resources.
+
+### Authentication
+
+Verify expected session and authentication behavior.
+
+### API
+
+Verify protected endpoints enforce authorization.
+
+### File handling
+
+Verify unauthorized access to protected files is denied.
+
+### Input validation
+
+Verify invalid input is handled safely.
+
+### Error handling
+
+Verify that internal secrets and sensitive details are not exposed.
+
+Use dummy users and dummy data.
+
+Do not use real customer data.
+
+# 11. TESTING PIPELINE
+
+Run the checks supported by the repository.
+
+Suggested sequence:
+
+1. Syntax validation.
+2. Formatting.
+3. Lint.
+4. Type checking.
+5. Unit tests.
+6. Integration tests.
+7. Security regression tests.
+8. Build.
+9. Static analysis.
+10. Dependency audit.
+11. Secret scanning.
+12. Final diff review.
+
+Do not assume these commands exist.
+
+Discover the project's actual scripts and testing setup before execution.
+
+Do not execute arbitrary package scripts without understanding their behavior and trust implications.
+
+# 12. TEST RESULT CLASSIFICATION
+
+Use:
+
+PASS:
+Test completed successfully.
+
+FAIL:
+Test completed and detected an issue.
+
+BLOCKED:
+Test could not run because of a dependency, permission, or environment issue.
+
+SKIPPED:
+Test was intentionally not run; document the reason.
+
+NOT APPLICABLE:
+Test does not apply to the project.
+
+Never treat BLOCKED or SKIPPED as PASS.
+
+# 13. DIFF REVIEW
+
+Before accepting a patch:
+
+- Review every changed file.
+- Confirm changes are connected to documented findings.
+- Check for unintended changes.
+- Check for exposed secrets.
+- Check for weakened controls.
+- Check for new dependencies.
+- Check for changed authentication behavior.
+- Check for altered API contracts.
+- Check for database changes.
+- Verify tests cover the issue.
+
+# 14. CHANGE RECORD
+
+For each remediation record:
+
+| Field | Required Information |
+|---|---|
+| Finding ID | Unique finding identifier |
+| Severity | Original severity |
+| Root cause | Actual source-level cause |
+| Files changed | Exact relative paths |
+| Fix | Description |
+| Tests | Test names or commands |
+| Result | PASS/FAIL/BLOCKED |
+| Diff | Reference to reviewed patch |
+| Remaining risk | Any known limitation |
+
+# 15. FAILURE HANDLING
+
+If a patch breaks functionality:
+
+1. Stop additional related modifications.
+2. Identify the regression.
+3. Inspect the diff.
+4. Restore the previous safe state if necessary.
+5. Correct the patch.
+6. Rerun tests.
+7. Record the outcome.
+
+Do not hide a regression.
+
+# 16. REMEDIATION DELIVERABLES
+
+Create:
+
+reports/remediation/
+
+├── remediation-plan.md
+├── priority-matrix.md
+├── change-log.md
+├── test-results.md
+├── diff-review.md
+├── regression-report.md
+└── remaining-vulnerabilities.md
+
+# 17. FIX VERIFICATION
+
+A vulnerability is not considered fixed simply because:
+- A source file was edited.
+- A test was added.
+- A scanner warning disappeared.
+- A build succeeded.
+
+A finding becomes:
+
+FIXED — VERIFIED
+
+Only when:
+- The root cause was addressed.
+- Relevant source code was reviewed.
+- Applicable tests passed.
+- Appropriate security retesting supports the fix.
+
+If external retesting has not happened yet, use:
+
+FIXED — PENDING EXTERNAL VERIFICATION
+
+# 18. PHASE COMPLETION
+
+Before deployment:
+- All intended patches are documented.
+- Tests have been executed.
+- Diff has been reviewed.
+- No unintended changes remain.
+- Backup is available.
+- Deployment prerequisites are known.
+
+Only then proceed to deployment preparation.

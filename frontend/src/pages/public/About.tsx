@@ -148,7 +148,7 @@ const FAQ: FaqEntry[] = [
     ],
   },
   {
-    q: 'Apakah SapaHukum menjamin hasil perkara?',
+    q: 'Apakah Rohmad menjamin hasil perkara?',
     a: 'Tidak. Kami tidak menjamin hasil. Yang kami jaga adalah proses, transparansi, dan pendampingan yang jelas.',
     subs: [
       { q: 'Lalu apa yang dijamin?', a: 'Alur yang terdokumentasi dan progres yang bisa Anda pantau.' },
@@ -314,9 +314,10 @@ export default function About() {
   return (
     <>
       <PublicHero
-        eyebrow="Tentang SapaHukum"
+        eyebrow="Tentang Rohmad"
+        bg="/media/b-h3.webp"
         title="Kantor hukum yang bekerja dengan alur jelas dan terukur."
-        lead="SapaHukum adalah platform digital yang mengelola layanan kantor hukum sekaligus mengadukan advokat mitra. Dibangun untuk transparansi dan kemudahan klien."
+        lead="Rohmad adalah platform digital yang mengelola layanan kantor hukum sekaligus mengadukan advokat mitra. Dibangun untuk transparansi dan kemudahan klien."
         actions={[
           { label: 'Mulai Konsultasi', to: '/konsultasi' },
           { label: 'Lihat Layanan', to: '/layanan', variant: 'ghost', arrow: false },

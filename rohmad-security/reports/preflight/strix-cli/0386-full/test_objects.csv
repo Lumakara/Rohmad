@@ -1,0 +1,4 @@
+identifier,kind,source,created_at,agent,details
+qa-a1b2c3@example.com,account,agent,2026-12-28T07:05:05.811327+00:00,Authz/BOLA Specialist,"{""created_via"": ""POST /api/register"", ""email"": ""qa-a1b2c3@example.com"", ""name"": ""QA Test qa-a1b2c3"", ""role"": ""klien"", ""user_id"": ""6""}"
+qa-x9y8z7@example.com,account,agent,2026-12-28T07:06:52.911242+00:00,Authz/BOLA Specialist,"{""created_via"": ""POST /api/register"", ""email"": ""qa-x9y8z7@example.com"", ""name"": ""QA Test qa-x9y8z7"", ""role"": ""klien"", ""user_id"": ""7""}"
+qa.rt.38276@example.invalid,account,agent,2026-12-28T07:06:55.315222+00:00,Auth/OAuth Specialist,"{""username"": ""QA RT Test"", ""email"": ""qa.rt.38276@example.invalid"", ""user_id"": ""8"", ""role"": ""klien"", ""created_via"": ""POST /api/register""}"

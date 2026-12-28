@@ -30,15 +30,9 @@ export const adminNavGroups: AdminNavGroup[] = [
   {
     label: 'Pelayanan',
     items: [
-      { id: 'permintaan', label: 'Permintaan Konsultasi', icon: 'Inbox', roles: all },
+      { id: 'permintaan', label: 'Permintaan', icon: 'Inbox', roles: all },
       { id: 'klien', label: 'Klien', icon: 'Users', roles: all },
-      { id: 'perkara', label: 'Perkara & Layanan', icon: 'Briefcase', roles: all },
-      {
-        id: 'penugasan',
-        label: 'Penugasan Advokat',
-        icon: 'ArrowRightLeft',
-        roles: ['super-admin', 'admin-layanan'],
-      },
+      { id: 'penugasan', label: 'Penugasan Advokat', icon: 'ArrowRightLeft', roles: ['super-admin', 'admin-layanan'] },
     ],
   },
   {
@@ -51,12 +45,7 @@ export const adminNavGroups: AdminNavGroup[] = [
   {
     label: 'Pengelolaan',
     items: [
-      {
-        id: 'konten',
-        label: 'Konten Publik',
-        icon: 'Newspaper',
-        roles: ['super-admin', 'admin-layanan', 'advokat'],
-      },
+      { id: 'konten', label: 'Konten & Perkara', icon: 'Newspaper', roles: ['super-admin', 'admin-layanan', 'advokat'] },
       { id: 'tim', label: 'Tim & Pengguna', icon: 'UsersRound', roles: ['super-admin'] },
       { id: 'monitoring', label: 'Monitoring', icon: 'Activity', roles: ['super-admin', 'admin-layanan'] },
       { id: 'pengaturan', label: 'Pengaturan', icon: 'Settings', roles: ['super-admin'] },

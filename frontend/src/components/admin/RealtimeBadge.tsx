@@ -9,7 +9,7 @@ import type { RealtimeState } from '../../lib/monitorData'
 const LABEL: Record<RealtimeState, { text: string; hint: string }> = {
   live: { text: 'Live', hint: 'Perubahan data langsung tersinkron via Supabase Realtime.' },
   polling: { text: 'Polling', hint: 'Realtime belum aktif; data ditarik berkala (pause saat tab tersembunyi).' },
-  demo: { text: 'Demo', hint: 'Supabase belum dikonfigurasi; memakai data contoh lokal.' },
+  demo: { text: 'Demo', hint: 'Data belum tersinkron realtime.' },
 }
 
 export function RealtimeBadge({ state }: { state: RealtimeState }) {

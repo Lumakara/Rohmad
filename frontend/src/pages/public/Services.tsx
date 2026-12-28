@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react'
 import { EmptyState } from '../../components/ui'
+import { Seo } from '../../components/Seo'
 import ServiceCard from '../../components/ServiceCard'
 import { PublicHero } from '../../components/PublicHero'
 import { PillTabs } from '../../components/MotionPrimitives'
@@ -352,12 +353,19 @@ export default function Services() {
     <>
       <PublicHero
         eyebrow="Pusat katalog layanan"
+        bg="/media/b-h1.webp"
         title="Semua layanan hukum, dari urusan harian sampai perusahaan"
         lead="Pilih bidang masalah, geser layanan unggulan, atau cari dengan kata sehari-hari."
         actions={[
           { label: 'Mulai Konsultasi', to: '/konsultasi' },
           { label: 'Lihat katalog lengkap', href: '#katalog', variant: 'ghost', arrow: false },
         ]}
+      />
+
+      <Seo
+        title="Telusuri seluruh layanan hukum"
+        description="Pilih bidang masalah, geser layanan unggulan, atau cari dengan kata sehari-hari. Konsultasi hukum untuk perdata, pidana, bisnis, properti, dan administrasi di Rohmad."
+        path="/layanan"
       />
 
       <section

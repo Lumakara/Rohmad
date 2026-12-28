@@ -13,9 +13,8 @@ import {
 } from 'lucide-react'
 import { AnimatedCounter, StaggerGrid, StaggerItem } from './MotionPrimitives'
 import { SplitText } from './Bits'
-import { matters } from '../data/operations'
-import { serviceCategories, services } from '../data/services'
 import { matterStatusMap } from '../lib/status'
+import { useLiveMatters } from '../lib/liveProgress'
 
 const ACTIVE = ['baru', 'menunggu-konfirmasi', 'terjadwal', 'menunggu-informasi', 'dalam-penanganan']
 
@@ -45,11 +44,6 @@ type RangeId = (typeof ranges)[number]['id']
 
 const donutPalette = ['#F5DABF', '#18544F', '#8A1E29', '#E3ECEB', '#B8876A', '#6E8F8C']
 
-const categoryOfMatter = (serviceSlug: string) =>
-  services.find((s) => s.slug === serviceSlug)?.categoryId
-
-const shortLabel = (id: string) =>
-  serviceCategories.find((c) => c.id === id)?.name.split(' ')[0] ?? id
 
 const KpiCard = ({ kpi }: { kpi: { value: number; suffix: string; label: string; icon: typeof Activity } }) => {
   const reduce = useReducedMotion()
@@ -109,7 +103,6 @@ const KpiCard = ({ kpi }: { kpi: { value: number; suffix: string; label: string;
 export default function Monitor() {
   const [params, setParams] = useSearchParams()
   const reduce = useReducedMotion()
-  const category = params.get('kategori') ?? 'semua'
   const statusFilter = params.get('status')
 
   const setQuery = (patch: Record<string, string | null>) => {
@@ -121,13 +114,15 @@ export default function Monitor() {
     setParams(next, { replace: true })
   }
 
-  const filteredMatters = useMemo(
-    () =>
-      category === 'semua'
-        ? matters
-        : matters.filter((m) => categoryOfMatter(m.serviceSlug) === category),
-    [category],
-  )
+  const { rows: liveMatters, state: liveState } = useLiveMatters()
+
+  const filteredMatters = useMemo(() => {
+    const list = liveState === 'live' ? liveMatters : []
+    if (statusFilter) {
+      return list.filter((m) => matterStatusMap[m.status].label === statusFilter)
+    }
+    return list
+  }, [liveMatters, liveState, statusFilter])
 
   const statusCounts = useMemo(() => {
     const counts = new Map<string, number>()
@@ -162,51 +157,6 @@ export default function Monitor() {
       .rows
   }, [statusCounts])
 
-  /** Progres rata-rata + jumlah perkara per kategori (sumber donut kategori). */
-  const categoryStats = useMemo(
-    () =>
-      serviceCategories
-        .map((cat) => {
-          const list = matters.filter((m) => categoryOfMatter(m.serviceSlug) === cat.id)
-          const avg = list.length
-            ? Math.round(list.reduce((sum, m) => sum + m.progressPercent, 0) / list.length)
-            : 0
-          return { id: cat.id, label: shortLabel(cat.id), value: list.length, avg }
-        })
-        .filter((row) => row.value > 0),
-    [],
-  )
-
-  const categoryDonut = useMemo(() => {
-    const total = categoryStats.reduce((sum, s) => sum + s.value, 0) || 1
-    const radius = 54
-    const circumference = 2 * Math.PI * radius
-    return categoryStats
-      .reduce<{ rows: { id: string; label: string; value: number; avg: number; dash: string; offset: number; color: string }[]; acc: number }>(
-        (state, s, i) => {
-          const length = (s.value / total) * circumference
-          state.rows.push({
-            ...s,
-            dash: `${length} ${circumference - length}`,
-            offset: -state.acc,
-            color: donutPalette[i % donutPalette.length],
-          })
-          state.acc += length
-          return state
-        },
-        { rows: [], acc: 0 },
-      )
-      .rows
-  }, [categoryStats])
-
-  const categoryAvg = useMemo(
-    () =>
-      categoryStats.length
-        ? Math.round(categoryStats.reduce((s, c) => s + c.avg, 0) / categoryStats.length)
-        : 0,
-    [categoryStats],
-  )
-
   const [range, setRange] = useState<RangeId>('8bln')
 
   const trend = useMemo(() => {
@@ -240,15 +190,15 @@ export default function Monitor() {
     })
   }, [filteredMatters, statusFilter])
 
-  const activeMatters = matters.filter((m) => ACTIVE.includes(m.status)).length
-  const avgProgress = Math.round(
-    matters.reduce((sum, m) => sum + m.progressPercent, 0) / matters.length,
-  )
+  const activeMatters = liveMatters.filter((m) => ACTIVE.includes(m.status)).length
+  const avgProgress = liveMatters.length
+    ? Math.round(liveMatters.reduce((sum, m) => sum + m.progressPercent, 0) / liveMatters.length)
+    : 0
 
   const kpis = [
     { value: activeMatters, suffix: '', label: 'Perkara aktif', icon: Activity },
     { value: avgProgress, suffix: '%', label: 'Rata-rata progres', icon: Gauge },
-    { value: matters.length, suffix: '', label: 'Referensi terlacak', icon: ListChecks },
+    { value: liveMatters.length, suffix: '', label: 'Referensi terlacak', icon: ListChecks },
   ]
 
   return (
@@ -284,7 +234,7 @@ export default function Monitor() {
                 <PieChart size={16} aria-hidden="true" /> Live Progres
               </div>
               {statusCounts.length === 0 ? (
-                <p className="monitor-empty">Belum ada perkara pada kategori ini.</p>
+                <p className="monitor-empty">Belum ada perkara tercatat.</p>
               ) : (
                 <div className="donut-wrap">
                   <div className="donut-chart">
@@ -435,82 +385,8 @@ export default function Monitor() {
             </div>
           </StaggerItem>
 
-          {/* --- Donut progres per kategori + CTA cek status --- */}
+          {/* --- CTA cek status --- */}
           <StaggerItem className="monitor-panel">
-            <div className="monitor-chart-card monitor-chart-tall">
-              <div className="monitor-chart-title">
-                <Gauge size={16} aria-hidden="true" /> Progres per kategori
-              </div>
-              {categoryDonut.length === 0 ? (
-                <p className="monitor-empty">Belum ada perkara pada kategori ini.</p>
-              ) : (
-                <div className="donut-wrap">
-                  <div className="donut-chart">
-                    <svg viewBox="0 0 140 140" role="img" aria-label="Progres rata-rata per kategori">
-                      <circle
-                        cx="70"
-                        cy="70"
-                        r="54"
-                        fill="none"
-                        stroke="rgba(255,255,255,0.1)"
-                        strokeWidth="16"
-                      />
-                      {categoryDonut.map((seg, i) => (
-                        <motion.circle
-                          key={seg.id}
-                          cx="70"
-                          cy="70"
-                          r="54"
-                          fill="none"
-                          stroke={seg.color}
-                          strokeWidth={category === seg.id ? 20 : 16}
-                          strokeDasharray={seg.dash}
-                          strokeDashoffset={seg.offset}
-                          strokeLinecap="butt"
-                          transform="rotate(-90 70 70)"
-                          opacity={category !== 'semua' && category !== seg.id ? 0.32 : 1}
-                          initial={reduce ? false : { opacity: 0 }}
-                          animate={{ opacity: category !== 'semua' && category !== seg.id ? 0.32 : 1 }}
-                          transition={{ duration: 0.3, delay: reduce ? 0 : i * 0.06 }}
-                          style={{ cursor: 'pointer' }}
-                          onClick={() =>
-                            setQuery({ kategori: category === seg.id ? null : seg.id })
-                          }
-                        />
-                      ))}
-                    </svg>
-                    <div className="donut-center">
-                      <strong>{categoryAvg}%</strong>
-                      <span>rata-rata</span>
-                    </div>
-                  </div>
-                  <ul className="donut-legend">
-                    {categoryDonut.map((seg) => {
-                      const active = category === seg.id
-                      return (
-                        <li key={seg.id}>
-                          <button
-                            type="button"
-                            className={`donut-legend-btn${active ? ' is-active' : ''}`}
-                            aria-pressed={active}
-                            onClick={() => setQuery({ kategori: active ? null : seg.id })}
-                          >
-                            <span
-                              className="donut-swatch"
-                              style={{ background: seg.color }}
-                              aria-hidden="true"
-                            />
-                            {seg.label}
-                            <strong>{seg.avg}%</strong>
-                          </button>
-                        </li>
-                      )
-                    })}
-                  </ul>
-                </div>
-              )}
-            </div>
-
             <div className="monitor-cta-card">
               <span className="monitor-cta-mark" aria-hidden="true">
                 <ClipboardList size={22} />

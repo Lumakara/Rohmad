@@ -51,13 +51,13 @@
   width: 36px;
   height: 36px;
   border-radius: var(--r-md);
-  background: var(--brand);
+  background: transparent;
   color: #fff;
   font-family: var(--font-display);
   font-size: 1.05rem;
   font-weight: 600;
   letter-spacing: 0.02em;
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
 }
 
 .brand-text {
@@ -258,8 +258,8 @@
 }
 
 .site-footer .brand-mark {
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  border: 0;
 }
 
 .site-footer .brand-sub {
@@ -455,8 +455,8 @@
 }
 
 .admin-sidebar .brand-mark {
-  background: rgba(237, 223, 224, 0.16);
-  border: 1px solid rgba(237, 223, 224, 0.24);
+  background: transparent;
+  border: 0;
 }
 
 .admin-sidebar .brand-sub {
@@ -1348,4 +1348,7 @@
     bottom: var(--s-4);
     width: auto;
   }
+}
+
+
 }

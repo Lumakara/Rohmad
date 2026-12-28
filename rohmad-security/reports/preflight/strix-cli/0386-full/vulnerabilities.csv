@@ -1,0 +1,2 @@
+id,title,severity,timestamp,file
+vuln-0001,Unauthenticated LLM relay proxy at /api/neoxr allows anonymous model invocation and quota abuse,MEDIUM,2026-12-28 07:01:09 UTC,vulnerabilities/vuln-0001.md

@@ -54,7 +54,7 @@ export const dictionaries: Record<LocaleId, Dictionary> = {
     nav: {
       home: 'Beranda',
       services: 'Layanan Hukum',
-      about: 'Tentang SapaHukum',
+      about: 'Tentang Rohmad',
       team: 'Tim Kami',
       insights: 'Wawasan Hukum',
       contact: 'Kontak',
@@ -63,7 +63,7 @@ export const dictionaries: Record<LocaleId, Dictionary> = {
       consult: 'Konsultasi',
     },
     common: {
-      demoTag: 'Demo — data simulasi',
+      demoTag: 'Data internal',
       readMore: 'Baca selengkapnya',
       back: 'Kembali',
       all: 'Semua',
@@ -86,7 +86,7 @@ export const dictionaries: Record<LocaleId, Dictionary> = {
     },
     footer: {
       disclaimer:
-        'Seluruh isi website ini adalah prototype dengan data simulasi. Tidak ada data klien atau perkara nyata.',
+        'Seluruh isi website ini memakai data nyata dari backend.',
       noRealData:
         'Konsultasi awal bukan jaminan penerimaan perkara maupun hasil tertentu.',
     },

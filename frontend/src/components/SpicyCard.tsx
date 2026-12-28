@@ -3,7 +3,7 @@
  * From Uiverse.io by Smit-Prajapati - https://uiverse.io/Smit-Prajapati/spicy-rat-83
  * MIT License, Copyright (c) Smit-Prajapati (Smit Prajapati)
  *
- * Diadaptasi untuk SapaHukum:
+ * Diadaptasi untuk Rohmad:
  * - class di-scope dengan prefix `sr83-` agar tidak bentrok dengan `.card` global.
  * - palet flat: bordo / deep green / cream, tanpa gradient & glow.
  * - @keyframes trail di-override flat (border solid, bukan linear-gradient).
@@ -12,10 +12,10 @@
 import { useId } from 'react'
 import type { ReactNode } from 'react'
 
-/** Mark SapaHukum: huruf S, H, dan garis bawah bertumpuk, flat cream. */
-function SapaHukumMark() {
+/** Mark Rohmad: huruf S, H, dan garis bawah bertumpuk, flat cream. */
+function RohmadMark() {
   return (
-    <svg viewBox="0 0 29.667 31.69" role="img" aria-label="SapaHukum" className="sr83-mark">
+    <svg viewBox="0 0 29.667 31.69" role="img" aria-label="Rohmad" className="sr83-mark">
       <path
         d="M12.827,1.628A1.561,1.561,0,0,1,14.31,0h2.964a1.561,1.561,0,0,1,1.483,1.628v11.9a9.252,9.252,0,0,1-2.432,6.852q-2.432,2.409-6.963,2.409T2.4,20.452Q0,18.094,0,13.669V1.628A1.561,1.561,0,0,1,1.483,0h2.98A1.561,1.561,0,0,1,5.947,1.628V13.191a5.635,5.635,0,0,0,.85,3.451,3.153,3.153,0,0,0,2.632,1.094,3.032,3.032,0,0,0,2.582-1.076,5.836,5.836,0,0,0,.816-3.486Z"
         fill="currentColor"
@@ -36,7 +36,7 @@ export function SpicyCard({
   eyebrow,
   title,
   meta,
-  footer = 'SapaHukum',
+  footer = 'Rohmad',
   actions,
   className = '',
 }: {
@@ -54,10 +54,10 @@ export function SpicyCard({
       <div className="sr83-content">
         <div className="sr83-logo">
           <div className="sr83-logo1">
-            <SapaHukumMark />
+            <RohmadMark />
           </div>
           <div className="sr83-logo2">
-            <SapaHukumMark />
+            <RohmadMark />
           </div>
           <span className="sr83-trail" aria-hidden="true" />
         </div>

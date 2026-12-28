@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { Seo } from '../../components/Seo'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, Check, FileText, ShieldCheck, Wallet } from 'lucide-react'
-import { Alert, Breadcrumb, EmptyState } from '../../components/ui'
+import { Alert, EmptyState } from '../../components/ui'
 import { PillTabs } from '../../components/MotionPrimitives'
 import { estimateDuration } from '../../lib/services'
 import { categoryById, serviceBySlug, services } from '../../data/services'
@@ -64,16 +65,7 @@ export default function ServiceDetail() {
     <>
       <div className="page-hero">
         <div className="container">
-          <Breadcrumb
-            items={[
-              { label: 'Beranda', to: '/' },
-              { label: 'Layanan Hukum', to: '/layanan' },
-              ...(category
-                ? [{ label: category.name, to: `/layanan?kategori=${category.id}` }]
-                : []),
-              { label: service.title },
-            ]}
-          />
+          <div className="page-hero-bg" style={{ backgroundImage: 'url(/media/b-h4.webp)' }} />
           {category ? <span className="eyebrow">{category.name}</span> : null}
           <h1 style={{ marginTop: 'var(--s-3)' }}>{service.title}</h1>
           <p className="lead">{service.summary}</p>

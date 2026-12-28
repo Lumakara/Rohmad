@@ -1,0 +1,549 @@
+
+# REPORTING AND PROGRESS
+## Security Evidence, Findings, Progress Tracking and Final Reporting
+
+# 1. OBJECTIVE
+
+Maintain complete and reliable documentation throughout the Rohmad security engagement.
+
+Every important action must be documented.
+
+The documentation must allow Hermes to:
+- Track completed work.
+- Continue after interrupted sessions.
+- Avoid repeating completed tasks unnecessarily.
+- Track unresolved vulnerabilities.
+- Verify actual tool usage.
+- Track code modifications.
+- Review deployment history.
+- Produce a reliable final report.
+
+# 2. DOCUMENTATION LOCATION
+
+Create a dedicated security audit workspace.
+
+Recommended structure:
+
+rohmad-security-reports/
+
+├── 00-project-discovery/
+│   ├── project-inventory.md
+│   ├── architecture.md
+│   └── scope-register.md
+│
+├── 01-preflight/
+│   ├── windows-environment.md
+│   ├── vps-environment.md
+│   ├── strix-cli-status.md
+│   ├── strix-mcp-status.md
+│   ├── rea-status.md
+│   └── preflight-summary.md
+│
+├── 02-skills-and-tools/
+│   ├── skill-catalog.md
+│   ├── skill-reading-log.md
+│   ├── mcp-inventory.md
+│   └── tool-execution-log.md
+│
+├── 03-external-pentest/
+│   ├── reconnaissance.md
+│   ├── attack-surface.md
+│   ├── assessment-summary.md
+│   ├── findings.md
+│   ├── coverage.md
+│   ├── limitations.md
+│   ├── strix-cli/
+│   ├── strix-mcp/
+│   └── evidence/
+│
+├── 04-source-code-audit/
+│   ├── architecture.md
+│   ├── backend-review.md
+│   ├── frontend-review.md
+│   ├── api-review.md
+│   ├── dependency-review.md
+│   ├── configuration-review.md
+│   ├── source-findings.md
+│   └── cloudflare-audit/
+│
+├── 05-finding-correlation/
+│   ├── external-to-source-map.md
+│   └── chained-risk-analysis.md
+│
+├── 06-remediation/
+│   ├── remediation-plan.md
+│   ├── priority-matrix.md
+│   ├── change-log.md
+│   ├── diff-review.md
+│   └── backup-record.md
+│
+├── 07-testing/
+│   ├── test-results.md
+│   ├── regression-report.md
+│   └── security-verification.md
+│
+├── 08-deployment/
+│   ├── deployment-discovery.md
+│   ├── deployment-plan.md
+│   ├── deployment-log.md
+│   ├── health-check.md
+│   └── rollback-record.md
+│
+├── 09-post-deployment/
+│   ├── strix-retest.md
+│   ├── finding-status.md
+│   └── final-verification.md
+│
+├── 10-final-report/
+│   ├── EXECUTIVE-SUMMARY.md
+│   ├── FINAL-SECURITY-REPORT.md
+│   └── REMEDIATION-SUMMARY.md
+│
+└── SECURITY_PROGRESS.md
+
+Do not place reports in a publicly accessible web directory.
+
+Do not store raw secrets or private user data.
+
+# 3. FINDING IDENTIFICATION
+
+Use unique identifiers.
+
+Examples:
+
+ROH-EXT-001
+External pentest finding.
+
+ROH-SRC-001
+Source code finding.
+
+ROH-DEP-001
+Dependency finding.
+
+ROH-CONFIG-001
+Configuration finding.
+
+ROH-REM-001
+Remediation record.
+
+Do not reuse an ID for a different vulnerability.
+
+# 4. FINDING STATUS
+
+Use the following statuses:
+
+### CONFIRMED
+
+Evidence supports the existence of the vulnerability.
+
+### LIKELY
+
+Strong evidence exists, but complete validation is unavailable.
+
+### POTENTIAL
+
+A scanner or code review has identified a possible weakness.
+
+### NOT REPRODUCIBLE
+
+The weakness could not be reproduced under the documented conditions.
+
+### FALSE POSITIVE
+
+The evidence shows that the reported behavior is not a vulnerability.
+
+### REQUIRES STAGING
+
+Production validation is unsafe and controlled testing is needed.
+
+### FIXED — PENDING EXTERNAL VERIFICATION
+
+The source code patch is complete, but external retesting remains.
+
+### FIXED — VERIFIED
+
+The repair has been validated successfully.
+
+### ACCEPTED RISK
+
+The owner has explicitly accepted the documented residual risk.
+
+Do not change statuses without supporting evidence.
+
+# 5. SEVERITY FRAMEWORK
+
+Use:
+
+| Severity | Description |
+|---|---|
+| CRITICAL | Extremely serious security impact requiring immediate attention |
+| HIGH | Significant security exposure |
+| MEDIUM | Meaningful weakness with limited or conditional impact |
+| LOW | Lower-impact security weakness |
+| INFORMATIONAL | Security observation without a confirmed vulnerability |
+
+Use CVSS v4.0 where applicable.
+
+For each finding, record:
+- Score.
+- Vector.
+- Severity.
+- CWE.
+- OWASP classification.
+- Exploitability.
+- Impact.
+- Confidence.
+- Business relevance.
+
+Do not invent CVSS values.
+
+# 6. REQUIRED FINDING FORMAT
+
+Each detailed finding must use this format:
+
+## Finding ID
+
+ROH-EXT-001
+
+## Title
+
+Name of the finding.
+
+## Classification
+
+- Severity:
+- CVSS:
+- CWE:
+- OWASP:
+- Confidence:
+- Validation Status:
+
+## Affected Component
+
+Identify the relevant domain, endpoint, source file, or service.
+
+## Description
+
+Explain the observed weakness.
+
+## Evidence
+
+Include sanitized supporting evidence.
+
+## Root Cause
+
+Explain the actual technical reason.
+
+## Impact
+
+Describe realistic technical and business consequences.
+
+## Safe Reproduction
+
+Provide a safe, non-destructive reproduction summary.
+
+Do not include harmful exploitation instructions.
+
+## Source Code Mapping
+
+Identify affected files and relevant functions when known.
+
+## Remediation
+
+Describe the smallest effective fix.
+
+## Verification
+
+Document how the fix was tested.
+
+## Remaining Risk
+
+Explain any unresolved issues.
+
+# 7. PROGRESS TRACKING
+
+Maintain:
+
+SECURITY_PROGRESS.md
+
+Update it whenever a meaningful phase or task changes.
+
+Required contents:
+
+## Engagement Information
+
+- Target domain.
+- Local project.
+- Start date.
+- Current phase.
+- Overall status.
+
+## Tool Readiness
+
+- Strix CLI Windows.
+- Strix CLI VPS.
+- Strix MCP Windows.
+- Strix MCP VPS.
+- REA.
+- Cloudflare Security Audit Skill.
+- Additional skills.
+
+## Phase Status
+
+- Preflight.
+- External pentest.
+- Source code audit.
+- Finding correlation.
+- Remediation.
+- Local testing.
+- Deployment.
+- Post-deployment retest.
+- Final reporting.
+
+## Findings Summary
+
+| Severity | Confirmed | Potential | Fixed & Verified |
+|---|---:|---:|---:|
+| Critical | 0 | 0 | 0 |
+| High | 0 | 0 | 0 |
+| Medium | 0 | 0 | 0 |
+| Low | 0 | 0 | 0 |
+| Informational | 0 | 0 | 0 |
+
+## Latest Activity
+
+Record:
+- Timestamp.
+- Phase.
+- Action.
+- Tool.
+- Result.
+- Evidence location.
+
+## Blockers
+
+Document unresolved technical issues.
+
+## Next Actions
+
+List the next concrete tasks.
+
+# 8. TOOL EXECUTION EVIDENCE
+
+For each important tool execution, record:
+
+- Tool name.
+- Tool version.
+- Interface: CLI or MCP.
+- Execution location.
+- Invocation timestamp.
+- Operation summary.
+- Exit status or result status.
+- Output location.
+- Limitations.
+
+Never fabricate tool logs.
+
+If a tool was not used, mark it as NOT USED.
+
+# 9. SKILL USAGE EVIDENCE
+
+For every selected skill, document:
+
+- Skill name.
+- Repository or source.
+- Version or commit, if available.
+- Installation status.
+- Instruction file path.
+- Supporting files read.
+- Workflow selected.
+- Tasks performed.
+- Tasks skipped.
+- Reason for skipping.
+
+Installing a skill does not prove it was used.
+
+# 10. CHANGE HISTORY
+
+Keep an accurate record of source code changes.
+
+For every change:
+
+- Finding ID.
+- Timestamp.
+- File path.
+- Change summary.
+- Reason.
+- Previous Git revision.
+- Resulting Git revision where available.
+- Test result.
+- Review status.
+
+Do not include secret values.
+
+# 11. FINAL REPORT STRUCTURE
+
+Create:
+
+FINAL-SECURITY-REPORT.md
+
+It must include:
+
+## Chapter 1 — Executive Summary
+
+- Engagement overview.
+- Scope.
+- Overall findings.
+- Highest risks.
+- Main recommendations.
+
+## Chapter 2 — Scope and Authorization
+
+- Domain.
+- Local project.
+- VPS environment.
+- Included assets.
+- Excluded assets.
+- Limitations.
+
+## Chapter 3 — Methodology
+
+- External assessment.
+- Source code audit.
+- Skill workflows.
+- Tools.
+- Standards.
+- Testing period.
+
+## Chapter 4 — Environment and Architecture
+
+- Frontend.
+- Backend.
+- API.
+- Database indicators.
+- Hosting and deployment.
+- Relevant security boundaries.
+
+## Chapter 5 — External Pentest Results
+
+- Attack surface.
+- Endpoints assessed.
+- Strix results.
+- Evidence.
+- Limitations.
+
+## Chapter 6 — Source Code Audit
+
+- Code areas reviewed.
+- Security controls.
+- Confirmed weaknesses.
+- Potential findings.
+- Audit coverage.
+
+## Chapter 7 — Vulnerability Summary
+
+Provide a summary table:
+
+| ID | Finding | Severity | Status |
+|---|---|---|---|
+
+## Chapter 8 — Detailed Findings
+
+Explain every finding using the required finding format.
+
+## Chapter 9 — Correlation Analysis
+
+Connect external observations to their source code root causes.
+
+## Chapter 10 — Remediation
+
+Document:
+- Files modified.
+- Security improvements.
+- Fixes.
+- Remaining work.
+
+## Chapter 11 — Testing and Verification
+
+Record:
+- Unit tests.
+- Integration tests.
+- Static checks.
+- Build results.
+- Security regression results.
+- Strix retest.
+
+## Chapter 12 — Deployment
+
+Record:
+- Deployment method.
+- Source revision.
+- Backup.
+- Deployment results.
+- Health checks.
+- Rollback results if applicable.
+
+## Chapter 13 — Residual Risk
+
+List:
+- Unresolved findings.
+- Unverified findings.
+- Missing evidence.
+- Unavailable tests.
+- External dependencies.
+- Recommendations.
+
+## Chapter 14 — Final Conclusion
+
+Provide a factual security assessment.
+
+Never claim that the website is completely secure.
+
+# 12. PROGRESS RECOVERY
+
+If Hermes sessions are interrupted:
+
+1. Read SECURITY_PROGRESS.md.
+2. Read the latest phase reports.
+3. Inspect recent tool execution logs.
+4. Inspect current Git status.
+5. Identify completed tasks.
+6. Identify unfinished tasks.
+7. Identify blockers.
+8. Continue from the last verified checkpoint.
+
+Do not blindly repeat destructive or state-changing operations.
+
+Do not assume a deployment was successful merely because a previous session intended to deploy.
+
+Verify actual system state.
+
+# 13. REPORT QUALITY CONTROL
+
+Before delivering the final report:
+
+- Verify every finding ID.
+- Check duplicated findings.
+- Check severity consistency.
+- Verify evidence references.
+- Verify remediation records.
+- Verify test results.
+- Verify deployment status.
+- Check for exposed secrets.
+- Identify unsupported claims.
+- Document incomplete areas.
+
+# 14. DEFINITION OF DONE
+
+The final engagement report must clearly distinguish:
+
+1. What was tested.
+2. What was found.
+3. What was verified.
+4. What was fixed.
+5. What was deployed.
+6. What was retested.
+7. What remains unresolved.
+8. What could not be tested.
+
+A polished report must never conceal missing work.

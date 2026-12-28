@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SapaHukum — Putaran 13
+   Rohmad — Putaran 13
    Navigasi instan, video hero global, partikel flat, dark mode menyeluruh,
    formulir kontak EmailJS, halaman masuk, dan pesan kaya chatbot.
    Semua warna solid: tanpa gradient dekoratif, tanpa glow.
@@ -642,7 +642,7 @@
 }
 
 [data-theme='dark'] .brand-mark {
-  background: var(--green-mid);
+  background: transparent;
   color: var(--cream-50);
 }
 

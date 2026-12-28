@@ -12,7 +12,6 @@ import { Activity, AlertTriangle, ChevronDown, Download, RefreshCw, Zap } from '
 import { AdminHead } from './shared'
 import { Badge } from '../../components/ui'
 import { BarChart, Collapsible, KpiStrip, Sparkline } from '../../components/admin/AdminWidgets'
-import { TicketHybridPanel } from '../../components/admin/TicketHybridPanel'
 import { RealtimeBadge } from '../../components/admin/RealtimeBadge'
 import {
   NEOXR_FALLBACK,
@@ -31,7 +30,7 @@ import { play } from '../../lib/sound'
 
 type Interval = '30d' | '1m' | '5m' | 'off'
 const INTERVAL_MS: Record<Interval, number | null> = { '30d': 30_000, '1m': 60_000, '5m': 300_000, off: null }
-const INTERVAL_KEY = 'sapahukum:ping-interval'
+const INTERVAL_KEY = 'rohmad:ping-interval'
 
 const providerLabel = (p: ApiHealthRow['provider']) => (p === 'gemini_chat' ? 'Gemini Chat' : 'Chat GPT-3')
 
@@ -422,8 +421,6 @@ export default function AdminMonitoring() {
           </aside>
         </>
       ) : null}
-
-      <TicketHybridPanel />
     </div>
   )
 }

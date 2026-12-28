@@ -1,0 +1,208 @@
+
+# AUTHORIZATION AND SCOPE
+
+## 1. AUTHORIZATION
+
+The website owner has authorized security assessment of the Rohmad website.
+
+Primary target:
+
+https://masgib.rohmad.my.id
+
+Local source code:
+
+C:\Users\shisi\roh
+
+The authorization applies only to systems, applications, source code, and infrastructure owned or explicitly controlled by the website owner.
+
+Hermes must maintain this scope throughout the engagement.
+
+## 2. PRIMARY TARGET
+
+### Production Domain
+
+- URL: https://masgib.rohmad.my.id
+- Environment: Production
+- Testing type: External black-box assessment
+- Primary engine: Strix
+- Testing location: VPS Ubuntu
+
+### Local Application
+
+- Path: C:\Users\shisi\roh
+- Environment: Windows local
+- Testing type: Internal white-box assessment
+- Primary audit skill: Cloudflare Security Audit
+- Supporting analysis: REA and relevant security tools
+
+## 3. IN-SCOPE ACTIVITIES
+
+The following activities are permitted when performed safely:
+
+### External Web Assessment
+
+- Public page discovery.
+- In-scope subdomain discovery.
+- HTTP and HTTPS assessment.
+- Security header review.
+- TLS configuration assessment.
+- Technology fingerprinting.
+- Public endpoint discovery.
+- API surface mapping.
+- Authentication flow assessment using test accounts.
+- Authorization checks using controlled test accounts.
+- Session security review.
+- Input validation review.
+- File handling security assessment.
+- Error handling assessment.
+- Information exposure review.
+- Business logic review using controlled scenarios.
+- Non-destructive vulnerability validation.
+
+### Internal Source Code Assessment
+
+- Reading application source code.
+- Static analysis.
+- Dependency assessment.
+- Configuration review.
+- Authentication and authorization review.
+- API implementation review.
+- Frontend security review.
+- Backend security review.
+- Secure code remediation.
+- Local automated testing.
+
+### Deployment Verification
+
+- Application health checks.
+- HTTP response checks.
+- API health checks.
+- Deployment log review.
+- Security retesting.
+- Regression testing.
+
+## 4. SUBDOMAIN SCOPE
+
+Hermes may discover related subdomains.
+
+However, discovery does not automatically grant permission to test every discovered host.
+
+Before active testing, establish that the discovered host belongs to the Rohmad owner or is explicitly authorized.
+
+Do not attack unrelated hosts, shared infrastructure, or third-party services.
+
+Record all uncertain assets as:
+
+OUT OF SCOPE — OWNERSHIP NOT VERIFIED
+
+## 5. THIRD-PARTY SERVICES
+
+The following are not automatically included:
+
+- Cloudflare infrastructure.
+- External hosting provider infrastructure.
+- VPS provider infrastructure beyond the user's allocated resources.
+- External email providers.
+- Payment gateways.
+- Analytics providers.
+- External authentication providers.
+- Third-party APIs.
+- Other tenants on shared infrastructure.
+- Unrelated domains and IP addresses.
+
+The Rohmad application may integrate with these services.
+
+Only assess the application's integration and configuration unless separate authorization is available.
+
+## 6. PRODUCTION SAFETY RULES
+
+The production domain is active.
+
+Use safe, non-destructive tests.
+
+Forbidden activities:
+
+- Denial of Service.
+- Stress testing intended to exhaust resources.
+- Destructive database operations.
+- Deletion of production records.
+- Unauthorized account takeover.
+- Collection of real users' personal information.
+- Extraction of production databases.
+- Webshell installation.
+- Backdoor installation.
+- Malware deployment.
+- Persistence installation.
+- Unauthorized privilege modification.
+- Phishing.
+- Social engineering.
+- Testing against unrelated third-party infrastructure.
+
+Do not expose or retain real user data.
+
+If sensitive information becomes visible unexpectedly:
+1. Stop the relevant test.
+2. Avoid copying the information.
+3. Redact any necessary evidence.
+4. Record the exposure safely.
+5. Notify the owner through the report.
+
+## 7. TEST ACCOUNTS
+
+Use dedicated test accounts where authentication is required.
+
+Use dummy data.
+
+Do not use ordinary users' accounts.
+
+If multiple authorization roles exist, create controlled test identities representing the required roles.
+
+Never attempt to obtain unauthorized access to actual user accounts.
+
+## 8. STAGING REQUIREMENT
+
+Any testing that may modify data or disrupt service must be conducted in staging or an isolated test environment.
+
+Examples:
+- Destructive file handling validation.
+- Database write/delete behavior.
+- Higher-risk business logic tests.
+- Concurrency tests.
+- Resource exhaustion tests.
+- Risky exploit validation.
+
+If staging is unavailable, document the unverified condition rather than testing destructively in production.
+
+## 9. EMERGENCY STOP CONDITION
+
+Immediately stop the relevant activity if:
+
+- Website availability degrades.
+- Error rates increase unexpectedly.
+- Database instability appears.
+- Unexpected data changes occur.
+- Real user information becomes visible.
+- A third-party system is reached.
+- Testing exceeds the authorized scope.
+
+Record the event and do not blindly retry.
+
+## 10. SCOPE REGISTER
+
+Maintain a scope register containing:
+
+| Asset | Owner Verification | Status | Allowed Assessment |
+|---|---|---|---|
+| masgib.rohmad.my.id | Owner authorized | IN SCOPE | Non-destructive web assessment |
+| Related subdomains | Must be verified | PENDING | Only after verification |
+| Third-party services | Separate authorization required | OUT OF SCOPE | No active testing |
+| Local project | Owner provided access | IN SCOPE | Source code audit |
+| VPS | Owner-controlled environment | IN SCOPE | Authorized testing and deployment |
+
+## 11. SCOPE INTEGRITY
+
+Never expand the scope merely because a scanner discovers another asset.
+
+When in doubt, mark the asset as requiring confirmation.
+
+The assessment must remain within the owner's actual authorization.

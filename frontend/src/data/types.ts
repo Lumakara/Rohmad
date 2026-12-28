@@ -1,5 +1,5 @@
 /**
- * Tipe domain SapaHukum.
+ * Tipe domain Rohmad.
  * Catatan: `ClientProgressNote` dan `InternalNote` SENGAJA dideklarasikan
  * sebagai tipe terpisah di file berbeda (lihat src/data/internal-notes.ts).
  * Jangan pernah digabung menjadi satu array lalu disaring di komponen.
@@ -151,7 +151,7 @@ export interface Appointment {
 export interface MessageRecord {
   id: string
   matterId: string
-  from: 'klien' | 'sapahukum'
+  from: 'klien' | 'rohmad'
   channel: 'portal' | 'whatsapp' | 'email'
   subject: string
   body: string

@@ -60,7 +60,7 @@ export default function AdminAppointments() {
     }
     setModalOpen(false)
     setForm({ matterId: '', title: '', mode: 'online', scheduledAt: '', durationMinutes: '30' })
-    pushToast('success', `Jadwal ${res.row.reference} ditambahkan.`)
+    pushToast('success', `Jadwal ${res.data?.reference} ditambahkan.`)
   }
 
   return (

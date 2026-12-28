@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ArrowRight, CalendarClock, Check, FileText, MessageCircle, PenLine, Wallet } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Alert, Breadcrumb, Field } from '../../components/ui'
+import { Alert, Field } from '../../components/ui'
 import { PillTabs } from '../../components/MotionPrimitives'
 import { estimateDuration } from '../../lib/services'
 import { serviceCategories, serviceBySlug, services } from '../../data/services'
@@ -150,7 +150,7 @@ export default function Consultation() {
     <>
       <div className="page-hero">
         <div className="container">
-          <Breadcrumb items={[{ label: 'Beranda', to: '/' }, { label: 'Konsultasi' }]} />
+          <div className="page-hero-bg" style={{ backgroundImage: 'url(/media/b-h2.webp)' }} />
           <span className="eyebrow">Konsultasi awal</span>
           <h1 style={{ marginTop: 'var(--s-3)' }}>Mulai dari cerita singkat, bukan dokumen</h1>
           <p className="lead">

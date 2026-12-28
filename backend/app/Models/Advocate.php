@@ -15,9 +15,20 @@ class Advocate extends Model
         'user_id',
         'reference',
         'name',
+        'display_name',
         'phone',
         'address',
         'license_number',
+        'initials',
+        'specialization',
+        'capacity',
+        'is_active',
+        'avatar_url',
+    ];
+
+    protected $casts = [
+        'is_active' => 'boolean',
+        'capacity' => 'integer',
     ];
 
     public function user(): BelongsTo

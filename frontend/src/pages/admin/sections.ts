@@ -16,13 +16,12 @@ export interface AdminSection {
 
 export const adminSections: AdminSection[] = [
   { id: 'dashboard', label: 'Dashboard', path: adminPath('dashboard'), Component: lazy(() => import('./Dashboard')) },
-  { id: 'permintaan', label: 'Permintaan Konsultasi', path: adminPath('permintaan'), Component: lazy(() => import('./Consultations')) },
+  { id: 'permintaan', label: 'Permintaan', path: adminPath('permintaan'), Component: lazy(() => import('./AdminPermintaan')) },
   { id: 'klien', label: 'Klien', path: adminPath('klien'), Component: lazy(() => import('./Clients')) },
-  { id: 'perkara', label: 'Perkara & Layanan', path: adminPath('perkara'), Component: lazy(() => import('./Matters')) },
   { id: 'penugasan', label: 'Penugasan Advokat', path: adminPath('penugasan'), Component: lazy(() => import('./Assignments')) },
   { id: 'jadwal', label: 'Jadwal', path: adminPath('jadwal'), Component: lazy(() => import('./Appointments')) },
   { id: 'pembayaran', label: 'Pembayaran Manual', path: adminPath('pembayaran'), Component: lazy(() => import('./Payments')) },
-  { id: 'konten', label: 'Konten Publik', path: adminPath('konten'), Component: lazy(() => import('./Content')) },
+  { id: 'konten', label: 'Konten & Perkara', path: adminPath('konten'), Component: lazy(() => import('./AdminKontenPerkara')) },
   { id: 'tim', label: 'Tim & Pengguna', path: adminPath('tim'), Component: lazy(() => import('./Team')) },
   { id: 'monitoring', label: 'Monitoring', path: adminPath('monitoring'), Component: lazy(() => import('./Monitoring')) },
   { id: 'pengaturan', label: 'Pengaturan', path: adminPath('pengaturan'), Component: lazy(() => import('./Settings')) },

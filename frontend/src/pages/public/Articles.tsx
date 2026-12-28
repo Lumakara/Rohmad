@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react'
 import { EmptyState } from '../../components/ui'
+import { Seo } from '../../components/Seo'
 import { Magnetic, PillTabs } from '../../components/MotionPrimitives'
 import { SpotlightCard } from '../../components/Bits'
 import { PublicHero } from '../../components/PublicHero'
@@ -22,6 +23,8 @@ import { articlePhoto, articlePhotoFallback } from '../../data/media'
 import { formatDate } from '../../lib/i18n'
 import { play } from '../../lib/sound'
 import type { Article } from '../../data/types'
+
+import { Seo } from '../../components/Seo'
 
 const BOOKMARK_KEY = 'sapahukum:artikel-tersimpan'
 
@@ -275,9 +278,15 @@ export default function Articles() {
 
   return (
     <>
+      <Seo
+        title="Artikel dan wawasan hukum"
+        description="Bacaan ringkas dan informatif seputar somasi, perceraian, kontrak bisnis, dan langkah awal sebelum berperkara di Indonesia."
+        path="/artikel"
+      />
+
       <PublicHero
         eyebrow="Artikel"
-        crumbs={[{ label: 'Beranda', to: '/' }, { label: 'Artikel' }]}
+        bg="/media/b-h2.webp"
         title="Bacaan hukum dalam bahasa sehari-hari"
         lead="Artikel edukasi umum untuk membantu Anda memahami istilah, tahapan, dan pilihan langkah. Semua artikel bersifat informatif dan tidak menggantikan konsultasi profesional."
       />

@@ -15,9 +15,18 @@ class Client extends Model
         'user_id',
         'reference',
         'name',
+        'display_name',
         'phone',
         'address',
         'type',
+        'client_since',
+        'account_email_label',
+        'active_matters',
+    ];
+
+    protected $casts = [
+        'client_since' => 'date:Y-m-d',
+        'active_matters' => 'integer',
     ];
 
     public function user(): BelongsTo

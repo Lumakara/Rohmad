@@ -4,7 +4,7 @@ import { NavLink, useLocation } from 'react-router-dom'
 import { useReducedMotion } from 'framer-motion'
 
 /* ==========================================================================
-   Komponen React Bits yang diadaptasi untuk SapaHukum (flat, tanpa glow).
+   Komponen React Bits yang diadaptasi untuk Rohmad (flat, tanpa glow).
    Sumber konsep: reactbits.dev (profile-card, reflective-card, drift-wall,
    accordion-gallery). Kode ditulis ulang menyesuaikan token warna proyek.
    ========================================================================== */

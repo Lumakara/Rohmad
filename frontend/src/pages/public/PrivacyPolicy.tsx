@@ -5,14 +5,15 @@ export default function PrivacyPolicy() {
     <>
       <PublicHero
         eyebrow="Kebijakan Privasi"
+        bg="/media/b-h4.webp"
         title="Bagaimana kami mengelola data Anda"
-        lead="Dokumen ini menjelaskan secara detail pengumpulan, penggunaan, penyimpanan, dan perlindungan data pribadi Anda pada platform SapaHukum."
+        lead="Dokumen ini menjelaskan secara detail pengumpulan, penggunaan, penyimpanan, dan perlindungan data pribadi Anda pada platform Rohmad."
       />
       <section className="section">
         <div className="container prose" style={{ maxWidth: 820 }}>
           <h2>1. Pendahuluan</h2>
           <p>
-            Kebijakan Privasi ini menjelaskan bagaimana SapaHukum ("kami", "kantor", "platform")
+            Kebijakan Privasi ini menjelaskan bagaimana Rohmad ("kami", "kantor", "platform")
             mengumpulkan, menggunakan, menyimpan, dan melindungi data pribadi Anda ("Anda", "pengguna",
             "klien") saat Anda mengakses situs web, mengajukan konsultasi, atau menggunakan Portal
             Klien. Dengan menggunakan layanan kami, Anda setuju dengan praktik yang dijelaskan di

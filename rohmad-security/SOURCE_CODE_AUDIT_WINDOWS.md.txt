@@ -1,0 +1,414 @@
+
+# SOURCE CODE AUDIT — WINDOWS LOCAL
+## White-Box Application Security Review
+
+# 1. OBJECTIVE
+
+Perform a comprehensive security audit of the actual Rohmad source code.
+
+Local project:
+
+C:\Users\shisi\roh
+
+All source code investigation and modifications must happen in this Windows environment.
+
+Do not directly edit the deployed application source on the VPS.
+
+# 2. REQUIRED AUDIT APPROACH
+
+Use:
+
+- Cloudflare Security Audit Skill.
+- Source code inspection.
+- Static analysis.
+- Dependency review.
+- Configuration review.
+- REA where relevant.
+- Framework-specific security guidance.
+- External pentest findings as investigation leads.
+
+Cloudflare Security Audit is mandatory.
+
+Follow its actual instructions, scripts, schemas, and workflow.
+
+Do not replace its audit procedure with a generic checklist.
+
+# 3. INITIAL PROJECT DISCOVERY
+
+Before reviewing code:
+
+1. Confirm that the directory exists.
+2. Confirm it is the Rohmad project.
+3. Identify Git repositories.
+4. Identify project structure.
+5. Identify package managers.
+6. Identify framework versions.
+7. Identify test commands.
+8. Identify build commands.
+9. Identify generated directories.
+10. Identify deployment files.
+
+Do not assume the framework version based on old project information.
+
+Use the installed dependencies and manifests as evidence.
+
+# 4. PRESERVE EXISTING USER WORK
+
+Before any modification:
+
+- Inspect Git status.
+- Identify uncommitted changes.
+- Identify ignored files.
+- Identify untracked files.
+- Avoid overwriting user modifications.
+- Create a dedicated security branch where appropriate.
+- Create a safe backup.
+
+Do not delete existing project data.
+
+# 5. ARCHITECTURE DISCOVERY
+
+Understand the application structure.
+
+Identify:
+
+### Backend
+
+- Routes.
+- Controllers.
+- Models.
+- Middleware.
+- Policies.
+- Gates.
+- Form Requests.
+- Services.
+- Jobs.
+- Events.
+- Listeners.
+- API Resources.
+- Exception handling.
+- Authentication.
+- Session management.
+- Database access.
+
+### Frontend
+
+- Components.
+- Pages.
+- Routing.
+- API clients.
+- State management.
+- Authentication state.
+- Authorization-related UI.
+- Form validation.
+- Client-side storage.
+- Error handling.
+- External scripts.
+
+### Infrastructure and Configuration
+
+- Environment configuration.
+- Database configuration.
+- Storage configuration.
+- Cache configuration.
+- Queue configuration.
+- Mail integration.
+- Reverse proxy.
+- Nginx.
+- Docker.
+- Compose.
+- CI/CD.
+- Build and deployment scripts.
+
+# 6. SECURITY TRUST BOUNDARIES
+
+Identify:
+- Anonymous visitors.
+- Authenticated users.
+- Different account roles.
+- Administrators.
+- API consumers.
+- External integrations.
+- Background processes.
+- Database boundaries.
+- File storage boundaries.
+- VPS deployment boundaries.
+
+For each boundary, determine:
+- Which data crosses it.
+- Which identities are involved.
+- Which authorization checks exist.
+- Which validation rules apply.
+- What happens when a control fails.
+
+# 7. BACKEND SECURITY REVIEW
+
+Review relevant source code for:
+
+## Authentication
+- Login handling.
+- Password reset.
+- Password validation.
+- Session lifecycle.
+- Token lifecycle.
+- Account verification.
+- Rate limiting.
+- Session invalidation.
+
+## Authorization
+- Middleware.
+- Policies.
+- Gates.
+- Resource ownership.
+- Role checks.
+- Privileged operations.
+- API authorization.
+- Object-level access.
+
+## Database
+- Unsafe query construction.
+- Parameter binding.
+- Mass assignment.
+- Validation.
+- Data exposure.
+- Transaction handling.
+- Authorization at query boundaries.
+
+## Input and Output
+- Server-side validation.
+- Output escaping.
+- Error responses.
+- Sensitive field filtering.
+- Data serialization.
+
+## File Handling
+- Upload validation.
+- Storage location.
+- Download authorization.
+- File size limits.
+- File naming.
+- Public/private storage boundaries.
+
+## Application Configuration
+- Debug settings.
+- CORS.
+- Security headers.
+- Cookie attributes.
+- Session settings.
+- Trusted proxies.
+- Error reporting.
+- Logging.
+
+# 8. FRONTEND SECURITY REVIEW
+
+Inspect:
+
+- React components.
+- API client.
+- Zustand stores.
+- Route protection.
+- Authentication state.
+- Authorization assumptions.
+- DOM manipulation.
+- HTML rendering.
+- Input handling.
+- Browser storage.
+- Source maps.
+- Dependency versions.
+- Environment variable exposure.
+
+Remember:
+
+Frontend authorization is not a substitute for server-side authorization.
+
+Every protected operation must be enforced by the backend.
+
+Do not treat a hidden UI button as a security control.
+
+# 9. API SECURITY REVIEW
+
+Build a route inventory.
+
+For each relevant endpoint, identify:
+
+- HTTP method.
+- Route.
+- Authentication requirement.
+- Authorization mechanism.
+- Input validation.
+- Output serialization.
+- Database interaction.
+- Error handling.
+- Rate limiting.
+- Sensitive data access.
+
+Compare the implementation with external Strix observations.
+
+Determine whether API security checks are consistent across related routes.
+
+# 10. DEPENDENCY AND SUPPLY CHAIN REVIEW
+
+Inspect dependency manifests and lockfiles.
+
+Look for:
+- Known vulnerable dependencies.
+- Unsupported versions.
+- Risky configuration.
+- Unexpected package sources.
+- Dependency confusion indicators.
+- Exposed secrets.
+- Unsafe install scripts.
+- Outdated security-sensitive components.
+
+Use trustworthy advisory sources and document the advisory date.
+
+Do not upgrade every package automatically.
+
+Assess compatibility and application impact.
+
+# 11. CONFIGURATION SECURITY
+
+Inspect configuration without disclosing secret values.
+
+Check:
+- Development versus production settings.
+- Debug mode.
+- CORS.
+- Cookie configuration.
+- Session security.
+- Trusted host behavior.
+- Proxy configuration.
+- Storage access.
+- Logging.
+- Error reporting.
+- Database connectivity.
+- Environment variable usage.
+
+Never include actual secret values in reports.
+
+# 12. REA USAGE
+
+Use REA for relevant application investigation.
+
+Possible uses:
+- JavaScript artifact analysis.
+- Module relationship analysis.
+- Application behavior investigation.
+- Tracing evidence-backed relationships.
+- Understanding implementation artifacts.
+
+Check the installed REA documentation before selecting commands.
+
+Do not assume REA can replace a source code auditor.
+
+If REA returns partial analysis, document the limits.
+
+# 13. CLOUDFARE SECURITY AUDIT WORKFLOW
+
+The audit must follow the installed Cloudflare skill.
+
+For a full codebase audit:
+1. Read the skill's operating instructions.
+2. Run its prescribed repository advice step.
+3. Review its audit plan.
+4. Follow the chosen review workflow.
+5. Respect unit boundaries.
+6. Review the source completely within assigned units.
+7. Validate candidate findings independently where supported.
+8. Run the cross-unit analysis.
+9. Follow dependency and lifecycle passes where relevant.
+10. Generate required structured results.
+11. Validate report schemas.
+12. Produce the final report.
+
+If isolated agents or subagents are unavailable, follow the skill's documented fallback and report the reduced coverage.
+
+Do not claim the same assurance level if required verification stages were skipped.
+
+# 14. EXTERNAL FINDING CORRELATION
+
+For each external finding, search the local source code.
+
+Find:
+- Matching route.
+- Relevant controller.
+- Middleware.
+- Policy.
+- Model.
+- Service.
+- Database query.
+- Frontend caller.
+- Configuration.
+
+Record the root cause.
+
+If the source code does not contain enough information to explain a finding, mark it as unresolved.
+
+Do not force a match.
+
+# 15. SOURCE CODE FINDING FORMAT
+
+Each finding must contain:
+
+- Finding ID.
+- File path.
+- Relevant function/class.
+- Relevant code location.
+- Vulnerability category.
+- Description.
+- Root cause.
+- Affected trust boundary.
+- Evidence.
+- Severity.
+- Confidence.
+- External correlation, if any.
+- Recommended remediation.
+
+# 16. AUDIT COVERAGE
+
+Produce a source inventory.
+
+Track:
+- Files identified.
+- Files reviewed.
+- Files excluded.
+- Generated files excluded.
+- Third-party dependencies.
+- Unreviewed code.
+- External dependencies.
+- Missing configuration evidence.
+
+Do not claim that every file was examined if only selected files were reviewed.
+
+# 17. DELIVERABLES
+
+Create:
+
+reports/source-code-audit/
+
+├── architecture.md
+├── trust-boundaries.md
+├── file-inventory.md
+├── backend-review.md
+├── frontend-review.md
+├── api-review.md
+├── dependency-review.md
+├── configuration-review.md
+├── external-finding-correlation.md
+├── source-findings.md
+├── coverage-ledger.json
+└── cloudflare-audit/
+
+# 18. COMPLETION CONDITION
+
+Source code audit is complete when:
+- Relevant code has been reviewed.
+- Audit coverage has been recorded.
+- Findings have supporting source evidence.
+- External findings have been correlated where possible.
+- Unverified findings are clearly marked.
+- Required skill outputs have been checked.
+
+Do not modify source code during the initial audit review stage.
+
+Move to the remediation phase only after the baseline findings and review results have been recorded.

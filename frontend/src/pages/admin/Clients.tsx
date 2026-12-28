@@ -6,7 +6,7 @@
  * Sumber data: useAdminClients (Supabase + realtime, fallback lokal).
  */
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2, TriangleAlert, Users } from 'lucide-react'
+import { Pencil, Trash2, TriangleAlert, Users } from 'lucide-react'
 import { Badge, CardHead, EmptyState, Field } from '../../components/ui'
 import { Drawer } from '../../components/admin/AdminWidgets'
 import { RealtimeBadge } from '../../components/admin/RealtimeBadge'
@@ -103,10 +103,7 @@ export default function AdminClients() {
 
   return (
     <>
-      <AdminHead title="Klien" desc="Data klien dan keterkaitannya dengan perkara, jadwal, dan tiket layanan.">
-        <button type="button" className="btn btn-cta btn-sm" onClick={openNew}>
-          <Plus size={14} aria-hidden="true" /> Tambah klien
-        </button>
+      <AdminHead title="Klien" desc="Data klien dan keterkaitannya dengan perkara, jadwal, dan tiket layanan. Klien masuk otomatis saat user login.">
       </AdminHead>
 
       <RoleGate roles={['super-admin', 'admin-layanan', 'advokat', 'staf-admin']} module="klien">

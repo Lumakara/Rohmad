@@ -51,7 +51,7 @@ const galleryItems = [
 
 /* Aset lokal yang benar-benar ada di public/media: hanya .webm (VP9).
    Jalur .mp4 lama tidak pernah ada sehingga <video> gagal 404. */
-const HERO_VIDEO = '/media/intro-sapahukum.webm'
+const HERO_VIDEO = '/media/bg-hero.webm'
 const HERO_POSTER = '/media/galeri-lobi-kantor.jpg'
 
 /**

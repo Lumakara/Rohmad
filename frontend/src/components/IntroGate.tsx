@@ -58,8 +58,8 @@ export default function IntroGate() {
               onLoadedData={() => setReady(true)}
               onError={() => setReady(true)}
             >
-              <source src="/media/intro-sapahukum.webm" type="video/webm; codecs=vp9" />
-              Track pengenalan SapaHukum tidak dapat diputar di browser ini.
+              <source src="/media/bg-hero.webm" type="video/webm; codecs=vp9" />
+              Track pengenalan Rohmad tidak dapat diputar di browser ini.
             </video>
             <span className="intro-scrim" />
           </div>
@@ -71,9 +71,9 @@ export default function IntroGate() {
             transition={{ duration: reduce ? 0 : 0.28, ease: [0.2, 0.6, 0.25, 1] }}
           >
             <span className="intro-mark" aria-hidden="true">
-              SH
+              <img src="/brand/logo-icon.svg" alt="" width="64" height="64" />
             </span>
-            <h1 id="intro-title">SapaHukum</h1>
+            <h1 id="intro-title">Rohmad</h1>
             <p>Kantor hukum yang menjelaskan, bukan menggurui.</p>
           </motion.div>
 

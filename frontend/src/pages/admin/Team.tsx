@@ -1,7 +1,7 @@
 /**
  * Tim & pengguna (Putaran 20B).
  * - CRUD advokat: spesialisasi 7 kategori layanan, kapasitas tiket,
- *   status aktif, avatar (URL / unggah ke sapahukum-media).
+ *   status aktif, avatar (URL / unggah ke rohmad-media).
  * - Kapasitas advokat dari tiket aktif + audit log tetap dipertahankan.
  */
 import { useState } from 'react'
@@ -52,7 +52,7 @@ function CapacityPanel() {
                 className="btn-link"
                 style={{ gridColumn: '1 / -1', justifySelf: 'start' }}
                 onClick={async () => {
-                  const res = await updateTicket(active[0].id, { assignedTo: null }, 'admin')
+                  const res = await updateTicket(active[0].id, { assignedTo: null }, 'admin') as { ok: boolean; error?: string }
                   pushToast(res.ok ? 'success' : 'danger', res.ok ? `${active[0].customerCode} dilepas dari ${adv.displayName}.` : `Gagal: ${res.error}`)
                 }}
               >

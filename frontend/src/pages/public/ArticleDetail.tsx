@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { ArrowRight, Bookmark, BookmarkCheck, Check, Clock, Link2 } from 'lucide-react'
-import { Alert, Breadcrumb, EmptyState } from '../../components/ui'
+import { Alert, EmptyState } from '../../components/ui'
 import { DotGrid, SpotlightCard } from '../../components/Bits'
 import { articleBySlug, articles } from '../../data/articles'
 import { articlePhoto, articlePhotoFallback } from '../../data/media'
@@ -10,7 +10,7 @@ import { services } from '../../data/services'
 import { formatDate } from '../../lib/i18n'
 import { play } from '../../lib/sound'
 
-const BOOKMARK_KEY = 'sapahukum:artikel-tersimpan'
+const BOOKMARK_KEY = 'rohmad:artikel-tersimpan'
 
 function readSaved(): string[] {
   try {
@@ -100,13 +100,7 @@ export default function ArticleDetail() {
       <div className="page-hero page-hero-article" ref={heroRef}>
         <DotGrid className="article-dotgrid" />
         <div className="container">
-          <Breadcrumb
-            items={[
-              { label: 'Beranda', to: '/' },
-              { label: 'Artikel', to: '/artikel' },
-              { label: article.category },
-            ]}
-          />
+          <div className="page-hero-bg" style={{ backgroundImage: "url(/media/b-h1.webp)" }} />
           <div className="article-hero-split">
             <div>
               <span className="badge badge-brand badge-plain">{article.category}</span>
