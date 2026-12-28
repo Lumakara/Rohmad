@@ -14,7 +14,6 @@ import {
   X,
 } from 'lucide-react'
 import { EmptyState } from '../../components/ui'
-import { Seo } from '../../components/Seo'
 import { Magnetic, PillTabs } from '../../components/MotionPrimitives'
 import { SpotlightCard } from '../../components/Bits'
 import { PublicHero } from '../../components/PublicHero'

@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { ArrowRight, Bookmark, BookmarkCheck, Check, Clock, Link2 } from 'lucide-react'
 import { Alert, EmptyState } from '../../components/ui'
+import { Seo } from '../../components/Seo'
 import { DotGrid, SpotlightCard } from '../../components/Bits'
 import { articleBySlug, articles } from '../../data/articles'
 import { articlePhoto, articlePhotoFallback } from '../../data/media'
@@ -89,6 +90,14 @@ export default function ArticleDetail() {
 
   return (
     <>
+      {article ? (
+        <Seo
+          title={article.title}
+          description={article.excerpt}
+          path={`/artikel/${article.slug}`}
+          type="article"
+        />
+      ) : null}
       {reduce ? null : (
         <motion.div
           className="reading-progress"

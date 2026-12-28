@@ -64,7 +64,9 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         $request->user()?->tokens()->delete();
-        auth()->logout();
+        // ponytail: guard aktif bisa sanctum (RequestGuard tanpa logout) → paksa web guard.
+        // Upgrade: panggil $request->session()->invalidate() saja bila route bukan auth:sanctum.
+        \Illuminate\Support\Facades\Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
@@ -125,16 +127,30 @@ class AuthController extends Controller
     /** Redirect ke Google OAuth (Socialite). Butuh GOOGLE_CLIENT_ID/SECRET di .env. */
     public function redirectToGoogle()
     {
-        return Socialite::driver('google')->stateless()->redirect();
+        // ponytail: state acak anti-CSRF; verifikasi di callback. PKCE tidak diaktifkan (Socialite stateless).
+        $state = bin2hex(random_bytes(16));
+        $request = request();
+        $request->session()->put('oauth.google.state', $state);
+
+        return Socialite::driver('google')
+            ->stateless()
+            ->with(['state' => $state])
+            ->redirect()->getTargetUrl();
     }
 
     /** Callback Google OAuth. Buat user baru jika belum ada, login session. */
     public function handleGoogleCallback(Request $request)
     {
+        // ponytail: verifikasi state sebelum login (anti-CSRF).
+        $stored = $request->session()->pull('oauth.google.state');
+        if (! $stored || $stored !== $request->input('state')) {
+            return redirect(config('app.frontend_url', 'http://localhost:1234') . '/login?error=google_csrf');
+        }
+
         try {
             $googleUser = Socialite::driver('google')->stateless()->user();
         } catch (\Exception $e) {
-            return response()->json(['message' => 'Login Google gagal.'], 400);
+            return redirect(config('app.frontend_url', 'http://localhost:1234') . '/login?error=google_gagal');
         }
 
         $user = User::firstOrCreate(

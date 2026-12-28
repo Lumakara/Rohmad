@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Seo } from '../../components/Seo'
 import { Alert, SectionHead } from '../../components/ui'
 import { Clock, Mail, MapPin, MessageCircle, Phone, Send } from 'lucide-react'
 import { RevealSection } from '../../components/MotionPrimitives'
@@ -267,6 +268,11 @@ function ContactForm() {
 export default function Contact() {
   return (
     <>
+      <Seo
+        title="Hubungi Rohmad"
+        description="Sampaikan kebutuhan hukum Anda melalui formulir Rohmad. Tim menindaklanjuti melalui kontak yang Anda berikan."
+        path="/kontak"
+      />
       <PublicHero
         eyebrow="Kontak"
         bg="/media/b-h3.webp"

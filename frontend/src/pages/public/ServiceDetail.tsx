@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Seo } from '../../components/Seo'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, Check, FileText, ShieldCheck, Wallet } from 'lucide-react'
 import { Alert, EmptyState } from '../../components/ui'
+import { Seo } from '../../components/Seo'
 import { PillTabs } from '../../components/MotionPrimitives'
 import { estimateDuration } from '../../lib/services'
 import { categoryById, serviceBySlug, services } from '../../data/services'
@@ -63,6 +63,11 @@ export default function ServiceDetail() {
 
   return (
     <>
+      <Seo
+        title={service.title}
+        description={service.summary}
+        path={`/layanan/${service.slug}`}
+      />
       <div className="page-hero">
         <div className="container">
           <div className="page-hero-bg" style={{ backgroundImage: 'url(/media/b-h4.webp)' }} />

@@ -12,19 +12,6 @@ import { apiAdminMatters, apiAdminAppointments, isApiConfigured } from './api'
 import type { Appointment, ConsultationRequest, Matter } from '../data/types'
 import type { DataMode, RealtimeState, SaveResult } from './adminCrud'
 
-/* --------------------------------- Table ---------------------------------- */
-
-/** State tabel operasional dengan seed lokal — dipakai bila belum ada endpoint. */
-function useOpsTable<T>(fallback: T[]) {
-  const [rows, setRows] = useState<T[]>(() => fallback)
-  const [mode] = useState<DataMode>('local')
-  const [loading] = useState(false)
-  const [lastError] = useState<string | null>(null)
-  const refresh = useCallback(async () => {}, [])
-  const state: RealtimeState = 'demo'
-  return { rows, setRows, mode, state, loading, lastError, refresh }
-}
-
 /* --------------------------------- Matters -------------------------------- */
 
 export function useAdminMatters() {
@@ -126,6 +113,53 @@ export function useAdminConsultations() {
 /* ------------------------------- Appointments ----------------------------- */
 
 export function useAdminAppointments() {
-  const table = useOpsTable<Appointment>(seedAppointments)
-  return table
+  const [rows, setRows] = useState<Appointment[]>(() => seedAppointments)
+  const [mode] = useState<DataMode>('local')
+  const [loading] = useState(false)
+  const [lastError] = useState<string | null>(null)
+  const state: RealtimeState = 'demo'
+
+  const refresh = useCallback(async () => {}, [])
+
+  const create = useCallback(
+    async (payload: Partial<Appointment>): Promise<SaveResult<{ reference: string }>> => {
+      try {
+        const ref = 'APT-' + Math.random().toString(36).slice(2, 8).toUpperCase()
+        const next: Appointment = {
+          id: ref,
+          reference: ref,
+          matterId: payload.matterId ?? '',
+          clientId: payload.clientId ?? '',
+          title: payload.title ?? '',
+          mode: payload.mode ?? 'online',
+          scheduledAt: payload.scheduledAt ?? new Date().toISOString(),
+          durationMinutes: payload.durationMinutes ?? 30,
+          locationLabel: payload.locationLabel ?? '',
+          status: payload.status ?? 'menunggu-konfirmasi',
+          PIC: payload.PIC ?? '',
+        }
+        setRows((prev) => [next, ...prev])
+        return { ok: true, data: { reference: ref } as { reference: string } }
+      } catch (e) {
+        return { ok: false, error: e instanceof Error ? e.message : String(e) }
+      }
+    },
+    [],
+  )
+
+  const confirm = useCallback(
+    async (id: string): Promise<SaveResult> => {
+      try {
+        setRows((prev) =>
+          prev.map((r) => (r.id === id ? { ...r, status: 'terjadwal' } : r)),
+        )
+        return { ok: true }
+      } catch (e) {
+        return { ok: false, error: e instanceof Error ? e.message : String(e) }
+      }
+    },
+    [],
+  )
+
+  return { rows, setRows, mode, state, loading, lastError, refresh, create, confirm }
 }
