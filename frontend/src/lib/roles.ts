@@ -60,9 +60,9 @@ export const navGroupsForRole = (role: RoleId) =>
 
 /** Modul yang boleh ditulis (bukan hanya dilihat) per role. */
 const writeMatrix: Record<RoleId, string[]> = {
-  'super-admin': ['permintaan', 'klien', 'perkara', 'penugasan', 'jadwal', 'pembayaran', 'konten', 'tim', 'pengaturan'],
-  'admin-layanan': ['permintaan', 'klien', 'perkara', 'penugasan', 'jadwal', 'pembayaran', 'konten'],
-  advokat: ['perkara', 'jadwal'],
+  'super-admin': ['permintaan', 'klien', 'penugasan', 'jadwal', 'pembayaran', 'konten', 'tim', 'pengaturan'],
+  'admin-layanan': ['permintaan', 'klien', 'penugasan', 'jadwal', 'pembayaran', 'konten'],
+  advokat: ['konten', 'jadwal'],
   'staf-admin': ['jadwal', 'pembayaran'],
 }
 

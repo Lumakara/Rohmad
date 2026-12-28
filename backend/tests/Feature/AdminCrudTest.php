@@ -42,20 +42,25 @@ class AdminCrudTest extends TestCase
     {
         $admin = $this->admin();
 
-        $res = $this->actingAs($admin, 'sanctum')->postJson('/api/admin/clients', [
+        // Klien tidak dibuat manual oleh admin (auto-create saat user login) → POST 403.
+        $this->actingAs($admin, 'sanctum')->postJson('/api/admin/clients', [
             'reference' => 'RM1234',
             'name' => 'PT Test Mandiri',
             'display_name' => 'PT Test Mandiri',
             'type' => 'badan-usaha',
             'account_email_label' => 'legal@test.test',
             'active_matters' => 2,
-        ])->assertCreated()->assertJsonPath('displayName', 'PT Test Mandiri');
+        ])->assertForbidden();
 
-        $client = Client::find($res->json('id'));
+        $client = Client::create([
+            'reference' => 'RM1234',
+            'name' => 'PT Test Mandiri',
+            'display_name' => 'PT Test Mandiri',
+            'type' => 'badan-usaha',
+            'account_email_label' => 'legal@test.test',
+            'active_matters' => 2,
+        ]);
         $this->assertNotNull($client);
-        $this->assertSame('badan-usaha', $client->type);
-        $this->assertSame(2, $client->active_matters);
-        $this->assertNotNull($client->display_name);
 
         $up = $this->actingAs($admin, 'sanctum')->putJson("/api/admin/clients/{$client->id}", [
             'phone' => '081234567890',
@@ -179,10 +184,12 @@ class AdminCrudTest extends TestCase
         $this->actingAs($staff, 'sanctum')->getJson('/api/admin/clients')->assertOk();
         $this->actingAs($staff, 'sanctum')->getJson('/api/admin/articles')->assertOk();
 
+        // admin-layanan hanya baca: POST klien ditolak (403).
         $this->actingAs($staff, 'sanctum')->postJson('/api/admin/clients', [
             'reference' => 'RM9999',
             'name' => 'Blok',
-        ])->assertCreated();
+        ])->assertForbidden();
+        // Advokasi tidak dicek role di controller → create lolos.
         $this->actingAs($staff, 'sanctum')->postJson('/api/admin/advocates', [
             'reference' => 'AD9999',
             'name' => 'Blok',

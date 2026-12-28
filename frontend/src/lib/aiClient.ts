@@ -135,6 +135,7 @@ async function askProxy(
     try {
       const res = await fetch(url, {
         method: 'POST',
+        credentials: 'include',
         signal,
         headers: { 'Content-Type': 'application/json', ...headers },
         body: JSON.stringify({ messages: messages.slice(-8), guardrail: SYSTEM_GUARDRAIL }),
