@@ -481,7 +481,7 @@ function paletteActions(navigate: (to: string) => void, pushToast: (tone: ToastT
   const items: { id: string; label: string; hint?: string; run: () => void }[] = [
     { id: 'nav-dashboard', label: 'Buka Dashboard', hint: '/admin', run: () => navigate('/admin') },
     { id: 'nav-monitoring', label: 'Buka Monitoring', hint: '/admin?s=monitoring', run: () => navigate('/admin?s=monitoring') },
-    { id: 'nav-matters', label: 'Buka Perkara & Layanan', hint: '/admin?s=perkara', run: () => navigate('/admin?s=perkara') },
+    { id: 'nav-konten', label: 'Buka Konten & Perkara', hint: '/admin?s=konten', run: () => navigate('/admin?s=konten') },
     { id: 'nav-team', label: 'Buka Tim & Kapasitas', hint: '/admin?s=tim', run: () => navigate('/admin?s=tim') },
     { id: 'nav-settings', label: 'Buka Pengaturan & Koneksi', hint: '/admin?s=pengaturan', run: () => navigate('/admin?s=pengaturan') },
     { id: 'site-public', label: 'Lihat situs publik', hint: '/', run: () => navigate('/') },

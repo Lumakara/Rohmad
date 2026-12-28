@@ -87,12 +87,14 @@ export const ORGANIZATION_LD = {
   name: 'Rohmad — Kantor Hukum',
   alternateName: 'Rohmad',
   url: `${SITE}/`,
-  areaServed: 'ID',
+  legalName: 'Rohmad — Kantor Hukum',
   description:
     'Kantor hukum yang menghubungkan calon klien dengan layanan hukum yang jelas, terarah, dan transparan.',
+  areaServed: 'ID',
   contactPoint: {
     '@type': 'ContactPoint',
     telephone: '+62-858-1379-6900',
+    email: 'humanbyy19@gmail.com',
     contactType: 'customer service',
     areaServed: 'ID',
     availableLanguage: 'Indonesian',
@@ -103,5 +105,10 @@ export const ORGANIZATION_LD = {
     'https://www.linkedin.com/company/rohmad-law',
   ],
 }
+
+/**
+ * Catatan: telepon & email diambil dari data kontak situs (`pages/public/Contact.tsx`).
+ * `sameAs` belum terverifikasi — ganti setelah pemilik konfirmasi akun resmi.
+ */
 
 export const siteUrl = SITE

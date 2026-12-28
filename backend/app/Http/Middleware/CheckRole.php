@@ -14,7 +14,7 @@ class CheckRole
      */
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
-        $user = auth()->user();
+        $user = $request->user('sanctum');
 
         if (!$user || !in_array($user->role, $roles, true)) {
             if ($request->expectsJson()) {
