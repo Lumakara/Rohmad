@@ -118,8 +118,12 @@ Route::middleware('web')->group(function () {
 });
 
 // Chat AI proxy (stateless: tanpa session/CSRF; API key tetap di server)
-Route::post('/neoxr', [AiChatController::class, 'proxy'])->middleware('throttle:30,1');
-Route::get('/neoxr/ping', [AiChatController::class, 'ping'])->middleware('throttle:30,1');
+// ponytail: auth wajib di semua route proxy agar tidak terbuka publik.
+// Upgrade: ganti throttle per-IP dengan per-user rate limit setelah audit selesai.
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/neoxr', [AiChatController::class, 'proxy'])->middleware('throttle:30,1');
+    Route::get('/neoxr/ping', [AiChatController::class, 'ping'])->middleware('throttle:30,1');
+});
 
 // Webhook Telegram (stateless, tidak butuh CSRF/session)
 Route::post('/telegram/webhook', [TelegramWebhookController::class, '__invoke']);

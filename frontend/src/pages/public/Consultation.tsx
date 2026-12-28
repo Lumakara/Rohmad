@@ -9,6 +9,7 @@ import { formatIdr, t } from '../../lib/i18n'
 import { useSession } from '../../context/SessionContext'
 import { hasSensitiveHint, isBlank, minLen, type Errors } from '../../lib/validation'
 import { submitConsultation } from '../../lib/consultation'
+import { Seo } from '../../components/Seo'
 
 type Channel = 'formulir' | 'whatsapp' | 'booking'
 
@@ -148,6 +149,11 @@ export default function Consultation() {
 
   return (
     <>
+      <Seo
+        title="Ajukan konsultasi awal"
+        description="Mulai dari cerita singkat: isi informasi kontak minimum dan kategori kebutuhan. Tidak perlu akun, tidak perlu mengunggah dokumen."
+        path="/konsultasi"
+      />
       <div className="page-hero">
         <div className="container">
           <div className="page-hero-bg" style={{ backgroundImage: 'url(/media/b-h2.webp)' }} />

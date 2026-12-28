@@ -13,20 +13,29 @@ class GoogleAuthController extends Controller
 {
     public function redirectToGoogle()
     {
-        // state=redirect_to disimpan middleware/socialite; callback memakai state ini.
+        // ponytail: tambah state acak untuk mencegah login-CSRF; verifikasi di callback.
+        $state = bin2hex(random_bytes(16));
+        $request = request();
+        $request->session()->put('oauth.google.state', $state);
+
         return Socialite::driver('google')
-            ->with(['state' => urlencode(request()->input('redirect_to', config('app.frontend_url')))])
+            ->stateless()
+            ->with(['state' => $state])
             ->redirect()->getTargetUrl();
     }
 
     public function handleGoogleCallback(Request $request)
     {
-        $redirect = urldecode($request->input('state.redirect_to', config('app.frontend_url')));
+        // ponytail: verifikasi state sebelum percakapan dengan Google (anti-CSRF).
+        $stored = $request->session()->pull('oauth.google.state');
+        if (! $stored || $stored !== $request->input('state')) {
+            return redirect(config('app.frontend_url', 'http://localhost:1234') . '/login?error=google_csrf');
+        }
 
         try {
             $googleUser = Socialite::driver('google')->stateless()->user();
         } catch (\Throwable $e) {
-            return redirect($redirect . '/login?error=google_gagal');
+            return redirect(config('app.frontend_url', 'http://localhost:1234') . '/login?error=google_gagal');
         }
 
         $user = User::updateOrCreate(
