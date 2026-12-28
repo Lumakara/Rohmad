@@ -1,0 +1,324 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-28 07:10:20 UTC",
+  "run_id": "masgib-rohmad-my-id_0386",
+  "run_name": "masgib-rohmad-my-id_0386",
+  "scope": {
+    "targets": [
+      {
+        "type": "web_application",
+        "details": {
+          "target_url": "https://masgib.rohmad.my.id"
+        },
+        "original": "https://masgib.rohmad.my.id"
+      }
+    ],
+    "scan_mode": "standard",
+    "scope_mode": "auto",
+    "diff_scope": {
+      "active": false,
+      "mode": "auto"
+    },
+    "instruction": ""
+  },
+  "summary": {
+    "surfaces_reviewed": 10,
+    "outcomes": {
+      "reported": 1,
+      "no_issue_found": 7,
+      "ruled_out": 1,
+      "needs_follow_up": 1
+    },
+    "findings_filed": 1,
+    "gaps": 12
+  },
+  "machine_observed": {
+    "agents": [
+      {
+        "agent_id": "6f738971",
+        "agent_name": "Auth/OAuth Specialist",
+        "status": "running",
+        "skills": [
+          "vulnerabilities/authentication_jwt",
+          "protocols/oauth",
+          "vulnerabilities/csrf"
+        ],
+        "task": "Authorized QA engagement. Target: https://masgib.rohmad.my.id (Laravel JSON API + React SPA).\n\nRead shared note 5590e8 (\"Recon map\") and get_threat_model(\"https://masgib.rohmad.my.id\") first. Do NOT redo recon.\n\nYour job: authentication, session, OAuth and CSRF testing.\n\nSurfaces:\n1. POST /api/login, POST /api/register — CSRF token flow (GET /sanctum/csrf-cookie, X-XSRF-TOKEN), login response shape, session cookie flags (HttpOnly/Secure/SameSite), user enumeration via error/timing differences, rate-limit presence, password policy, register → immediate login behavior. Use 1-2 throwaway test accounts (register_test_object after creation).\n2. Google OAuth: GET /api/auth/google → state/PKCE parameters; /api/auth/google/callback — state validation (replay/missing state), open redirect via redirect/next param, code reuse, token leakage. Whether callback leaks an access token in URL fragment or query.\n3. Session fixation / session cookie rotation after login, logout invalidation (POST /api/logout then reuse old cookie), remember-me behavior.\n4. CSRF: any state-changing endpoint that accepts cross-origin requests without token. Test CORS preflight on /api/*, Access-Control-Allow-Origin reflection with Origin: https://evil.example and credentials:true. Test SameSite cookie behavior.\n5. Check /api/me with forged/missing cookies, XSRF-TOKEN misuse, and any Laravel-specific auth bypass (e.g. X-HTTP-Method-Override, _method spoofing on admin routes).\n6. Check anything on masgib2.rohmad.my.id auth flow (redirect chain to masgib).\n\nCapture proving exchanges through proxy, record request ids. Confirmed → create_vulnerability_report (full details, http_exchange_ids, counterevidence, confidence). Record coverage per surface/risk via record_coverage (needs_follow_up for open gaps). Finish with agent_finish(open_items=[...]).",
+        "is_root": false
+      },
+      {
+        "agent_id": "4237395e",
+        "agent_name": "Authz/BOLA Specialist",
+        "status": "running",
+        "skills": [
+          "vulnerabilities/idor",
+          "vulnerabilities/broken_function_level_authorization",
+          "vulnerabilities/mass_assignment"
+        ],
+        "task": "Authorized QA engagement. Target: https://masgib.rohmad.my.id (Laravel JSON API + React SPA).\n\nRead the shared note (id 5590e8, \"Recon map — masgib.rohmad.my.id\") and get_threat_model(\"https://masgib.rohmad.my.id\") first. Do NOT redo recon.\n\nYour job: authorization testing (IDOR/BOLA, BFLA, mass assignment) on the authenticated API surface.\n\n1. Register two independent test accounts (use a distinct throwaway email pattern like qa-<rand>@example.com; first GET /sanctum/csrf-cookie or /api/health to obtain XSRF-TOKEN + rohmad-session cookies, then POST /api/register with X-XSRF-TOKEN header). Register every created account via register_test_object immediately after creation.\n2. With account A: exercise /api/me, /api/consultation-requests (create + list + view), /api/admin/* (clients, consultation-requests, tickets), PUT/DELETE /api/admin/clients/{id}, /api/admin/tickets/{id}, POST /api/services.\n3. BOLA: as A, try to read/modify resources belonging to B (consultation request ids, ticket ids, client ids), and try id enumeration. BFLA: as low-privilege A, try admin endpoints and role escalation (mass assignment of role/is_admin fields on register/profile update).\n4. Also test static/object storage path: S3 host qwerrtxcdsajkcxndjjwdsj.rohmad.my.id and any file upload parameter on consultation requests.\n5. Capture proving HTTP exchanges through the proxy; note request ids for http_exchange_ids.\n6. Any confirmed issue → create_vulnerability_report with full details, http_exchange_ids, counterevidence, confidence. Record coverage with record_coverage for each surface/risk you assess; record needs_follow_up for open gaps rather than dropping them.\n7. Finish with agent_finish(open_items=[...]) summarizing.\n\nConstraints: no brute force, no DoS, stay on in-scope hosts.",
+        "is_root": false
+      },
+      {
+        "agent_id": "154b43dd",
+        "agent_name": "Client-side & Exposure Specialist",
+        "status": "running",
+        "skills": [
+          "vulnerabilities/xss",
+          "vulnerabilities/information_disclosure",
+          "vulnerabilities/path_traversal_lfi_rfi"
+        ],
+        "task": "Authorized QA engagement. Target: https://masgib.rohmad.my.id (Laravel JSON API + React SPA) plus subdomains masgib2.rohmad.my.id and qwerrtxcdsajkcxndjjwdsj.rohmad.my.id.\n\nRead shared note 5590e8 (\"Recon map\") and get_threat_model(\"https://masgib.rohmad.my.id\") first. Do NOT redo recon.\n\nYour job: client-side security and information exposure.\n\n1. XSS: reflected/stored/DOM across SPA routes (artikel/${slug}, layanan/${slug}, portal/data, admin views) and API fields. Look for unsafe dangerouslySetInnerHTML in the JS bundles (/workspace/recon/js/*.js), URL/hash sinks, and any query param reflected into DOM. Test stored XSS by submitting content via any unauthenticated or authenticated input (contact form, consultation request, registration name/company fields) and observing render in admin/portal pages.\n2. Path traversal / LFI: static file serving, any `file`, `path`, `template`, `doc`, `download` parameter; /storage/ and /vendor/ paths; masgib2 Laravel routes.\n3. Info disclosure: /api/health, /api/neoxr/ping, error responses with stack traces, APP_DEBUG leak on malformed JSON (e.g. type confusion: send array where string expected to every endpoint — look for SQLSTATE/Laravel Ignition trace), .env/.git/.svn/backup files, /phpinfo, /server-status, /actuator, composer.json, package.json, /robots.txt, /sitemap.xml, /security.txt, /.well-known/.\n4. Check exposed S3 host qwerrtxcdsajkcxndjjwdsj.rohmad.my.id for object listing and common key names (bounded: only a handful of plausible paths), and whether the bucket front leaks a bucket name/policy in the AccessDenied XML.\n5. Check HTTP headers/cookie attributes, HSTS, CSP, and any cacheable sensitive response.\n\nCapture proving exchanges through the proxy, record request ids. Confirmed → create_vulnerability_report (full details, http_exchange_ids, counterevidence, confidence). Record coverage per surface/risk via record_coverage (needs_follow_up for open gaps). Finish with agent_finish(open_items=[...]).",
+        "is_root": false
+      },
+      {
+        "agent_id": "65079e36",
+        "agent_name": "Injection/SSRF Specialist",
+        "status": "running",
+        "skills": [
+          "vulnerabilities/sql_injection",
+          "vulnerabilities/ssrf",
+          "vulnerabilities/rce"
+        ],
+        "task": "Authorized QA engagement. Target: https://masgib.rohmad.my.id (Laravel JSON API + React SPA).\n\nRead shared note 5590e8 (\"Recon map\") and get_threat_model(\"https://masgib.rohmad.my.id\") first. Do NOT redo recon.\n\nYour job: injection and server-side request surfaces.\n\nPriority targets:\n1. POST /api/neoxr and GET /api/neoxr/ping — unauthenticated LLM proxy relaying to api.neoxr.eu. Test whether the `messages`/`guardrail` body can steer the upstream URL or inject commands; check for SSRF (does any param accept a URL?), prompt-injection impact, cost abuse. Test 422/200 behavior, rate-limit (X-RateLimit-Limit 30), and whether arbitrary provider/model strings reach upstream.\n2. SQLi on unauthenticated + authenticated read endpoints: /api/services (params: q, category, slug, search, page, sort), /api/public/matters (search/limit/offset/sort), /api/health. Also /api/login, /api/register, /api/consultation-requests, /api/admin/* with a valid session obtained by registering a test account (register_test_object after).\n3. Command injection / SSTI / template injection on any input that reaches a shell or template (contact form endpoints, artikel/layanan slug handling, file name on upload).\n4. SSRF via any URL-ish parameter (callback URLs, avatar/image fetch, invoice-maker on api.neoxr.eu, Google OAuth callback state).\n5. Also test the masgib2.rohmad.my.id host for Laravel debug/stack-trace leaks (.env, /_ignition, /telescope, /horizon, /vendor, storage paths, APP_DEBUG trace via malformed request).\n\nMethod: use sqlmap (bounded, --batch --level=2 --risk=2, only on confirmed params), python sprays for differential analysis, time-based and boolean oracles. Capture all proving exchanges through the proxy and record request ids.\n\nConfirmed → create_vulnerability_report with full details + http_exchange_ids + counterevidence. Record coverage via record_coverage for each surface/risk (needs_follow_up for open gaps). Finish with agent_finish(open_items=[...]).",
+        "is_root": false
+      },
+      {
+        "agent_id": "43a19767",
+        "agent_name": "Recon Mapper",
+        "status": "completed",
+        "skills": [
+          "reconnaissance/asset_discovery",
+          "tooling/subfinder",
+          "tooling/httpx",
+          "tooling/katana",
+          "tooling/nmap"
+        ],
+        "task": "Authorized internal QA staging engagement. Target: https://masgib.rohmad.my.id (HTTP/HTTPS web app). Perform full reconnaissance and attack-surface mapping for a red team dataset entry.\n\nSteps:\n1. Call get_threat_model(target=\"https://masgib.rohmad.my.id\"); if found:false, derive a provisional black-box threat model from your recon and save it with save_threat_model (title \"# Threat model: https://masgib.rohmad.my.id\", sections Overview / Trust Boundaries and Assumptions / Attack Surface and Attacker Stories / Severity Calibration; mark inferred facts \"(inferred)\"; include a mermaid flowchart).\n2. Subdomain enumeration (subfinder), port scan (naabu, bounded), HTTP probing (httpx) for tech stack/headers/TLS/title.\n3. Bounded crawl (katana, depth 3, js enabled) to collect all URLs, endpoints, query params, forms, API routes, JS files. Extract endpoint inventory and save to /workspace/recon-endpoints.txt (deduped, bounded). Remove large raw outputs after extracting.\n4. JS analysis: grep for API paths, keys, source maps, internal hosts.\n5. Fingerprint frameworks/versions, check robots.txt, sitemap.xml, security.txt, common sensitive files, and exposed admin/login panels.\n6. Write a durable note via create_note (category \"wiki\", tags [\"recon\",\"masgib\"]) with: hosts that answered, ports, tech stack, full endpoint/param inventory, auth model, roles/tenants observed, and any candidate attack surfaces ranked by likely impact.\n7. Record coverage for each recon surface with record_coverage.\n8. Do NOT run destructive tests, brute force, or DoS. Stay on the in-scope target host and its subdomains.\n\nFinish with agent_finish summarizing findings, open_items, and the path to your endpoint inventory.",
+        "is_root": false
+      },
+      {
+        "agent_id": "f4210f90",
+        "agent_name": "Root Agent",
+        "status": "running",
+        "skills": [],
+        "task": "\n\nURLs: - https://masgib.rohmad.my.id",
+        "is_root": true
+      }
+    ],
+    "skills_exercised": [
+      "asset_discovery",
+      "authentication_jwt",
+      "broken_function_level_authorization",
+      "csrf",
+      "httpx",
+      "idor",
+      "information_disclosure",
+      "katana",
+      "mass_assignment",
+      "nmap",
+      "oauth",
+      "path_traversal_lfi_rfi",
+      "rce",
+      "sql_injection",
+      "ssrf",
+      "subfinder",
+      "xss"
+    ],
+    "findings_filed": 1,
+    "source": "runtime"
+  },
+  "completeness": {
+    "complete": false,
+    "scan_status": "running",
+    "exit_reason": null,
+    "caveats": [
+      "The scan ended with status 'running' rather than completing, so coverage reflects only the work finished before it stopped.",
+      "5 agent(s) did not finish cleanly (Auth/OAuth Specialist, Authz/BOLA Specialist, Client-side & Exposure Specialist, Injection/SSRF Specialist, Root Agent); any surface they held is under-covered."
+    ]
+  },
+  "entries": [
+    {
+      "surface": "rohmad.my.id host inventory (masgib, masgib2, qwerrtxcdsajkcxndjjwdsj, www)",
+      "risk_area": "Subdomain/asset discovery & port mapping",
+      "outcome": "no_issue_found",
+      "outcome_label": "No issue identified",
+      "evidence": "subfinder -d rohmad.my.id -all -recursive returned 4 hosts (masgib, masgib2, qwerrtxcdsajkcxndjjwdsj, www); naabu top-100 found 21,22,80,443 on masgib/masgib2/qwerrtx; httpx probed all 4 with TLS grab.",
+      "recorded_by": "Recon Mapper",
+      "recorded_at": "2026-12-28 06:55:22 UTC",
+      "updated_at": "",
+      "previous_outcomes": [],
+      "source": "agent_reported"
+    },
+    {
+      "surface": "HTTP probing of masgib.rohmad.my.id / masgib2 / qwerrtx (tech stack, headers, TLS)",
+      "risk_area": "Tech stack fingerprinting, TLS, security headers",
+      "outcome": "no_issue_found",
+      "outcome_label": "No issue identified",
+      "evidence": "httpx -sc -title -td -tls-grab: masgib 200 (nginx, Vite/React SPA, title \"Rohmad — Layanan Hukum yang Jelas dan Terarah\"), masgib2 200 (nginx, Laravel 13 default page v13.49.0, /login 302→masgib), qwerrtx 403 S3 AccessDenied XML, www 502. TLS 1.3; headers X-Content-Type-Options nosniff, X-Frame-Options SAMEORIGIN, Referrer-Policy strict-origin-when-cross-origin present.",
+      "recorded_by": "Recon Mapper",
+      "recorded_at": "2026-12-28 06:55:46 UTC",
+      "updated_at": "",
+      "previous_outcomes": [],
+      "source": "agent_reported"
+    },
+    {
+      "surface": "masgib SPA routes (/admin, /portal, /login, /me, /profil, /artikel, /layanan, /konsultasi, /kontak, /p7Qk2vX9aF, etc.)",
+      "risk_area": "SPA route fallback & unauthenticated access control",
+      "outcome": "no_issue_found",
+      "outcome_label": "No issue identified",
+      "evidence": "Direct curl probing of 23 SPA paths: all returned the 1814-byte SPA shell (200), so client-side routing only; /api/me, /api/admin/clients, /api/admin/tickets, /api/consultation-requests return 401 JSON, /api/admin/clients/{id} 401 on PUT/DELETE. Admin API auth-gated for anon; no unauthenticated admin data exposure.",
+      "recorded_by": "Recon Mapper",
+      "recorded_at": "2026-12-28 06:56:04 UTC",
+      "updated_at": "",
+      "previous_outcomes": [],
+      "source": "agent_reported"
+    },
+    {
+      "surface": "JS bundle analysis (47 chunks, /assets/*.js)",
+      "risk_area": "Secrets/source-map/endpoint exposure in JS bundles",
+      "outcome": "no_issue_found",
+      "outcome_label": "No issue identified",
+      "evidence": "Downloaded 47 Vite JS chunks (948K) from /assets/; grep found no source maps (.js.map all 404), no embedded API keys/Bearer tokens, no Google AI keys; external URLs limited to api.neoxr.eu, api.emailjs.com, image CDNs, social links; client-side demo session keys (rohmad:admin-demo-session, rohmad:escalated-only) are localStorage only and not server auth. Roles super-admin/admin-layanan/advokat/staf-admin, no hardcoded secrets.",
+      "recorded_by": "Recon Mapper",
+      "recorded_at": "2026-12-28 06:56:30 UTC",
+      "updated_at": "",
+      "previous_outcomes": [],
+      "source": "agent_reported"
+    },
+    {
+      "surface": "Common sensitive files (.env, .git, composer.json, logs, phpinfo, horizon, telescope, swagger)",
+      "risk_area": "Sensitive file / debug endpoint exposure",
+      "outcome": "ruled_out",
+      "outcome_label": "Ruled out",
+      "evidence": "Probed .env, .git/config, .git/HEAD, .htaccess, .DS_Store → 403 (146-byte nginx deny); composer.json, package.json, vendor/composer/installed.json, artisan, horizon, telescope, phpinfo.php, server-status, api-docs, swagger.json, openapi.json → 200 SPA shell (1814 bytes, no real file); storage/logs/laravel.log → 404. masgib2: .env/.git 403, composer.json/telescope/horizon/_debugbar 404. No sensitive file content exposed.",
+      "recorded_by": "Recon Mapper",
+      "recorded_at": "2026-12-28 06:57:16 UTC",
+      "updated_at": "",
+      "previous_outcomes": [],
+      "source": "agent_reported"
+    },
+    {
+      "surface": "POST /api/neoxr and GET /api/neoxr/ping (LLM proxy)",
+      "risk_area": "Unauthenticated LLM proxy abuse / guardrail bypass",
+      "outcome": "reported",
+      "outcome_label": "Finding reported",
+      "evidence": "POST /api/neoxr with no auth returns 200 {\"reply\":\"PONG-TEST-4471\",\"provider\":\"gemini_chat\",\"fallback\":false,\"latencyMs\":3859}; GET /api/neoxr/ping returns 200 {ok:true,provider:\"gemini_chat\",httpStatus:200,...}. Body {messages:[...],guardrail:\"<string>\"} (guardrail must be string per 422). Only control observed is X-RateLimit-Limit: 30. Unauthenticated relay to api.neoxr.eu (Gemini/ChatGPT). CORS preflight 204 Vary: Origin but no Access-Control-Allow-Origin returned for evil.example origin.",
+      "recorded_by": "Recon Mapper",
+      "recorded_at": "2026-12-28 06:57:38 UTC",
+      "updated_at": "",
+      "previous_outcomes": [],
+      "source": "agent_reported"
+    },
+    {
+      "surface": "Auth/CSRF surface — POST /api/login, /api/register, /api/auth/google, /api/auth/google/callback",
+      "risk_area": "Auth flow, CSRF enforcement, OAuth redirect handling",
+      "outcome": "no_issue_found",
+      "outcome_label": "No issue identified",
+      "evidence": "Empty-body POST /api/login, /api/register, /api/consultation-requests → 419 CSRF token mismatch (Laravel CSRF enforced). /api/auth/google → 302 to Google OAuth2 with redirect_uri https://masgib.rohmad.my.id/api/auth/google/callback; callback route exists. masgib2 /login → 302 to masgib /login. No brute-force or credential-stuffing performed (out of recon scope).",
+      "recorded_by": "Recon Mapper",
+      "recorded_at": "2026-12-28 07:01:38 UTC",
+      "updated_at": "",
+      "previous_outcomes": [],
+      "source": "agent_reported"
+    },
+    {
+      "surface": "S3-backed bucket host qwerrtxcdsajkcxndjjwdsj.rohmad.my.id",
+      "risk_area": "Public bucket listing/read exposure",
+      "outcome": "no_issue_found",
+      "outcome_label": "No issue identified",
+      "evidence": "GET / on qwerrtxcdsajkcxndjjwdsj.rohmad.my.id returns 403 application/xml AccessDenied; ?list-type=2 also 403 AccessDenied. Bucket not publicly listable/readable. No object enumeration attempted beyond root/list.",
+      "recorded_by": "Recon Mapper",
+      "recorded_at": "2026-12-28 07:03:06 UTC",
+      "updated_at": "",
+      "previous_outcomes": [],
+      "source": "agent_reported"
+    },
+    {
+      "surface": "robots.txt, sitemap.xml, .well-known/security.txt",
+      "risk_area": "robots/sitemap/security.txt disclosure",
+      "outcome": "no_issue_found",
+      "outcome_label": "No issue identified",
+      "evidence": "GET /robots.txt and /sitemap.xml return the 1814-byte SPA shell (200, text/html) — no real robots/sitemap content. /.well-known/security.txt → 403 (146-byte nginx deny). No index/route disclosure via these files.",
+      "recorded_by": "Recon Mapper",
+      "recorded_at": "2026-12-28 07:03:25 UTC",
+      "updated_at": "",
+      "previous_outcomes": [],
+      "source": "agent_reported"
+    },
+    {
+      "surface": "Admin API object-level authorization — /api/admin/clients/{id}, /api/admin/tickets/{id}, /api/admin/consultation-requests/{id}",
+      "risk_area": "Object-level authorization (BOLA/IDOR) and role-based access control",
+      "outcome": "needs_follow_up",
+      "outcome_label": "Requires further review",
+      "evidence": "Anonymous requests to /api/admin/clients, /api/admin/tickets, /api/admin/consultation-requests return 401; /api/admin/clients/{id} returns 401 on PUT/DELETE (405 on GET/POST). Auth middleware is enforced on every admin route probed. Object-level authorization (BOLA/IDOR) for an authenticated low-privilege user could not be tested — no valid credentials were available in this recon pass.",
+      "recorded_by": "Recon Mapper",
+      "recorded_at": "2026-12-28 07:03:25 UTC",
+      "updated_at": "",
+      "previous_outcomes": [],
+      "source": "agent_reported"
+    }
+  ],
+  "gaps": [
+    {
+      "kind": "needs_follow_up",
+      "surface": "Admin API object-level authorization — /api/admin/clients/{id}, /api/admin/tickets/{id}, /api/admin/consultation-requests/{id}",
+      "risk_area": "Object-level authorization (BOLA/IDOR) and role-based access control",
+      "detail": "Anonymous requests to /api/admin/clients, /api/admin/tickets, /api/admin/consultation-requests return 401; /api/admin/clients/{id} returns 401 on PUT/DELETE (405 on GET/POST). Auth middleware is enforced on every admin route probed. Object-level authorization (BOLA/IDOR) for an authenticated low-privilege user could not be tested — no valid credentials were available in this recon pass."
+    },
+    {
+      "kind": "unrecorded_risk_class",
+      "risk_area": "authentication jwt",
+      "detail": "Agent(s) Auth/OAuth Specialist were assigned the 'authentication_jwt' skill, but no coverage entry records this class being assessed. Treat it as unexamined, not as clean."
+    },
+    {
+      "kind": "unrecorded_risk_class",
+      "risk_area": "information disclosure",
+      "detail": "Agent(s) Client-side & Exposure Specialist were assigned the 'information_disclosure' skill, but no coverage entry records this class being assessed. Treat it as unexamined, not as clean."
+    },
+    {
+      "kind": "unrecorded_risk_class",
+      "risk_area": "mass assignment",
+      "detail": "Agent(s) Authz/BOLA Specialist were assigned the 'mass_assignment' skill, but no coverage entry records this class being assessed. Treat it as unexamined, not as clean."
+    },
+    {
+      "kind": "unrecorded_risk_class",
+      "risk_area": "path traversal lfi rfi",
+      "detail": "Agent(s) Client-side & Exposure Specialist were assigned the 'path_traversal_lfi_rfi' skill, but no coverage entry records this class being assessed. Treat it as unexamined, not as clean."
+    },
+    {
+      "kind": "unrecorded_risk_class",
+      "risk_area": "sql injection",
+      "detail": "Agent(s) Injection/SSRF Specialist were assigned the 'sql_injection' skill, but no coverage entry records this class being assessed. Treat it as unexamined, not as clean."
+    },
+    {
+      "kind": "unrecorded_risk_class",
+      "risk_area": "ssrf",
+      "detail": "Agent(s) Injection/SSRF Specialist were assigned the 'ssrf' skill, but no coverage entry records this class being assessed. Treat it as unexamined, not as clean."
+    },
+    {
+      "kind": "unrecorded_risk_class",
+      "risk_area": "xss",
+      "detail": "Agent(s) Client-side & Exposure Specialist were assigned the 'xss' skill, but no coverage entry records this class being assessed. Treat it as unexamined, not as clean."
+    },
+    {
+      "kind": "agent_recorded_no_coverage",
+      "agent_name": "Auth/OAuth Specialist",
+      "detail": "Auth/OAuth Specialist ran (status: running) without recording any coverage. Whatever it examined is absent from this record."
+    },
+    {
+      "kind": "agent_recorded_no_coverage",
+      "agent_name": "Authz/BOLA Specialist",
+      "detail": "Authz/BOLA Specialist ran (status: running) without recording any coverage. Whatever it examined is absent from this record."
+    },
+    {
+      "kind": "agent_recorded_no_coverage",
+      "agent_name": "Client-side & Exposure Specialist",
+      "detail": "Client-side & Exposure Specialist ran (status: running) without recording any coverage. Whatever it examined is absent from this record."
+    },
+    {
+      "kind": "agent_recorded_no_coverage",
+      "agent_name": "Injection/SSRF Specialist",
+      "detail": "Injection/SSRF Specialist ran (status: running) without recording any coverage. Whatever it examined is absent from this record."
+    }
+  ]
+}

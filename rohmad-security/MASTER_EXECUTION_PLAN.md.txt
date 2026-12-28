@@ -1,0 +1,408 @@
+
+# MASTER EXECUTION PLAN
+## Complete Rohmad Security Assessment Lifecycle
+
+# 1. MISSION
+
+Conduct a complete, evidence-based security assessment of Rohmad.
+
+Target:
+
+https://masgib.rohmad.my.id
+
+Local project:
+
+C:\Users\shisi\roh
+
+The workflow must cover:
+- Tool readiness.
+- Skill readiness.
+- External penetration testing.
+- Internal source code auditing.
+- Vulnerability correlation.
+- Remediation.
+- Testing.
+- Deployment.
+- Post-deployment security verification.
+- Final reporting.
+
+# 2. EXECUTION PRINCIPLES
+
+- Complete each phase before advancing.
+- Do not skip hard gates.
+- Preserve evidence.
+- Maintain a progress log.
+- Use Strix as the primary pentest engine.
+- Use REA where appropriate.
+- Use Cloudflare Security Audit Skill for the source code audit.
+- Perform source code modifications locally.
+- Use the VPS for external testing and deployment.
+- Do not deploy unverified changes.
+- Do not perform destructive testing on production.
+
+# 3. PHASE 0 — DOCUMENTATION AND PREFLIGHT
+
+### Objectives
+
+Understand every project instruction and verify the execution environment.
+
+### Tasks
+
+1. Read all twelve Markdown documents.
+2. Confirm the target.
+3. Confirm the local project location.
+4. Verify Windows access.
+5. Verify VPS access.
+6. Verify Strix CLI on Windows.
+7. Verify Strix CLI on VPS.
+8. Verify Strix MCP on Windows.
+9. Verify Strix MCP in the VPS testing execution context.
+10. Verify that the relevant Strix tools can be called.
+11. Verify REA.
+12. Install and read Cloudflare Security Audit Skill.
+13. Discover additional relevant skills.
+14. Generate the skill catalog.
+15. Create the engagement workspace.
+
+### Gate
+
+If Strix MCP is not operational after setup:
+
+STOP.
+
+Do not begin external penetration testing.
+
+### Outputs
+
+- Preflight reports.
+- MCP inventory.
+- Skill catalog.
+- Scope register.
+- Initial progress record.
+
+# 4. PHASE 1 — EXTERNAL PENTEST FROM VPS
+
+### Objectives
+
+Assess the deployed website externally.
+
+### Environment
+
+Ubuntu VPS.
+
+### Primary target
+
+https://masgib.rohmad.my.id
+
+### Required engine
+
+Strix CLI + Strix MCP.
+
+### Tasks
+
+1. Connect to the authorized VPS.
+2. Confirm the testing environment.
+3. Verify Strix operation again.
+4. Verify scope.
+5. Map externally visible assets.
+6. Identify relevant technology.
+7. Identify public web entry points.
+8. Identify API entry points.
+9. Assess security configuration.
+10. Run the approved Strix assessment.
+11. Review findings.
+12. Validate safe findings.
+13. Document limitations.
+14. Save sanitized evidence.
+
+### Priority areas
+
+- OWASP web application risks.
+- API security.
+- Authentication.
+- Authorization.
+- Session management.
+- Access control.
+- Input validation.
+- Output handling.
+- File handling.
+- Security misconfiguration.
+- Information disclosure.
+- TLS and security headers.
+- Business logic weaknesses.
+- Exposed dependencies and components.
+
+### Gate
+
+Do not progress outside authorized scope.
+
+Stop any test that creates service instability or exposes real user data.
+
+### Outputs
+
+reports/external-pentest/
+
+- reconnaissance.md
+- attack-surface.md
+- assessment-summary.md
+- findings.json
+- sanitized-evidence/
+- limitations.md
+- strix-run-log.md
+
+# 5. PHASE 2 — RETURN TO WINDOWS
+
+After completing the external assessment:
+
+1. Finish VPS pentest execution.
+2. Save reports and evidence.
+3. Record all Strix run identifiers.
+4. Confirm all relevant output has been transferred or made available to the local workspace.
+5. End the external testing session.
+6. Return to Windows.
+7. Verify the local project path.
+
+Do not edit application source files during the VPS pentest phase.
+
+# 6. PHASE 3 — LOCAL PROJECT DISCOVERY
+
+### Local project
+
+C:\Users\shisi\roh
+
+First confirm the directory is the actual Rohmad project.
+
+Tasks:
+- Inspect directory structure.
+- Inspect Git status.
+- Identify project repositories.
+- Identify backend.
+- Identify frontend.
+- Identify API.
+- Identify dependencies.
+- Identify configuration.
+- Identify tests.
+- Identify build process.
+- Identify deployment documentation.
+
+Do not assume a technology stack from previous conversations.
+
+The current source code is authoritative.
+
+# 7. PHASE 4 — INTERNAL SOURCE CODE AUDIT
+
+### Required skill
+
+Cloudflare Security Audit Skill.
+
+### Supporting tools
+
+- REA where applicable.
+- Static analysis.
+- Dependency audit.
+- Secret scanning.
+- Framework-specific security checks.
+- Existing automated tests.
+
+### Tasks
+
+1. Read the repository structure.
+2. Build an architecture overview.
+3. Identify security trust boundaries.
+4. Identify external entry points.
+5. Review backend code.
+6. Review frontend code.
+7. Review API implementation.
+8. Review authorization.
+9. Review authentication.
+10. Review session management.
+11. Review data handling.
+12. Review dependency security.
+13. Review configuration.
+14. Review deployment files.
+15. Review error handling.
+16. Review logging.
+17. Review security-sensitive workflows.
+
+Follow the mandatory skill's own workflow and output contracts.
+
+Use the skill's repository advice step where required.
+
+Use its unit review or deeper audit workflow according to the instructions and available capabilities.
+
+Do not invent skipped phases.
+
+# 8. PHASE 5 — EXTERNAL/INTERNAL CORRELATION
+
+Connect external findings with actual source code.
+
+For every relevant finding:
+
+1. Locate the related endpoint.
+2. Locate its route definition.
+3. Locate the controller or handler.
+4. Locate middleware.
+5. Locate authorization policies.
+6. Locate model and database operations.
+7. Trace relevant data flow.
+8. Identify root cause.
+9. Determine affected components.
+10. Propose the smallest effective fix.
+
+Create:
+
+reports/correlation/finding-source-map.md
+
+Required format:
+
+| Finding ID | External Evidence | Source Location | Root Cause | Proposed Fix |
+|---|---|---|---|---|
+
+Do not mark a source location as vulnerable without supporting code evidence.
+
+# 9. PHASE 6 — PRIORITIZATION
+
+Classify findings:
+
+- Critical.
+- High.
+- Medium.
+- Low.
+- Informational.
+
+Use CVSS v4.0 where sufficient evidence exists.
+
+Prioritize based on:
+- Exploitability.
+- Technical impact.
+- Business impact.
+- Exposure.
+- Confidence.
+- Dependencies.
+- Potential chained risks.
+
+Critical issues requiring immediate containment must not be delayed.
+
+# 10. PHASE 7 — LOCAL REMEDIATION
+
+Perform all source code modifications in:
+
+C:\Users\shisi\roh
+
+Tasks:
+1. Backup or create a working branch.
+2. Inspect existing changes.
+3. Preserve user modifications.
+4. Create a remediation plan.
+5. Fix root causes.
+6. Add security regression tests.
+7. Run relevant checks.
+8. Review every diff.
+9. Document every changed file.
+
+Do not modify deployed source directly.
+
+# 11. PHASE 8 — TESTING
+
+Run available:
+- Syntax checks.
+- Lint.
+- Type checks.
+- Unit tests.
+- Integration tests.
+- Build.
+- Static analysis.
+- Dependency checks.
+- Security regression tests.
+
+Identify checks that cannot run.
+
+Do not claim passing results without execution evidence.
+
+# 12. PHASE 9 — DEPLOYMENT DISCOVERY
+
+Investigate the actual deployment method.
+
+Possible mechanisms:
+- Git.
+- SSH.
+- File transfer.
+- Docker Compose.
+- aaPanel.
+- CI/CD.
+
+These are investigation candidates, not assumptions.
+
+Choose the method based on the actual deployment environment.
+
+Prepare backup and rollback.
+
+# 13. PHASE 10 — DEPLOYMENT
+
+Deploy only after deployment gates pass.
+
+Protect:
+- Production environment.
+- Environment variables.
+- Database records.
+- Existing application files.
+- Existing user data.
+
+Ask for authorization before high-impact or destructive operations.
+
+# 14. PHASE 11 — POST-DEPLOYMENT SECURITY VERIFICATION
+
+After deployment:
+
+1. Verify service health.
+2. Verify website response.
+3. Verify relevant API health.
+4. Check deployment logs safely.
+5. Run smoke tests.
+6. Retest fixed vulnerabilities.
+7. Verify expected security controls.
+8. Check for regressions.
+9. Update finding status.
+
+Use Strix again for applicable external findings.
+
+# 15. PHASE 12 — FINAL REPORT
+
+Produce:
+- Executive summary.
+- Scope.
+- Methodology.
+- Tools and skills.
+- Findings.
+- Source code evidence.
+- Remediation.
+- Test results.
+- Deployment record.
+- Retest results.
+- Remaining risks.
+- Recommendations.
+
+# 16. ITERATIVE CONTINUATION
+
+Do not stop after the first scan.
+
+Use findings to guide additional relevant inspection.
+
+Continue until:
+- Every in-scope area has been assessed or explicitly marked as untested.
+- Relevant findings have been validated as far as safely possible.
+- No important unexplored lead remains.
+- Revalidation is complete.
+- The remaining unknowns and limitations are documented.
+
+Do not run meaningless scans repeatedly.
+
+Each additional assessment must have a defined objective.
+
+# 17. FINAL COMPLETION RULE
+
+The engagement is complete only when every mandatory phase is either:
+- Successfully completed, or
+- Explicitly documented as blocked with a reason and next action.
+
+Never hide incomplete work.

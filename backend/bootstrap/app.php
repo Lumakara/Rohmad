@@ -12,6 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // SPA Sanctum: pakai cookie session + CSRF untuk request dari frontend terdaftar.
+        $middleware->statefulApi();
         $middleware->alias([
             'role' => \App\Http\Middleware\CheckRole::class,
             'client-owns-matter' => \App\Http\Middleware\EnsureClientOwnsMatter::class,

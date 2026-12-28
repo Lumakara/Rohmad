@@ -14,9 +14,13 @@ class ClientResource extends JsonResource
             'userId' => $this->user_id,
             'reference' => $this->reference,
             'name' => $this->name,
+            'displayName' => $this->display_name ?? $this->name,
             'phone' => $this->phone,
             'address' => $this->address,
             'type' => $this->type,
+            'clientSince' => $this->client_since?->toDateString(),
+            'accountEmailLabel' => $this->account_email_label,
+            'activeMatters' => (int) ($this->active_matters ?? 0),
         ];
     }
 }

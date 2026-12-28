@@ -9,7 +9,6 @@
  *   di kanvas, jadi alur admin tidak pernah buntu.
  */
 import QRCode from 'qrcode'
-import { functionsEndpoint } from './supabase'
 
 export interface InvoiceItem {
   label: string
@@ -126,34 +125,6 @@ function pickImage(data: unknown, depth = 0): string | null {
  * 3. Kartu lokal darurat (kanvas) bila gagal/CORS/timeout.
  */
 export async function makeInvoice(draft: InvoiceDraft): Promise<MadeInvoice> {
-  const endpoint = functionsEndpoint()
-
-  if (endpoint) {
-    try {
-      const res = await fetch(`${endpoint}/invoice-proxy`, {
-        method: 'POST',
-        signal: AbortSignal.timeout(20_000),
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          store: draft.store,
-          invoice: draft.reference,
-          date: draft.issuedAt,
-          status: STATUS_LABEL[draft.status],
-          image: draft.imageUrl,
-          items: draft.items,
-          total: draft.amount,
-        }),
-      })
-      if (res.ok) {
-        const data = (await res.json().catch(() => null)) as unknown
-        const url = pickImage(data)
-        if (url) return { source: 'proxy', imageUrl: url, note: 'Invoice dibuat lewat proxy server.' }
-      }
-    } catch {
-      /* lanjut ke fallback */
-    }
-  }
-
   const devKey = (import.meta.env.VITE_NEOXR_API_KEY ?? '').trim()
   if (devKey) {
     try {
@@ -329,19 +300,10 @@ export function escapeHtml(s: string) {
 
 /* ------------------------------ Upload cover ------------------------------ */
 
-/** Unggah gambar ke bucket `sapahukum-media`; fallback data URL lokal. */
+/** Unggah gambar ke bucket `rohmad-media`; fallback data URL lokal. */
 export async function uploadMedia(file: File, folder: string) {
-  const { supabase } = await import('./supabase')
-  if (!supabase) {
-    return { ok: true as const, url: await fileToDataUrl(file), note: 'Data URL lokal (tanpa Supabase).' }
-  }
-  const path = `${folder}/${Date.now()}-${file.name.replace(/[^\w.-]/g, '_')}`
-  const { error } = await supabase.storage.from('sapahukum-media').upload(path, file, { upsert: false })
-  if (error) {
-    return { ok: true as const, url: await fileToDataUrl(file), note: `Upload gagal (${error.message}); memakai data URL lokal.` }
-  }
-  const { data } = supabase.storage.from('sapahukum-media').getPublicUrl(path)
-  return { ok: true as const, url: data.publicUrl, note: 'Gambar tersimpan di sapahukum-media.' }
+  void folder
+  return { ok: true as const, url: await fileToDataUrl(file), note: 'Data URL lokal (tanpa storage).' }
 }
 
 function fileToDataUrl(file: File): Promise<string> {

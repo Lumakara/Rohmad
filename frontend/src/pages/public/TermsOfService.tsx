@@ -5,22 +5,23 @@ export default function TermsOfService() {
     <>
       <PublicHero
         eyebrow="Syarat & Ketentuan"
-        title="Ketentuan penggunaan layanan SapaHukum"
-        lead="Dokumen ini mengatur hak dan kewajiban Anda sebagai pengguna platform dan layanan konsultasi hukum SapaHukum."
+        bg="/media/b-h5.webp"
+        title="Ketentuan penggunaan layanan Rohmad"
+        lead="Dokumen ini mengatur hak dan kewajiban Anda sebagai pengguna platform dan layanan konsultasi hukum Rohmad."
       />
       <section className="section">
         <div className="container prose" style={{ maxWidth: 820 }}>
           <h2>1. Pendahuluan</h2>
           <p>
             Syarat & Ketentuan ini ("Syarat") mengatur penggunaan situs web, platform digital, dan
-            layanan konsultasi hukum yang disediakan oleh SapaHukum ("kami", "kantor"). Dengan
+            layanan konsultasi hukum yang disediakan oleh Rohmad ("kami", "kantor"). Dengan
             mengakses situs ini atau membuat akun, Anda setuju terikat dengan Syarat ini. Jika Anda
             tidak setuju, jangan menggunakan layanan kami.
           </p>
 
           <h2>2. Ruang lingkup layanan</h2>
           <p>
-            SapaHukum adalah platform digital yang mengelola layanan kantor hukum sekaligus
+            Rohmad adalah platform digital yang mengelola layanan kantor hukum sekaligus
             mengadukan advokat mitra. Layanan yang tersedia meliputi konsultasi awal, penanganan
             perkara hukum, dan pemantauan progres perkara melalui Portal Klien.
           </p>

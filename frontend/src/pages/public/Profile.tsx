@@ -2,12 +2,10 @@ import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useSession } from '../../context/SessionContext'
 import {
-  clients as demoClients,
-  matters as demoMatters,
-  appointments as demoAppointments,
-  messages as demoMessages,
-  clientProgressNotes as demoNotes,
-  documentStatuses as demoDocuments,
+  clients,
+  matters,
+  appointments,
+  documentStatuses,
 } from '../../data/operations'
 import type { Client, DocumentStatusRecord, ClientProgressNote, MessageRecord } from '../../data/types'
 import { useClientPortal } from '../../lib/clientPortal'
@@ -17,7 +15,6 @@ import { Badge, Alert, Tabs, Modal, DetailList, EmptyState } from '../../compone
 import MatterTimeline from '../../components/MatterTimeline'
 import { downloadInvoicePng, printThermal } from '../../lib/invoice'
 import type { InvoiceDraft } from '../../lib/invoice'
-import { useDemoMode } from '../../lib/demo'
 import {
   LogOut,
   Eye,
@@ -26,9 +23,8 @@ import {
 type TabId = 'ringkasan' | 'perkara' | 'tagihan' | 'dokumen' | 'akun'
 
 export default function Profile() {
-  const { clientId, signOutClient, myInvoices: demoInvoices, userId, user } = useSession()
+  const { clientId, signOutClient, userId, user } = useSession()
   const navigate = useNavigate()
-  const demo = useDemoMode()
   const portal = useClientPortal(user, userId)
 
   /* Satu jalur render untuk dua sumber:
@@ -38,13 +34,13 @@ export default function Profile() {
 
   const client: Client | null = live
     ? portal.profile
-    : (demoClients.find((c) => c.id === clientId) ?? null)
+    : (clients.find((c) => c.id === clientId) ?? null)
   const clientMatters = live
     ? portal.matters
-    : demoMatters.filter((m) => m.clientId === clientId)
+    : matters.filter((m) => m.clientId === clientId)
   const clientAppointments = live
     ? portal.appointments
-    : demoAppointments.filter((a) => a.clientId === clientId)
+    : appointments.filter((a) => a.clientId === clientId)
   const clientDocs: DocumentStatusRecord[] = live
     ? portal.documents.map((d) => ({
         id: d.id,
@@ -54,7 +50,7 @@ export default function Profile() {
         note: d.note,
         updatedAt: d.updatedAt,
       }))
-    : demoDocuments.filter((d) => clientMatters.some((m) => m.id === d.matterId))
+    : documentStatuses.filter((d) => clientMatters.some((m) => m.id === d.matterId))
   const myInvoices = live
     ? portal.invoices.map((inv) => ({
         id: inv.id,
@@ -66,7 +62,7 @@ export default function Profile() {
         status: inv.status,
         issuedAt: inv.issuedAt,
       }))
-    : demoInvoices
+    : []
   const clientProgressNotes: ClientProgressNote[] = live
     ? portal.notes.map((n) => ({
         id: n.id,
@@ -77,19 +73,19 @@ export default function Profile() {
         createdAt: n.createdAt,
         approval: 'disetujui' as const,
       }))
-    : demoNotes
+    : []
   const messages: MessageRecord[] = live
     ? portal.messages.map((m) => ({
         id: m.id,
         matterId: m.matterId,
-        from: m.sender === 'klien' ? ('klien' as const) : ('sapahukum' as const),
+        from: m.sender === 'klien' ? ('klien' as const) : ('rohmad' as const),
         channel: m.channel,
         subject: m.subject,
         body: m.body,
         sentAt: m.sentAt,
         visibility: 'klien' as const,
       }))
-    : demoMessages
+    : []
 
   const [tab, setTab] = useState<TabId>('ringkasan')
   const [matterModal, setMatterModal] = useState<string | null>(null)
@@ -126,7 +122,7 @@ export default function Profile() {
   const handleDownloadInvoice = async (inv: (typeof myInvoices)[number]) => {
     const matter = clientMatters.find((m) => m.reference === inv.matterRef)
     const draft: InvoiceDraft = {
-      store: 'SapaHukum',
+      store: 'Rohmad',
       reference: inv.reference,
       clientName: inv.clientName,
       status: inv.status === 'paid' ? 'paid' : inv.status === 'expired' ? 'expired' : 'pending',
@@ -141,7 +137,7 @@ export default function Profile() {
   const handlePrintInvoice = (inv: (typeof myInvoices)[number]) => {
     const matter = clientMatters.find((m) => m.reference === inv.matterRef)
     const draft: InvoiceDraft = {
-      store: 'SapaHukum',
+      store: 'Rohmad',
       reference: inv.reference,
       clientName: inv.clientName,
       status: inv.status === 'paid' ? 'paid' : inv.status === 'expired' ? 'expired' : 'pending',
@@ -150,7 +146,7 @@ export default function Profile() {
       imageUrl: '',
       issuedAt: inv.issuedAt,
     }
-    printThermal({ imageUrl: null, draft, widthMm: 80, store: 'SapaHukum' })
+    printThermal({ imageUrl: null, draft, widthMm: 80, store: 'Rohmad' })
   }
 
   const tabItems = [
@@ -181,13 +177,6 @@ export default function Profile() {
           <LogOut size={16} aria-hidden="true" /> Keluar
         </button>
       </div>
-
-      {demo?.active ? (
-        <div className="demo-strip" role="note">
-          <span className="demo-tag">Demo</span>
-          <span>Prototype dengan data contoh lokal. Tidak ada data nyata.</span>
-        </div>
-      ) : null}
 
       <Tabs items={tabItems} value={tab} onChange={setTab} label="Tab profil klien" />
 
@@ -414,7 +403,7 @@ export default function Profile() {
                     <div>
                       <strong>{m.subject}</strong>
                       <div className="inline-note" style={{ marginTop: 2 }}>
-                        {m.from === 'klien' ? 'Anda' : 'SapaHukum'} · {m.channel} · {formatDateShort(m.sentAt)}
+                        {m.from === 'klien' ? 'Anda' : 'Rohmad'} · {m.channel} · {formatDateShort(m.sentAt)}
                       </div>
                       <p style={{ marginTop: 4, fontSize: 'var(--text-sm)', color: 'var(--ink-soft)' }}>{m.body}</p>
                     </div>
@@ -583,7 +572,7 @@ export default function Profile() {
         open={logoutModal}
         onClose={() => setLogoutModal(false)}
         title="Keluar dari profil?"
-        desc="Anda akan keluar dari sesi demo. Data contoh tidak tersimpan."
+        desc="Anda akan keluar dari sesi login. Data nyata di backend."
         footer={
           <>
             <button type="button" className="btn btn-quiet btn-sm" onClick={() => setLogoutModal(false)}>

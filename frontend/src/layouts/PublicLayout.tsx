@@ -1,11 +1,14 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Seo, ORGANIZATION_LD } from '../components/Seo'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
   Briefcase,
   Home,
   Mail,
   MapPin,
+  MessageSquare,
   Newspaper,
   Phone,
   Search,
@@ -26,7 +29,6 @@ import LegalTipsPill from '../components/LegalTipsPill'
 import IntroGate from '../components/IntroGate'
 import { ThemeToggle } from '../components/ThemeControls'
 import { attachGlobalSfx } from '../lib/sound'
-import { ADMIN_BASE } from '../lib/adminRoutes'
 
 /* Header: tanpa hamburger/drawer — navigasi mobile lewat bottom-nav,
    preferensi tema langsung di header. */
@@ -52,12 +54,12 @@ const prefetchRoute = (key: string, fn?: () => Promise<unknown>) => {
 
 function Brand({ isAdmin }: { isAdmin?: boolean }) {
   return (
-    <Link className="brand" to={isAdmin ? ADMIN_BASE : '/'} aria-label="SapaHukum — beranda">
+    <Link className="brand" to={isAdmin ? '/admin' : '/'} aria-label="Rohmad — beranda">
       <span className="brand-mark" aria-hidden="true">
-        SH
+        <img src="/brand/logo-icon.svg" alt="" width="32" height="32" />
       </span>
       <span className="brand-text">
-        <span className="brand-name">SapaHukum</span>
+        <span className="brand-name">Rohmad</span>
         <span className="brand-sub">Kantor Hukum</span>
       </span>
     </Link>
@@ -264,11 +266,41 @@ export function PublicLayout() {
   const portalTarget = clientSignedIn ? '/profil' : '/masuk'
   const portalLabel = clientSignedIn ? 'Profil' : t.nav.login
 
+  /* 5 slot equal-width, Konsultasi di tengah (index 2):
+     Beranda / Layanan / Konsultasi / Artikel / Masuk (Profil). */
+  const bottomNav = [
+    { ...publicNav[0], end: true },
+    { ...publicNav[1], end: false },
+    {
+      to: '/konsultasi',
+      label: 'Konsultasi',
+      icon: MessageSquare,
+      end: false,
+      prefetch: () => import('../pages/public/Consultation'),
+      center: true,
+    },
+    { ...publicNav[2], end: false },
+    {
+      to: portalTarget,
+      label: clientSignedIn ? 'Profil' : 'Masuk / Daftar',
+      icon: UserRound,
+      end: false,
+      prefetch: clientSignedIn
+        ? () => import('../pages/public/Profile')
+        : () => import('../pages/public/Login'),
+    },
+  ]
+
   return (
     <>
       <a className="skip-link" href="#main">
         Lewati ke konten utama
       </a>
+      <Seo
+        title="Layanan Hukum yang Jelas dan Terarah"
+        path="/"
+        jsonLd={ORGANIZATION_LD}
+      />
       <header className={`site-header${scrolled ? ' site-header--scrolled' : ''}`}>
         <ScrollProgress />
         <div className="container site-header-inner">
@@ -278,7 +310,7 @@ export function PublicLayout() {
             items={publicNav.map((item) => ({
               label: item.label,
               to: item.to,
-              end: item.end,
+              end: item.end ?? false,
               icon: <item.icon size={14} aria-hidden="true" />,
               onPrefetch: () => prefetchRoute(item.to, item.prefetch),
             }))}
@@ -301,30 +333,29 @@ export function PublicLayout() {
       </main>
 
       {/* Navigasi bawah khusus layar < 1024px; disembunyikan di desktop.
-          Navigasi lengkap tetap lewat hamburger di header. */}
+          5 slot equal-width: Beranda / Layanan / Konsultasi (tengah, menonjol)
+          / Artikel / Masuk (Profil). */}
       <nav className="bottom-nav" aria-label="Navigasi bawah">
-        {publicNav.slice(0, 4).map((item) => {
+        {bottomNav.map((item) => {
           const Icon = item.icon
           return (
             <NavLink
               key={item.to}
               to={item.to}
-              end={item.end}
+              end={item.end ?? false}
+              className={({ isActive }) =>
+                [item.center ? 'is-center' : '', isActive ? 'is-active' : '']
+                  .filter(Boolean)
+                  .join(' ') || undefined
+              }
               onMouseEnter={() => prefetchRoute(item.to, item.prefetch)}
               onFocus={() => prefetchRoute(item.to, item.prefetch)}
             >
-              <Icon size={18} aria-hidden="true" />
+              <Icon size={20} aria-hidden="true" />
               <span>{item.label}</span>
             </NavLink>
           )
         })}
-        <NavLink
-          className="bottom-nav-auth"
-          to={clientSignedIn ? '/profil' : '/masuk'}
-        >
-          <UserRound size={18} aria-hidden="true" />
-          <span>{clientSignedIn ? 'Profil' : 'Masuk / Daftar'}</span>
-        </NavLink>
       </nav>
 
       <footer className="site-footer">
@@ -353,14 +384,28 @@ export function PublicLayout() {
           </nav>
           <div className="footer-contact">
             <span>
-              <MapPin size={14} aria-hidden="true" /> Alamat kantor
+              <MapPin size={14} aria-hidden="true" /> Depok, Jawa Barat
             </span>
             <span>
-              <Phone size={14} aria-hidden="true" /> Nomor kantor
+              <Phone size={14} aria-hidden="true" /> <a href="tel:+6285713796900">0858-1379-6900</a>
             </span>
             <span>
-              <Mail size={14} aria-hidden="true" /> Email resmi
+              <Mail size={14} aria-hidden="true" /> <a href="mailto:humanbyy19@gmail.com">humanbyy19@gmail.com</a>
             </span>
+            <div className="footer-social" aria-label="Media sosial">
+              <a href="https://instagram.com/rohmad.law" target="_blank" rel="noopener noreferrer" className="footer-icon ig" aria-label="Instagram">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+              </a>
+              <a href="https://wa.me/6285713796900" target="_blank" rel="noopener noreferrer" className="footer-icon wa" aria-label="WhatsApp">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M20 12a8 8 0 1 0-3.5 6.6L21 21l-1.4-4.3A8 8 0 0 0 20 12Z"/><path d="M9 10c.6 2 2 3.4 4 4"/></svg>
+              </a>
+              <a href="https://www.tiktok.com/@rohmad.law" target="_blank" rel="noopener noreferrer" className="footer-icon tt" aria-label="TikTok">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M16 3h-3v12a3 3 0 1 1-2-2.8V9a6 6 0 1 0 5 5.9V9.2a7 7 0 0 0 3 1.2V7.4A4 4 0 0 1 16 3Z"/></svg>
+              </a>
+              <a href="https://www.linkedin.com/company/rohmad-law" target="_blank" rel="noopener noreferrer" className="footer-icon li" aria-label="LinkedIn">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2.5 2.5 0 0 1 5 0v4"/></svg>
+              </a>
+            </div>
           </div>
         </div>
 
@@ -400,7 +445,7 @@ export function PublicLayout() {
               <li><Link to="/termsofservice">Syarat &amp; Ketentuan</Link></li>
             </ul>
           </details>
-          <p className="footer-copy">© {new Date().getFullYear()} SapaHukum. Seluruh data contoh.</p>
+          <p className="footer-copy">© {new Date().getFullYear()} Rohmad. Seluruh data contoh.</p>
         </div>
       </footer>
 

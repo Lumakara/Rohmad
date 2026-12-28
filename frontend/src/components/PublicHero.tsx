@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
-import { Breadcrumb } from './ui'
 import { Magnetic } from './MotionPrimitives'
 
 export interface HeroAction {
@@ -22,7 +21,7 @@ export function PublicHero({
   eyebrow,
   title,
   lead,
-  crumbs,
+  bg,
   actions = [],
   children,
   className = '',
@@ -30,7 +29,7 @@ export function PublicHero({
   eyebrow?: string
   title: ReactNode
   lead?: ReactNode
-  crumbs?: { label: string; to?: string }[]
+  bg?: string
   actions?: HeroAction[]
   children?: ReactNode
   className?: string
@@ -40,11 +39,10 @@ export function PublicHero({
   return (
     <section className={`hero hero-photo public-hero${className ? ` ${className}` : ''}`}>
       <div className="hero-media" aria-hidden="true">
-        <div className="hero-bg" />
+        <div className="hero-bg" style={bg ? { backgroundImage: `url(${bg})` } : undefined} />
         <div className="hero-overlay" />
       </div>
       <div className="container hero-inner">
-        {crumbs ? <Breadcrumb items={crumbs} /> : null}
         <motion.div
           className="hero-copy"
           initial={reduce ? false : { opacity: 0, y: 18 }}

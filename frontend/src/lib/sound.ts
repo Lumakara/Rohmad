@@ -7,8 +7,8 @@
 
 type Sfx = 'click' | 'hover' | 'swap' | 'tab' | 'open' | 'close' | 'toast' | 'success' | 'send' | 'receive'
 
-const MUTE_KEY = 'sapahukum:sound:muted'
-const VOLUME_KEY = 'sapahukum:sound:volume'
+const MUTE_KEY = 'rohmad:sound:muted'
+const VOLUME_KEY = 'rohmad:sound:volume'
 
 let ctx: AudioContext | null = null
 let master: GainNode | null = null

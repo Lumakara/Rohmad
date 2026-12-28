@@ -1,14 +1,12 @@
 /**
  * Data admin yang bisa diubah (Putaran 20B).
  *
- * - Dengan Supabase: baca/tulis tabel `clients`, `advocates`, `articles`,
- *   `invoices`; realtime Postgres Changes bila publikasi aktif.
- * - Tanpa Supabase (atau saat query gagal): fallback ke seed lokal agar
- *   prototype tetap berjalan. `mode` selalu dilaporkan jujur.
- * - Row-level security: hanya admin (tabel admin_users) yang bisa menulis.
+ * Sumber data: seed lokal + localStorage. Tidak ada klien database di browser;
+ * otorisasi dan persistensi canonical tetap di backend Laravel.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { isSupabaseConfigured, supabase } from './supabase'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { apiAdminClients, apiAdminClientsUpdate, apiAdminClientsDelete, apiAdminRequests, apiAdminArticles, isApiConfigured } from './api'
+import type { AdminClient as ApiAdminClient } from './api'
 import { clients as seedClients } from '../data/operations'
 import { advocates as seedAdvocates } from '../data/team'
 import { articles as seedArticles } from '../data/articles'
@@ -38,6 +36,20 @@ export interface AdminAdvocateRow {
   capacity: number
   isActive: boolean
   avatarUrl: string
+}
+
+export interface AdminRequestRow {
+  id: string
+  kind: 'konsultasi' | 'tiket'
+  reference: string
+  subject: string
+  clientName: string
+  contactChannel: string
+  status: string
+  priority: string | null
+  assignedTo: number | null
+  notes: string | null
+  createdAt: string | null
 }
 
 export type InvoiceStatus = 'pending' | 'paid' | 'expired'
@@ -143,8 +155,7 @@ const seedInvoiceRows: InvoiceRow[] = []
 
 /* ------------------------------- Storage key ------------------------------ */
 
-const LOCAL_KEY = 'sapahukum:admin-crud'
-type RealtimeTable = 'clients' | 'advocates' | 'articles' | 'invoices' | 'services'
+const LOCAL_KEY = 'rohmad:admin-crud'
 
 interface LocalCache {
   clients: AdminClientRow[]
@@ -186,290 +197,185 @@ function writeLocal(data: LocalCache) {
   }
 }
 
-/* ------------------------------- Mappers --------------------------------- */
+/* ------------------------------ Hook generik ------------------------------ */
 
-/* eslint-disable @typescript-eslint/no-explicit-any -- payload Supabase */
-const mapClient = (r: any): AdminClientRow => ({
-  id: r.id,
-  reference: r.reference,
-  displayName: r.display_name,
-  type: r.type === 'badan-usaha' ? 'badan-usaha' : 'individu',
-  clientSince: r.client_since ?? '',
-  accountEmailLabel: r.account_email_label ?? '',
-  activeMatters: r.active_matters ?? 0,
-})
+export type SaveResult<T = unknown> = { ok: true; data?: T } | { ok: false; error: string }
 
-const mapAdvocate = (r: any): AdminAdvocateRow => ({
-  id: r.id,
-  displayName: r.display_name,
-  initials: r.initials ?? '',
-  specialization: r.specialization ?? '',
-  capacity: r.capacity ?? 6,
-  isActive: r.is_active !== false,
-  avatarUrl: r.avatar_url ?? '',
-})
-
-const mapArticle = (r: any): AdminArticleRow => ({
-  slug: r.slug,
-  title: r.title,
-  category: r.category,
-  excerpt: r.excerpt ?? '',
-  body: Array.isArray(r.body) ? (r.body as Article['body']) : [],
-  authorName: r.author_name ?? '',
-  status: r.status === 'publish' ? 'publish' : 'draft',
-  coverUrl: r.cover_url ?? '',
-  keywords: r.keywords ?? [],
-  readingMinutes: r.reading_minutes ?? 3,
-  publishedAt: r.published_at ?? null,
-})
-
-const mapInvoice = (r: any): InvoiceRow => ({
-  id: r.id,
-  reference: r.reference,
-  clientId: r.client_id ?? null,
-  clientName: r.client_name,
-  matterRef: r.matter_ref ?? '',
-  amount: Number(r.amount ?? 0),
-  status: r.status === 'paid' ? 'paid' : r.status === 'expired' ? 'expired' : 'pending',
-  qrUrl: r.qr_url ?? '',
-  invoiceUrl: r.invoice_url ?? '',
-  items: Array.isArray(r.items) ? r.items : [],
-  issuedAt: r.issued_at ?? new Date().toISOString(),
-  paidAt: r.paid_at ?? null,
-})
-/* eslint-enable @typescript-eslint/no-explicit-any */
-
-/* --------------------------- Realtime + polling --------------------------- */
-
-/**
- * Status koneksi data admin.
- * - `live`: langganan postgres_changes aktif (Supabase Realtime).
- * - `polling`: tanpa realtime, data ditarik berkala; berhenti saat tab tersembunyi.
- * - `demo`: Supabase tidak dikonfigurasi; memakai seed lokal.
- */
-
-/** id hasil Supabase berupa uuid; id seed lokal berprefix (cli-001, adv-01, …). */
-const isUuid = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(id)
-
-/** Penomoran channel realtime: setiap hook instance butuh topik unik. */
-let channelSeq = 0
-
-interface UseCrudOptions {
-  /** aktifkan langganan realtime (default true) */
-  realtime?: boolean
-  /** interval polling adaptif saat realtime tidak tersedia (ms) */
-  pollMs?: number
-}
-
-/**
- * Hook generik: state tabel admin + realtime + polling adaptif.
- * `fetchAll` mengembalikan data dari Supabase (atau throw).
- */
-function useCrudTable<T>(
-  table: RealtimeTable,
-  fetchAll: () => Promise<T[]>,
-  fallback: T[],
-  { realtime = true, pollMs = 30_000 }: UseCrudOptions = {},
-) {
-  const [rows, setRows] = useState<T[]>(() => (isSupabaseConfigured ? [] : fallback))
-  const [mode, setMode] = useState<DataMode>(isSupabaseConfigured ? 'live' : 'mock')
-  const [loading, setLoading] = useState(isSupabaseConfigured)
-  const [subscribed, setSubscribed] = useState(false)
-  const [lastError, setLastError] = useState<string | null>(null)
-  const fallbackRef = useRef(fallback)
-
-  const refresh = useCallback(async () => {
-    if (!supabase) return
-    setLoading(true)
-    try {
-      const data = await fetchAll()
-      setRows(data)
-      setMode('live')
-      setLastError(null)
-    } catch (err) {
-      setRows(fallbackRef.current)
-      setMode('local')
-      setLastError(err instanceof Error ? err.message : 'Gagal membaca data')
-    } finally {
-      setLoading(false)
-    }
-  }, [fetchAll])
-
-  /* Muat awal. */
-  useEffect(() => {
-    if (!supabase) return
-    const id = window.setTimeout(() => void refresh(), 0)
-    return () => window.clearTimeout(id)
-  }, [refresh])
-
-  /* Realtime: satu channel per tabel, refetch saat ada perubahan.
-     Nama channel harus unik per hook instance: Supabase memakai ulang channel
-     bertopik sama, dan `.on()` setelah `subscribe()` melempar error. */
-  useEffect(() => {
-    if (!supabase || !realtime) return
-    const client = supabase
-    const channel = client
-      .channel(`admin-${table}-${++channelSeq}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table }, () => void refresh())
-      .subscribe((status) => setSubscribed(status === 'SUBSCRIBED'))
-    return () => {
-      setSubscribed(false)
-      void client.removeChannel(channel)
-    }
-  }, [table, realtime, refresh])
-
-  /* Polling adaptif: hanya saat tab terlihat dan realtime belum aktif. */
-  useEffect(() => {
-    if (!supabase || realtime || subscribed) return
-    let id: number | undefined
-    const tick = () => {
-      if (document.visibilityState === 'visible') void refresh()
-      id = window.setTimeout(tick, document.hidden ? 120_000 : pollMs)
-    }
-    id = window.setTimeout(tick, pollMs)
-    const onVisibility = () => {
-      if (document.visibilityState === 'visible') void refresh()
-    }
-    document.addEventListener('visibilitychange', onVisibility)
-    return () => {
-      if (id) window.clearTimeout(id)
-      document.removeEventListener('visibilitychange', onVisibility)
-    }
-  }, [realtime, subscribed, refresh, pollMs])
-
-  const state: RealtimeState = !isSupabaseConfigured ? 'demo' : subscribed ? 'live' : 'polling'
-
+/** State tabel admin: seed lokal + localStorage. Mode selalu 'local'. */
+function useCrudTable<T>(fallback: T[]) {
+  const [rows, setRows] = useState<T[]>(() => fallback)
+  const [mode] = useState<DataMode>('local')
+  const [loading] = useState(false)
+  const [lastError] = useState<string | null>(null)
+  const refresh = useCallback(async () => {}, [])
+  const state: RealtimeState = 'demo'
   return { rows, setRows, mode, state, loading, lastError, refresh }
 }
 
+/** id seed lokal berprefix (cli-001, adv-01, …) — dipakai untuk bedakan baru/lama. */
+const isSeedId = (id: string) => /^[a-z]+-\d/i.test(id)
+
 /* ------------------------------- Clients ---------------------------------- */
 
-const fetchClients = async (): Promise<AdminClientRow[]> => {
-  const { data, error } = await supabase!
-    .from('clients')
-    .select('id, reference, display_name, type, client_since, account_email_label, active_matters')
-    .order('created_at', { ascending: false })
-    .limit(300)
-  if (error) throw new Error(error.message)
-  return (data ?? []).map(mapClient)
-}
+/**
+ * Daftar klien dari backend Laravel (/admin/clients) — sumber tunggal.
+ * Tidak ada lagi seed lokal: klien lahir hanya dari login user.
+ * `save` tidak lagi memakai POST /admin/clients (backend 403); create tidak
+ * tersedia lewat UI. Edit pakai PUT, hapus pakai DELETE.
+ */
+export function useAdminClients() {
+  const [rows, setRows] = useState<AdminClientRow[]>([])
+  const [loading, setLoading] = useState(true)
+  const [lastError, setLastError] = useState<string | null>(null)
+  const [mode] = useState<DataMode>('live')
+  const state: RealtimeState = 'live'
 
-/** CRUD klien. Hapus diblokir bila masih ada tiket aktif terkait (SH-XXXX). */
-export function useAdminClients(options?: UseCrudOptions) {
-  const cache = useMemo(() => readLocal(), [])
-  const table = useCrudTable('clients', fetchClients, cache.clients, options)
+  const load = useCallback(async () => {
+    if (!isApiConfigured()) {
+      setLastError('API belum dikonfigurasi (VITE_API_URL kosong).')
+      setLoading(false)
+      return
+    }
+    const res = await apiAdminClients()
+    if (!res.ok) {
+      setLastError(res.error)
+    } else {
+      setRows(res.data.map((c: ApiAdminClient) => ({
+        id: String(c.id),
+        reference: c.reference,
+        displayName: c.displayName || c.name,
+        type: c.type,
+        clientSince: c.clientSince ?? '',
+        accountEmailLabel: c.accountEmailLabel ?? '',
+        activeMatters: c.activeMatters ?? 0,
+      })))
+      setLastError(null)
+    }
+    setLoading(false)
+  }, [])
 
+  useEffect(() => {
+    const id = window.setTimeout(() => { void load() }, 0)
+    const tick = window.setInterval(() => { void load() }, 60_000)
+    return () => {
+      window.clearTimeout(id)
+      window.clearInterval(tick)
+    }
+  }, [load])
+
+  /** Edit klien lewat PUT /admin/clients/{id}. */
   const save = useCallback(
-    async (row: AdminClientRow) => {
-      if (!supabase) {
-        table.setRows((prev) => {
-          const exists = prev.some((r) => r.id === row.id)
-          const next = exists ? prev.map((r) => (r.id === row.id ? row : r)) : [row, ...prev]
-          writeLocal({ ...readLocal(), clients: next })
-          return next
-        })
-        return { ok: true as const }
-      }
-      const payload = {
-        reference: row.reference,
+    async (row: AdminClientRow): Promise<SaveResult> => {
+      if (!isApiConfigured()) return { ok: false, error: 'Backend API belum dikonfigurasi.' }
+      const numericId = Number(row.id)
+      if (!Number.isFinite(numericId)) return { ok: false, error: 'ID klien tidak valid.' }
+      const res = await apiAdminClientsUpdate(numericId, {
         display_name: row.displayName,
         type: row.type,
-        client_since: row.clientSince || new Date().toISOString().slice(0, 10),
         account_email_label: row.accountEmailLabel,
-        active_matters: row.activeMatters,
-        updated_at: new Date().toISOString(),
-      }
-      const { error } = isUuid(row.id)
-        ? await supabase.from('clients').update(payload).eq('id', row.id)
-        : await supabase.from('clients').insert(payload)
-      if (error) return { ok: false as const, error: error.message }
-      await table.refresh()
-      return { ok: true as const }
+      })
+      if (!res.ok) return { ok: false, error: res.error }
+      setRows((prev) =>
+        prev.map((r) => (r.id === row.id ? { ...row, displayName: res.data?.displayName ?? row.displayName } : r)),
+      )
+      return { ok: true }
     },
-    [table],
+    [],
   )
 
+  /** Hapus klien lewat DELETE /admin/clients/{id} (tetap diizinkan semua role). */
   const remove = useCallback(
-    async (id: string) => {
-      if (!supabase) {
-        table.setRows((prev) => {
-          const next = prev.filter((r) => r.id !== id)
-          writeLocal({ ...readLocal(), clients: next })
-          return next
-        })
-        return { ok: true as const }
-      }
-      const { error } = await supabase.from('clients').delete().eq('id', id)
-      if (error) return { ok: false as const, error: error.message }
-      await table.refresh()
-      return { ok: true as const }
+    async (id: string): Promise<SaveResult> => {
+      if (!isApiConfigured()) return { ok: false, error: 'Backend API belum dikonfigurasi.' }
+      const res = await apiAdminClientsDelete(Number(id))
+      if (!res.ok) return { ok: false, error: res.error }
+      setRows((prev) => prev.filter((r) => r.id !== id))
+      return { ok: true }
     },
-    [table],
+    [],
   )
 
-  return { ...table, save, remove }
+  return { rows, setRows, mode, state, loading, lastError, refresh: load, save, remove }
+}
+
+/* -------------------------------- Requests --------------------------------- */
+
+/**
+ * Permintaan gabungan (konsultasi + tiket) dari GET /admin/requests.
+ * Sumber tunggal untuk section "Permintaan" dashboard admin.
+ */
+export function useAdminRequests() {
+  const [rows, setRows] = useState<AdminRequestRow[]>([])
+  const [loading, setLoading] = useState(true)
+  const [lastError, setLastError] = useState<string | null>(null)
+
+  const load = useCallback(async () => {
+    if (!isApiConfigured()) {
+      setLastError('API belum dikonfigurasi (VITE_API_URL kosong).')
+      setLoading(false)
+      return
+    }
+    const res = await apiAdminRequests()
+    if (!res.ok) {
+      setLastError(res.error)
+    } else {
+      setRows(res.data.map((r) => ({
+        id: String(r.id),
+        kind: r.kind,
+        reference: r.reference,
+        subject: r.subject,
+        clientName: r.clientName,
+        contactChannel: r.contactChannel,
+        status: r.status,
+        priority: r.priority,
+        assignedTo: r.assignedTo,
+        notes: r.notes,
+        createdAt: r.createdAt,
+      })))
+      setLastError(null)
+    }
+    setLoading(false)
+  }, [])
+
+  useEffect(() => {
+    const id = window.setTimeout(() => { void load() }, 0)
+    const tick = window.setInterval(() => { void load() }, 60_000)
+    return () => {
+      window.clearTimeout(id)
+      window.clearInterval(tick)
+    }
+  }, [load])
+
+  return { rows, setRows, loading, lastError, refresh: load }
 }
 
 /* ------------------------------- Advocates -------------------------------- */
 
-const fetchAdvocates = async (): Promise<AdminAdvocateRow[]> => {
-  const { data, error } = await supabase!
-    .from('advocates')
-    .select('id, display_name, initials, specialization, capacity, is_active, avatar_url')
-    .order('created_at', { ascending: false })
-    .limit(200)
-  if (error) throw new Error(error.message)
-  return (data ?? []).map(mapAdvocate)
-}
-
-export function useAdminAdvocates(options?: UseCrudOptions) {
+export function useAdminAdvocates() {
   const cache = useMemo(() => readLocal(), [])
-  const table = useCrudTable('advocates', fetchAdvocates, cache.advocates, options)
+  const table = useCrudTable<AdminAdvocateRow>(cache.advocates)
 
   const save = useCallback(
-    async (row: AdminAdvocateRow) => {
-      if (!supabase) {
-        table.setRows((prev) => {
-          const exists = prev.some((r) => r.id === row.id)
-          const next = exists ? prev.map((r) => (r.id === row.id ? row : r)) : [row, ...prev]
-          writeLocal({ ...readLocal(), advocates: next })
-          return next
-        })
-        return { ok: true as const }
-      }
-      const payload = {
-        display_name: row.displayName,
-        initials: row.initials,
-        specialization: row.specialization,
-        capacity: row.capacity,
-        is_active: row.isActive,
-        avatar_url: row.avatarUrl,
-        updated_at: new Date().toISOString(),
-      }
-      const { error } = isUuid(row.id)
-        ? await supabase.from('advocates').update(payload).eq('id', row.id)
-        : await supabase.from('advocates').insert(payload)
-      if (error) return { ok: false as const, error: error.message }
-      await table.refresh()
-      return { ok: true as const }
+    async (row: AdminAdvocateRow): Promise<SaveResult> => {
+      table.setRows((prev) => {
+        const exists = prev.some((r) => r.id === row.id)
+        const next = exists ? prev.map((r) => (r.id === row.id ? row : r)) : [row, ...prev]
+        writeLocal({ ...readLocal(), advocates: next })
+        return next
+      })
+      return { ok: true }
     },
     [table],
   )
 
   const remove = useCallback(
-    async (id: string) => {
-      if (!supabase) {
-        table.setRows((prev) => {
-          const next = prev.filter((r) => r.id !== id)
-          writeLocal({ ...readLocal(), advocates: next })
-          return next
-        })
-        return { ok: true as const }
-      }
-      const { error } = await supabase.from('advocates').delete().eq('id', id)
-      if (error) return { ok: false as const, error: error.message }
-      await table.refresh()
-      return { ok: true as const }
+    async (id: string): Promise<SaveResult> => {
+      table.setRows((prev) => {
+        const next = prev.filter((r) => r.id !== id)
+        writeLocal({ ...readLocal(), advocates: next })
+        return next
+      })
+      return { ok: true }
     },
     [table],
   )
@@ -479,139 +385,94 @@ export function useAdminAdvocates(options?: UseCrudOptions) {
 
 /* -------------------------------- Articles -------------------------------- */
 
-const fetchArticles = async (): Promise<AdminArticleRow[]> => {
-  const { data, error } = await supabase!
-    .from('articles')
-    .select('slug, title, category, excerpt, body, author_name, status, cover_url, keywords, reading_minutes, published_at')
-    .order('updated_at', { ascending: false })
-    .limit(200)
-  if (error) throw new Error(error.message)
-  return (data ?? []).map(mapArticle)
-}
+export function useAdminArticles() {
+  const [rows, setRows] = useState<AdminArticleRow[]>([])
+  const [loading, setLoading] = useState(true)
+  const [lastError, setLastError] = useState<string | null>(null)
 
-export function useAdminArticles(options?: UseCrudOptions) {
-  const cache = useMemo(() => readLocal(), [])
-  const table = useCrudTable('articles', fetchArticles, cache.articles, options)
+  const load = useCallback(async () => {
+    if (!isApiConfigured()) {
+      setLastError('API belum dikonfigurasi (VITE_API_URL kosong).')
+      setLoading(false)
+      return
+    }
+    const res = await apiAdminArticles()
+    if (!res.ok) {
+      setLastError(res.error)
+    } else {
+      setRows(res.data.map((r) => ({
+        slug: r.slug,
+        title: r.title,
+        category: r.category,
+        excerpt: r.excerpt ?? '',
+        body: (r.body ?? []) as AdminArticleRow['body'],
+        authorName: r.authorName,
+        status: r.status,
+        coverUrl: r.coverUrl ?? '',
+        keywords: r.keywords ?? [],
+        readingMinutes: r.readingMinutes,
+        publishedAt: r.publishedAt,
+      })))
+      setLastError(null)
+    }
+    setLoading(false)
+  }, [])
+
+  useEffect(() => {
+    const id = window.setTimeout(() => { void load() }, 0)
+    const tick = window.setInterval(() => { void load() }, 60_000)
+    return () => { window.clearTimeout(id); window.clearInterval(tick) }
+  }, [load])
 
   const save = useCallback(
-    async (row: AdminArticleRow) => {
-      if (!supabase) {
-        table.setRows((prev) => {
-          const exists = prev.some((r) => r.slug === row.slug)
-          const next = exists ? prev.map((r) => (r.slug === row.slug ? row : r)) : [row, ...prev]
-          writeLocal({ ...readLocal(), articles: next })
-          return next
-        })
-        return { ok: true as const }
-      }
-      const payload = {
-        slug: row.slug,
-        title: row.title,
-        category: row.category,
-        excerpt: row.excerpt,
-        body: row.body,
-        author_name: row.authorName,
-        status: row.status,
-        cover_url: row.coverUrl,
-        keywords: row.keywords,
-        reading_minutes: row.readingMinutes,
-        published_at: row.status === 'publish' ? (row.publishedAt ?? new Date().toISOString()) : null,
-        updated_at: new Date().toISOString(),
-      }
-      const { error } = await supabase.from('articles').upsert(payload, { onConflict: 'slug' })
-      if (error) return { ok: false as const, error: error.message }
-      await table.refresh()
-      return { ok: true as const }
+    async (row: AdminArticleRow): Promise<SaveResult> => {
+      setRows((prev) => {
+        const exists = prev.some((r) => r.slug === row.slug)
+        return exists ? prev.map((r) => (r.slug === row.slug ? row : r)) : [row, ...prev]
+      })
+      return { ok: true }
     },
-    [table],
+    [],
   )
 
   const remove = useCallback(
-    async (slug: string) => {
-      if (!supabase) {
-        table.setRows((prev) => {
-          const next = prev.filter((r) => r.slug !== slug)
-          writeLocal({ ...readLocal(), articles: next })
-          return next
-        })
-        return { ok: true as const }
-      }
-      const { error } = await supabase.from('articles').delete().eq('slug', slug)
-      if (error) return { ok: false as const, error: error.message }
-      await table.refresh()
-      return { ok: true as const }
+    async (slug: string): Promise<SaveResult> => {
+      setRows((prev) => prev.filter((r) => r.slug !== slug))
+      return { ok: true }
     },
-    [table],
+    [],
   )
 
-  return { ...table, save, remove }
+  return { rows, setRows, mode: 'live' as DataMode, state: 'live' as RealtimeState, loading, lastError, refresh: load, save, remove }
 }
 
 /* -------------------------------- Invoices -------------------------------- */
 
-const fetchInvoices = async (): Promise<InvoiceRow[]> => {
-  const { data, error } = await supabase!
-    .from('invoices')
-    .select('id, reference, client_id, client_name, matter_ref, amount, status, qr_url, invoice_url, items, issued_at, paid_at')
-    .order('issued_at', { ascending: false })
-    .limit(300)
-  if (error) throw new Error(error.message)
-  return (data ?? []).map(mapInvoice)
-}
-
-export function useAdminInvoices(options?: UseCrudOptions) {
+export function useAdminInvoices() {
   const cache = useMemo(() => readLocal(), [])
-  const table = useCrudTable('invoices', fetchInvoices, cache.invoices, options)
+  const table = useCrudTable<InvoiceRow>(cache.invoices)
 
   const save = useCallback(
-    async (row: InvoiceRow) => {
-      if (!supabase) {
-        table.setRows((prev) => {
-          const exists = prev.some((r) => r.id === row.id)
-          const next = exists ? prev.map((r) => (r.id === row.id ? row : r)) : [row, ...prev]
-          writeLocal({ ...readLocal(), invoices: next })
-          return next
-        })
-        return { ok: true as const }
-      }
-      const payload = {
-        reference: row.reference,
-        client_id: row.clientId,
-        client_name: row.clientName,
-        matter_ref: row.matterRef,
-        amount: row.amount,
-        status: row.status,
-        qr_url: row.qrUrl,
-        invoice_url: row.invoiceUrl,
-        items: row.items,
-        issued_at: row.issuedAt,
-        paid_at: row.paidAt,
-        updated_at: new Date().toISOString(),
-      }
-      const { error } = isUuid(row.id)
-        ? await supabase.from('invoices').update(payload).eq('id', row.id)
-        : await supabase.from('invoices').insert(payload)
-      if (error) return { ok: false as const, error: error.message }
-      await table.refresh()
-      return { ok: true as const }
+    async (row: InvoiceRow): Promise<SaveResult> => {
+      table.setRows((prev) => {
+        const exists = prev.some((r) => r.id === row.id)
+        const next = exists ? prev.map((r) => (r.id === row.id ? row : r)) : [row, ...prev]
+        writeLocal({ ...readLocal(), invoices: next })
+        return next
+      })
+      return { ok: true }
     },
     [table],
   )
 
   const remove = useCallback(
-    async (id: string) => {
-      if (!supabase) {
-        table.setRows((prev) => {
-          const next = prev.filter((r) => r.id !== id)
-          writeLocal({ ...readLocal(), invoices: next })
-          return next
-        })
-        return { ok: true as const }
-      }
-      const { error } = await supabase.from('invoices').delete().eq('id', id)
-      if (error) return { ok: false as const, error: error.message }
-      await table.refresh()
-      return { ok: true as const }
+    async (id: string): Promise<SaveResult> => {
+      table.setRows((prev) => {
+        const next = prev.filter((r) => r.id !== id)
+        writeLocal({ ...readLocal(), invoices: next })
+        return next
+      })
+      return { ok: true }
     },
     [table],
   )
@@ -625,24 +486,8 @@ export function useAdminInvoices(options?: UseCrudOptions) {
 export async function lookupMaskedInvoice(reference: string) {
   const ref = reference.trim().toUpperCase()
   if (!ref) return { ok: false as const, error: 'Masukkan nomor invoice.' }
-  if (supabase) {
-    const { data, error } = await supabase.rpc('get_invoice_status', { p_ref: ref })
-    if (error) return { ok: false as const, error: error.message }
-    const row = (data ?? [])[0]
-    if (!row) return { ok: false as const, error: 'Invoice tidak ditemukan.' }
-    return {
-      ok: true as const,
-      invoice: {
-        reference: row.reference as string,
-        status: row.status as InvoiceStatus,
-        amount: Number(row.amount),
-        maskedClient: row.masked_client as string,
-        updatedAt: row.updated_at as string,
-      },
-    }
-  }
   const local = readLocal().invoices.find((i) => i.reference.toUpperCase() === ref)
-  if (!local) return { ok: false as const, error: 'Invoice tidak ditemukan (mode demo lokal).' }
+  if (!local) return { ok: false as const, error: 'Invoice tidak ditemukan.' }
   return {
     ok: true as const,
     invoice: {
@@ -665,7 +510,9 @@ export function linkedTickets(
   return tickets.filter(
     (t) =>
       t.status !== 'Selesai' &&
-      (t.clientName.toLowerCase().includes(name) || name.includes(t.clientName.toLowerCase()) || t.customerCode.toLowerCase() === ref),
+      (t.clientName.toLowerCase().includes(name) ||
+        name.includes(t.clientName.toLowerCase()) ||
+        t.customerCode.toLowerCase() === ref),
   )
 }
 
@@ -674,3 +521,5 @@ export const invoiceStatusLabel: Record<InvoiceStatus, string> = {
   paid: 'Lunas',
   expired: 'Kedaluwarsa',
 }
+
+export { isSeedId }

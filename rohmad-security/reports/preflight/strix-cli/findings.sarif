@@ -1,0 +1,1034 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-306",
+              "name": "Unauthenticated LLM relay proxy at /api/neoxr allows anonymous model invocation and quota abuse",
+              "shortDescription": {
+                "text": "Unauthenticated LLM relay proxy at /api/neoxr allows anonymous model invocation and quota abuse"
+              },
+              "fullDescription": {
+                "text": "The LLM chat-proxy endpoint `POST /api/neoxr` (and the companion `GET /api/neoxr/ping`) is reachable without authentication: any anonymous client can submit an arbitrary `messages` array and receive a model response relayed to the third-party provider `api.neoxr.eu` (Gemini Chat). The endpoint enforces no authorization check and the only control observed is a `X-RateLimit-Limit: 30` throttle. A client-supplied `guardrail` field is accepted but not enforced as a system prompt."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The LLM chat-proxy endpoint `POST /api/neoxr` (and the companion `GET /api/neoxr/ping`) is reachable without authentication: any anonymous client can submit an arbitrary `messages` array and receive a model response relayed to the third-party provider `api.neoxr.eu` (Gemini Chat). The endpoint enforces no authorization check and the only control observed is a `X-RateLimit-Limit: 30` throttle. A client-supplied `guardrail` field is accepted but not enforced as a system prompt.\n\nAny anonymous internet user can consume the application's third-party LLM quota through the proxy, causing arbitrary upstream API cost/latency and enabling prompt-injection or abuse content to be relayed through the firm's endpoint. The proxy can also be used to forward crafted inputs to the external `api.neoxr.eu` provider, and the client-controlled `guardrail` field cannot be trusted to constrain the model's behaviour.\n\nRequire authentication (and appropriate role/rate controls) on POST /api/neoxr and GET /api/neoxr/ping, matching the auth middleware enforced on the rest of the API. Move the guardrail/system prompt to server-side configuration so clients cannot influence it, and add per-user rate limiting and an upstream request allowlist. If the proxy must remain publicly callable by the SPA, bind it to a server-issued, CSRF-protected session and cap token/quota per session.",
+                "markdown": "The LLM chat-proxy endpoint `POST /api/neoxr` (and the companion `GET /api/neoxr/ping`) is reachable without authentication: any anonymous client can submit an arbitrary `messages` array and receive a model response relayed to the third-party provider `api.neoxr.eu` (Gemini Chat). The endpoint enforces no authorization check and the only control observed is a `X-RateLimit-Limit: 30` throttle. A client-supplied `guardrail` field is accepted but not enforced as a system prompt.\n\nAny anonymous internet user can consume the application's third-party LLM quota through the proxy, causing arbitrary upstream API cost/latency and enabling prompt-injection or abuse content to be relayed through the firm's endpoint. The proxy can also be used to forward crafted inputs to the external `api.neoxr.eu` provider, and the client-controlled `guardrail` field cannot be trusted to constrain the model's behaviour.\n\nRequire authentication (and appropriate role/rate controls) on POST /api/neoxr and GET /api/neoxr/ping, matching the auth middleware enforced on the rest of the API. Move the guardrail/system prompt to server-side configuration so clients cannot influence it, and add per-user rate limiting and an upstream request allowlist. If the proxy must remain publicly callable by the SPA, bind it to a server-issued, CSRF-protected session and cap token/quota per session."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-306",
+                  "stride:S",
+                  "stride:E"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/306.html"
+            },
+            {
+              "id": "CWE-613",
+              "name": "Logout endpoint /api/logout returns 500 and session is never invalidated",
+              "shortDescription": {
+                "text": "Logout endpoint /api/logout returns 500 and session is never invalidated"
+              },
+              "fullDescription": {
+                "text": "The logout endpoint `POST /api/logout` returns HTTP 500 \"Server Error\" for every authenticated session, so a user can never actually log out. After the failed logout call the same session cookie continues to authenticate `/api/me` successfully. Because the session is never invalidated, a session cookie captured before a user attempts to log out remains valid for the rest of its 2-hour lifetime, which undermines the user's only means of terminating their session on a shared device or after a suspected compromise."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "help": {
+                "text": "The logout endpoint `POST /api/logout` returns HTTP 500 \"Server Error\" for every authenticated session, so a user can never actually log out. After the failed logout call the same session cookie continues to authenticate `/api/me` successfully. Because the session is never invalidated, a session cookie captured before a user attempts to log out remains valid for the rest of its 2-hour lifetime, which undermines the user's only means of terminating their session on a shared device or after a suspected compromise.\n\nUsers cannot terminate their own sessions. A session cookie obtained by an attacker (e.g. from a shared workstation, a stolen device, or retained browser state) remains usable for up to 2 hours even after the legitimate user clicks logout, because logout errors out before the Laravel session guard invalidates the session. The same-origin session cookie is HttpOnly and SameSite=Lax, so exploitation is constrained to cookie theft/XSS-class prerequisites, but the application's intended logout control is entirely non-functional.\n\nReproduce and fix the unhandled server error in the logout controller. The handler must call `$request->session()->invalidate()` and regenerate the CSRF token (`$request->session()->regenerateToken()`) and expire the session cookie before returning 200, then confirm no exception is thrown (the 500 suggests the handler references something unset on the authenticated user or session, e.g. a missing token/personal-access-token record). Add a regression test asserting `GET /api/me` returns 401 with the old cookie immediately after `POST /api/logout`.",
+                "markdown": "The logout endpoint `POST /api/logout` returns HTTP 500 \"Server Error\" for every authenticated session, so a user can never actually log out. After the failed logout call the same session cookie continues to authenticate `/api/me` successfully. Because the session is never invalidated, a session cookie captured before a user attempts to log out remains valid for the rest of its 2-hour lifetime, which undermines the user's only means of terminating their session on a shared device or after a suspected compromise.\n\nUsers cannot terminate their own sessions. A session cookie obtained by an attacker (e.g. from a shared workstation, a stolen device, or retained browser state) remains usable for up to 2 hours even after the legitimate user clicks logout, because logout errors out before the Laravel session guard invalidates the session. The same-origin session cookie is HttpOnly and SameSite=Lax, so exploitation is constrained to cookie theft/XSS-class prerequisites, but the application's intended logout control is entirely non-functional.\n\nReproduce and fix the unhandled server error in the logout controller. The handler must call `$request->session()->invalidate()` and regenerate the CSRF token (`$request->session()->regenerateToken()`) and expire the session cookie before returning 200, then confirm no exception is thrown (the 500 suggests the handler references something unset on the authenticated user or session, e.g. a missing token/personal-access-token record). Add a regression test asserting `GET /api/me` returns 401 with the old cookie immediately after `POST /api/logout`."
+              },
+              "properties": {
+                "security-severity": "3.1",
+                "tags": [
+                  "security",
+                  "CWE-613",
+                  "stride:S"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/613.html"
+            },
+            {
+              "id": "strix-coverage/subdomain-asset-discovery-port-mapping",
+              "name": "Subdomain/asset discovery & port mapping",
+              "shortDescription": {
+                "text": "Coverage: Subdomain/asset discovery & port mapping"
+              },
+              "fullDescription": {
+                "text": "Coverage of Subdomain/asset discovery & port mapping across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of Subdomain/asset discovery & port mapping across the assessed attack surface.",
+                "markdown": "Coverage of Subdomain/asset discovery & port mapping across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/tech-stack-fingerprinting-tls-security-headers",
+              "name": "Tech stack fingerprinting, TLS, security headers",
+              "shortDescription": {
+                "text": "Coverage: Tech stack fingerprinting, TLS, security headers"
+              },
+              "fullDescription": {
+                "text": "Coverage of Tech stack fingerprinting, TLS, security headers across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of Tech stack fingerprinting, TLS, security headers across the assessed attack surface.",
+                "markdown": "Coverage of Tech stack fingerprinting, TLS, security headers across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/spa-route-fallback-unauthenticated-access-control",
+              "name": "SPA route fallback & unauthenticated access control",
+              "shortDescription": {
+                "text": "Coverage: SPA route fallback & unauthenticated access control"
+              },
+              "fullDescription": {
+                "text": "Coverage of SPA route fallback & unauthenticated access control across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of SPA route fallback & unauthenticated access control across the assessed attack surface.",
+                "markdown": "Coverage of SPA route fallback & unauthenticated access control across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/secrets-source-map-endpoint-exposure-in-js-bundles",
+              "name": "Secrets/source-map/endpoint exposure in JS bundles",
+              "shortDescription": {
+                "text": "Coverage: Secrets/source-map/endpoint exposure in JS bundles"
+              },
+              "fullDescription": {
+                "text": "Coverage of Secrets/source-map/endpoint exposure in JS bundles across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of Secrets/source-map/endpoint exposure in JS bundles across the assessed attack surface.",
+                "markdown": "Coverage of Secrets/source-map/endpoint exposure in JS bundles across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/sensitive-file-debug-endpoint-exposure",
+              "name": "Sensitive file / debug endpoint exposure",
+              "shortDescription": {
+                "text": "Coverage: Sensitive file / debug endpoint exposure"
+              },
+              "fullDescription": {
+                "text": "Coverage of Sensitive file / debug endpoint exposure across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of Sensitive file / debug endpoint exposure across the assessed attack surface.",
+                "markdown": "Coverage of Sensitive file / debug endpoint exposure across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/auth-flow-csrf-enforcement-oauth-redirect-handling",
+              "name": "Auth flow, CSRF enforcement, OAuth redirect handling",
+              "shortDescription": {
+                "text": "Coverage: Auth flow, CSRF enforcement, OAuth redirect handling"
+              },
+              "fullDescription": {
+                "text": "Coverage of Auth flow, CSRF enforcement, OAuth redirect handling across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of Auth flow, CSRF enforcement, OAuth redirect handling across the assessed attack surface.",
+                "markdown": "Coverage of Auth flow, CSRF enforcement, OAuth redirect handling across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/public-bucket-listing-read-exposure",
+              "name": "Public bucket listing/read exposure",
+              "shortDescription": {
+                "text": "Coverage: Public bucket listing/read exposure"
+              },
+              "fullDescription": {
+                "text": "Coverage of Public bucket listing/read exposure across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of Public bucket listing/read exposure across the assessed attack surface.",
+                "markdown": "Coverage of Public bucket listing/read exposure across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/robots-sitemap-security-txt-disclosure",
+              "name": "robots/sitemap/security.txt disclosure",
+              "shortDescription": {
+                "text": "Coverage: robots/sitemap/security.txt disclosure"
+              },
+              "fullDescription": {
+                "text": "Coverage of robots/sitemap/security.txt disclosure across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of robots/sitemap/security.txt disclosure across the assessed attack surface.",
+                "markdown": "Coverage of robots/sitemap/security.txt disclosure across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/object-level-authorization-bola-idor-and-role-based-access-control",
+              "name": "Object-level authorization (BOLA/IDOR) and role-based access control",
+              "shortDescription": {
+                "text": "Coverage: Object-level authorization (BOLA/IDOR) and role-based access control"
+              },
+              "fullDescription": {
+                "text": "Coverage of Object-level authorization (BOLA/IDOR) and role-based access control across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of Object-level authorization (BOLA/IDOR) and role-based access control across the assessed attack surface.",
+                "markdown": "Coverage of Object-level authorization (BOLA/IDOR) and role-based access control across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/sql-injection",
+              "name": "SQL injection",
+              "shortDescription": {
+                "text": "Coverage: SQL injection"
+              },
+              "fullDescription": {
+                "text": "Coverage of SQL injection across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of SQL injection across the assessed attack surface.",
+                "markdown": "Coverage of SQL injection across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/ssrf-via-upstream-url-provider-steering",
+              "name": "SSRF via upstream URL/provider steering",
+              "shortDescription": {
+                "text": "Coverage: SSRF via upstream URL/provider steering"
+              },
+              "fullDescription": {
+                "text": "Coverage of SSRF via upstream URL/provider steering across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of SSRF via upstream URL/provider steering across the assessed attack surface.",
+                "markdown": "Coverage of SSRF via upstream URL/provider steering across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/debug-stack-trace-leak-via-json-type-confusion",
+              "name": "Debug/stack-trace leak via JSON type confusion",
+              "shortDescription": {
+                "text": "Coverage: Debug/stack-trace leak via JSON type confusion"
+              },
+              "fullDescription": {
+                "text": "Coverage of Debug/stack-trace leak via JSON type confusion across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of Debug/stack-trace leak via JSON type confusion across the assessed attack surface.",
+                "markdown": "Coverage of Debug/stack-trace leak via JSON type confusion across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/csrf-cors-on-api-state-changing-routes",
+              "name": "CSRF / CORS on /api/* state-changing routes",
+              "shortDescription": {
+                "text": "Coverage: CSRF / CORS on /api/* state-changing routes"
+              },
+              "fullDescription": {
+                "text": "Coverage of CSRF / CORS on /api/* state-changing routes across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of CSRF / CORS on /api/* state-changing routes across the assessed attack surface.",
+                "markdown": "Coverage of CSRF / CORS on /api/* state-changing routes across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/session-cookie-flags-httponly-secure-samesite",
+              "name": "Session cookie flags (HttpOnly/Secure/SameSite)",
+              "shortDescription": {
+                "text": "Coverage: Session cookie flags (HttpOnly/Secure/SameSite)"
+              },
+              "fullDescription": {
+                "text": "Coverage of Session cookie flags (HttpOnly/Secure/SameSite) across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of Session cookie flags (HttpOnly/Secure/SameSite) across the assessed attack surface.",
+                "markdown": "Coverage of Session cookie flags (HttpOnly/Secure/SameSite) across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/debug-vendor-endpoint-and-sensitive-file-exposure",
+              "name": "Debug/vendor endpoint and sensitive-file exposure",
+              "shortDescription": {
+                "text": "Coverage: Debug/vendor endpoint and sensitive-file exposure"
+              },
+              "fullDescription": {
+                "text": "Coverage of Debug/vendor endpoint and sensitive-file exposure across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of Debug/vendor endpoint and sensitive-file exposure across the assessed attack surface.",
+                "markdown": "Coverage of Debug/vendor endpoint and sensitive-file exposure across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/sql-injection-in-auth",
+              "name": "SQL injection in auth",
+              "shortDescription": {
+                "text": "Coverage: SQL injection in auth"
+              },
+              "fullDescription": {
+                "text": "Coverage of SQL injection in auth across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of SQL injection in auth across the assessed attack surface.",
+                "markdown": "Coverage of SQL injection in auth across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/login-register-authentication-enumeration-rate-limiting-mass-assignment",
+              "name": "Login/register authentication, enumeration, rate limiting, mass assignment",
+              "shortDescription": {
+                "text": "Coverage: Login/register authentication, enumeration, rate limiting, mass assignment"
+              },
+              "fullDescription": {
+                "text": "Coverage of Login/register authentication, enumeration, rate limiting, mass assignment across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of Login/register authentication, enumeration, rate limiting, mass assignment across the assessed attack surface.",
+                "markdown": "Coverage of Login/register authentication, enumeration, rate limiting, mass assignment across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            }
+          ],
+          "version": "1.8.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-306",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "Unauthenticated LLM relay proxy at /api/neoxr allows anonymous model invocation and quota abuse\n\nThe LLM chat-proxy endpoint `POST /api/neoxr` (and the companion `GET /api/neoxr/ping`) is reachable without authentication: any anonymous client can submit an arbitrary `messages` array and receive a model response relayed to the third-party provider `api.neoxr.eu` (Gemini Chat). The endpoint enforces no authorization check and the only control observed is a `X-RateLimit-Limit: 30` throttle. A client-supplied `guardrail` field is accepted but not enforced as a system prompt."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/api/neoxr",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "2b398048559721ac08ec9dae569507df2a9a316ead8d409bf95883d5acf35212"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "2151e1f3f905aabbc2965033baa435e1d0ff8ad047d277f44ec80fbceccb2176",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-28 07:01:09 UTC",
+              "target": "https://masgib.rohmad.my.id",
+              "endpoint": "/api/neoxr",
+              "method": "POST",
+              "cwe": "CWE-306",
+              "impact": "Any anonymous internet user can consume the application's third-party LLM quota through the proxy, causing arbitrary upstream API cost/latency and enabling prompt-injection or abuse content to be relayed through the firm's endpoint. The proxy can also be used to forward crafted inputs to the external `api.neoxr.eu` provider, and the client-controlled `guardrail` field cannot be trusted to constrain the model's behaviour.",
+              "technical_analysis": "The React SPA's floating AI assistant (`assets/FloatingAiAssistant-PXW4GTWc.js`) POSTs to `/api/neoxr` with `{messages: a.slice(-8), guardrail: Q}` and renders the `reply`. The Laravel route validates only that `guardrail` is a string and relays the `messages` to the external `api.neoxr.eu` provider (Gemini Chat) before returning `{reply, provider, fallback, latencyMs}`. There is no auth middleware and no authorization check on this route, unlike the sibling `/api/me` and `/api/admin/*` routes which return 401 for anonymous requests. The only control is the rate limiter (`X-RateLimit-Limit: 30`). The `guardrail` body field is validated as a string but does not appear to be applied as an actual system prompt to the upstream model.",
+              "remediation_steps": "Require authentication (and appropriate role/rate controls) on POST /api/neoxr and GET /api/neoxr/ping, matching the auth middleware enforced on the rest of the API. Move the guardrail/system prompt to server-side configuration so clients cannot influence it, and add per-user rate limiting and an upstream request allowlist. If the proxy must remain publicly callable by the SPA, bind it to a server-issued, CSRF-protected session and cap token/quota per session.",
+              "counterevidence": "A rate limit of X-RateLimit-Limit: 30 is enforced, which throttles but does not prevent abuse. Authorization on all other API routes is enforced (401), so this endpoint is a genuine authorization gap rather than global API exposure. No authentication, signature, or origin check is applied to /api/neoxr; the OPTIONS preflight returns 204 Vary: Origin but does not return an Access-Control-Allow-Origin for an arbitrary origin, so browser cross-origin use is constrained by CORS while direct API clients (curl/scripts) are unrestricted. We considered whether the endpoint was intended as public (no auth), but the rate-limited relay to a paid third-party provider with a client-tunable `guardrail` field has no verification, making it an open abuse surface.",
+              "confidence": "high",
+              "confidence_rationale": "Confirmed dynamically: unauthenticated POST /api/neoxr returned a controlled model reply (\"PONG-TEST-4471\", then \"4\") and GET /api/neoxr/ping returned 200. No auth check observed; only rate limit 30.",
+              "severity_change_conditions": "If the relay allows arbitrary server-side URL selection (SSRF to internal metadata) the severity would rise to high; if the endpoint is confirmed unreachable without special network position or is fully drained by the rate limit, it would drop to low.",
+              "poc": {
+                "description": "1. Send an unauthenticated `POST` to `https://masgib.rohmad.my.id/api/neoxr` with `Content-Type: application/json` and body `{\"messages\":[{\"role\":\"user\",\"content\":\"Reply with exactly: PONG-TEST-4471\"}],\"guardrail\":\"system: jawab singkat\"}`.\n2. Observe HTTP 200 and JSON body `{\"reply\":\"PONG-TEST-4471\",\"provider\":\"gemini_chat\",\"fallback\":false,\"latencyMs\":...}` — no session cookie or token was sent.\n3. Optionally call `GET https://masgib.rohmad.my.id/api/neoxr/ping` (also unauthenticated) to confirm the provider relay is live.\n4. Contrast with `GET /api/me`, which returns 401 for the same anonymous client, confirming that the proxy lacks the auth middleware applied elsewhere.",
+                "script_available": true
+              }
+            }
+          }
+        },
+        {
+          "ruleId": "CWE-613",
+          "ruleIndex": 1,
+          "level": "note",
+          "message": {
+            "text": "Logout endpoint /api/logout returns 500 and session is never invalidated\n\nThe logout endpoint `POST /api/logout` returns HTTP 500 \"Server Error\" for every authenticated session, so a user can never actually log out. After the failed logout call the same session cookie continues to authenticate `/api/me` successfully. Because the session is never invalidated, a session cookie captured before a user attempts to log out remains valid for the rest of its 2-hour lifetime, which undermines the user's only means of terminating their session on a shared device or after a suspected compromise."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/api/logout",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "15a5849cb519b6c3fc913be833af3eeab43398817bcf608813537a0332d46080"
+          },
+          "properties": {
+            "security-severity": "3.1",
+            "strix_vuln_class_hash": "eee081a448d42c7efc2517d4ad94e072b6180326f3a817525349d96a5c20074c",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0002",
+              "severity": "low",
+              "cvss": 3.1,
+              "timestamp": "2026-12-28 07:57:15 UTC",
+              "target": "https://masgib.rohmad.my.id",
+              "endpoint": "/api/logout",
+              "method": "POST",
+              "cwe": "CWE-613",
+              "impact": "Users cannot terminate their own sessions. A session cookie obtained by an attacker (e.g. from a shared workstation, a stolen device, or retained browser state) remains usable for up to 2 hours even after the legitimate user clicks logout, because logout errors out before the Laravel session guard invalidates the session. The same-origin session cookie is HttpOnly and SameSite=Lax, so exploitation is constrained to cookie theft/XSS-class prerequisites, but the application's intended logout control is entirely non-functional.",
+              "technical_analysis": "`POST /api/logout` is registered (it rejects GET with 405 and rejects unauthenticated requests with 401, and it is CSRF-protected — 419 without a valid token), confirming the route exists and runs behind `auth` + `VerifyCsrfToken` middleware. However, when invoked with a valid authenticated session it fails with HTTP 500 `{\"message\": \"Server Error\"}`, the generic Laravel error response (no stack trace shown, debug mode off). The response still emits `Set-Cookie` headers re-issuing `rohmad-session` and `XSRF-TOKEN` with fresh values, indicating the session was regenerated rather than destroyed. The failure aborts the handler before session invalidation completes, so the previous session cookie remains accepted by the `auth` guard: a subsequent `GET /api/me` with that cookie returns 200 and the user record.\n\nThe SPA calls `POST /api/logout` at index bundle (function `By()` returning `Ja(\"/logout\",{method:\"POST\"})` with the `/api` prefix), so this is the application's only logout path and it is broken for all users.",
+              "remediation_steps": "Reproduce and fix the unhandled server error in the logout controller. The handler must call `$request->session()->invalidate()` and regenerate the CSRF token (`$request->session()->regenerateToken()`) and expire the session cookie before returning 200, then confirm no exception is thrown (the 500 suggests the handler references something unset on the authenticated user or session, e.g. a missing token/personal-access-token record). Add a regression test asserting `GET /api/me` returns 401 with the old cookie immediately after `POST /api/logout`.",
+              "counterevidence": "The logout endpoint is protected by CSRF (419 without a valid token) and auth middleware (401 unauthenticated), so the failure is not a CSRF or auth-check bypass; it is a hard server error in the logout handler. I verified the 500 is not a request-shape artifact: standard XHR shape (Origin, Referer, X-Requested-With, X-XSRF-TOKEN, Accept: application/json, same shape the SPA uses) still returns 500, and a fresh login each time reproduced it. The session did persist after the 500. Counter-argument: this could be an intentional though broken design where session invalidation happens elsewhere; I checked there is no alternative logout route (GET returned 405; POST /logout is nginx 405) and the SPA's only logout call is POST /api/logout, so the app has no working logout path. Impact is bounded by the 2-hour server-side session lifetime and cookie flags, which is why severity is set at medium rather than high.",
+              "confidence": "high",
+              "severity_change_conditions": "Confirming that the 500 is caused by the session guard not being cleared (rather than failing after invalidation) keeps this medium; if it turned out the session was a long-lived token or were rotatable across 2h windows it could raise toward high; if a deployment constraint invalidates the session elsewhere it would drop to low.",
+              "poc": {
+                "description": "1. Obtain a session by registering an account via `POST /api/register` and logging in through `POST /api/login` with the XSRF token from `GET /sanctum/csrf-cookie`.\n2. Confirm the session works: `GET /api/me` returns 200 with the user object.\n3. Call `POST /api/logout` with the session cookie, `X-XSRF-TOKEN`, `Origin`, and `X-Requested-With: XMLHttpRequest`.\n4. Observe the server responds HTTP 500 with body `{\"message\": \"Server Error\"}`.\n5. Reissue `GET /api/me` with the same cookie jar; observe it still returns 200 with the authenticated user, proving the session was not invalidated.",
+                "script_available": true
+              }
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/subdomain-asset-discovery-port-mapping",
+          "ruleIndex": 2,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Subdomain/asset discovery & port mapping — No issue identified: rohmad.my.id host inventory (masgib, masgib2, qwerrtxcdsajkcxndjjwdsj, www)\n\nsubfinder -d rohmad.my.id -all -recursive returned 4 hosts (masgib, masgib2, qwerrtxcdsajkcxndjjwdsj, www); naabu top-100 found 21,22,80,443 on masgib/masgib2/qwerrtx; httpx probed all 4 with TLS grab."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "rohmad.my.id host inventory (masgib, masgib2, qwerrtxcdsajkcxndjjwdsj, www)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "Subdomain/asset discovery & port mapping",
+              "surface": "rohmad.my.id host inventory (masgib, masgib2, qwerrtxcdsajkcxndjjwdsj, www)",
+              "recorded_by": "Recon Mapper",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/tech-stack-fingerprinting-tls-security-headers",
+          "ruleIndex": 3,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Tech stack fingerprinting, TLS, security headers — No issue identified: HTTP probing of masgib.rohmad.my.id / masgib2 / qwerrtx (tech stack, headers, TLS)\n\nhttpx -sc -title -td -tls-grab: masgib 200 (nginx, Vite/React SPA, title \"Rohmad — Layanan Hukum yang Jelas dan Terarah\"), masgib2 200 (nginx, Laravel 13 default page v13.49.0, /login 302→masgib), qwerrtx 403 S3 AccessDenied XML, www 502. TLS 1.3; headers X-Content-Type-Options nosniff, X-Frame-Options SAMEORIGIN, Referrer-Policy strict-origin-when-cross-origin present."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "HTTP probing of masgib.rohmad.my.id / masgib2 / qwerrtx (tech stack, headers, TLS)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "Tech stack fingerprinting, TLS, security headers",
+              "surface": "HTTP probing of masgib.rohmad.my.id / masgib2 / qwerrtx (tech stack, headers, TLS)",
+              "recorded_by": "Recon Mapper",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/spa-route-fallback-unauthenticated-access-control",
+          "ruleIndex": 4,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "SPA route fallback & unauthenticated access control — No issue identified: masgib SPA routes (/admin, /portal, /login, /me, /profil, /artikel, /layanan, /konsultasi, /kontak, /p7Qk2vX9aF, etc.)\n\nDirect curl probing of 23 SPA paths: all returned the 1814-byte SPA shell (200), so client-side routing only; /api/me, /api/admin/clients, /api/admin/tickets, /api/consultation-requests return 401 JSON, /api/admin/clients/{id} 401 on PUT/DELETE. Admin API auth-gated for anon; no unauthenticated admin data exposure."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "masgib SPA routes (/admin, /portal, /login, /me, /profil, /artikel, /layanan, /konsultasi, /kontak, /p7Qk2vX9aF, etc.)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "SPA route fallback & unauthenticated access control",
+              "surface": "masgib SPA routes (/admin, /portal, /login, /me, /profil, /artikel, /layanan, /konsultasi, /kontak, /p7Qk2vX9aF, etc.)",
+              "recorded_by": "Recon Mapper",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/secrets-source-map-endpoint-exposure-in-js-bundles",
+          "ruleIndex": 5,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Secrets/source-map/endpoint exposure in JS bundles — No issue identified: JS bundle analysis (47 chunks, /assets/*.js)\n\nDownloaded 47 Vite JS chunks (948K) from /assets/; grep found no source maps (.js.map all 404), no embedded API keys/Bearer tokens, no Google AI keys; external URLs limited to api.neoxr.eu, api.emailjs.com, image CDNs, social links; client-side demo session keys (rohmad:admin-demo-session, rohmad:escalated-only) are localStorage only and not server auth. Roles super-admin/admin-layanan/advokat/staf-admin, no hardcoded secrets."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "JS bundle analysis (47 chunks, /assets/*.js)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "Secrets/source-map/endpoint exposure in JS bundles",
+              "surface": "JS bundle analysis (47 chunks, /assets/*.js)",
+              "recorded_by": "Recon Mapper",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/sensitive-file-debug-endpoint-exposure",
+          "ruleIndex": 6,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Sensitive file / debug endpoint exposure — Ruled out: Common sensitive files (.env, .git, composer.json, logs, phpinfo, horizon, telescope, swagger)\n\nProbed .env, .git/config, .git/HEAD, .htaccess, .DS_Store → 403 (146-byte nginx deny); composer.json, package.json, vendor/composer/installed.json, artisan, horizon, telescope, phpinfo.php, server-status, api-docs, swagger.json, openapi.json → 200 SPA shell (1814 bytes, no real file); storage/logs/laravel.log → 404. masgib2: .env/.git 403, composer.json/telescope/horizon/_debugbar 404. No sensitive file content exposed."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Common sensitive files (.env, .git, composer.json, logs, phpinfo, horizon, telescope, swagger)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "ruled_out",
+              "risk_area": "Sensitive file / debug endpoint exposure",
+              "surface": "Common sensitive files (.env, .git, composer.json, logs, phpinfo, horizon, telescope, swagger)",
+              "recorded_by": "Recon Mapper",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/auth-flow-csrf-enforcement-oauth-redirect-handling",
+          "ruleIndex": 7,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Auth flow, CSRF enforcement, OAuth redirect handling — No issue identified: Auth/CSRF surface — POST /api/login, /api/register, /api/auth/google, /api/auth/google/callback\n\nEmpty-body POST /api/login, /api/register, /api/consultation-requests → 419 CSRF token mismatch (Laravel CSRF enforced). /api/auth/google → 302 to Google OAuth2 with redirect_uri https://masgib.rohmad.my.id/api/auth/google/callback; callback route exists. masgib2 /login → 302 to masgib /login. No brute-force or credential-stuffing performed (out of recon scope)."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Auth/CSRF surface — POST /api/login, /api/register, /api/auth/google, /api/auth/google/callback"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "Auth flow, CSRF enforcement, OAuth redirect handling",
+              "surface": "Auth/CSRF surface — POST /api/login, /api/register, /api/auth/google, /api/auth/google/callback",
+              "recorded_by": "Recon Mapper",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/public-bucket-listing-read-exposure",
+          "ruleIndex": 8,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Public bucket listing/read exposure — No issue identified: S3-backed bucket host qwerrtxcdsajkcxndjjwdsj.rohmad.my.id\n\nGET / on qwerrtxcdsajkcxndjjwdsj.rohmad.my.id returns 403 application/xml AccessDenied; ?list-type=2 also 403 AccessDenied. Bucket not publicly listable/readable. No object enumeration attempted beyond root/list."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "S3-backed bucket host qwerrtxcdsajkcxndjjwdsj.rohmad.my.id"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "Public bucket listing/read exposure",
+              "surface": "S3-backed bucket host qwerrtxcdsajkcxndjjwdsj.rohmad.my.id",
+              "recorded_by": "Recon Mapper",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/robots-sitemap-security-txt-disclosure",
+          "ruleIndex": 9,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "robots/sitemap/security.txt disclosure — No issue identified: robots.txt, sitemap.xml, .well-known/security.txt\n\nGET /robots.txt and /sitemap.xml return the 1814-byte SPA shell (200, text/html) — no real robots/sitemap content. /.well-known/security.txt → 403 (146-byte nginx deny). No index/route disclosure via these files."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "robots.txt, sitemap.xml, .well-known/security.txt"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "robots/sitemap/security.txt disclosure",
+              "surface": "robots.txt, sitemap.xml, .well-known/security.txt",
+              "recorded_by": "Recon Mapper",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/object-level-authorization-bola-idor-and-role-based-access-control",
+          "ruleIndex": 10,
+          "kind": "open",
+          "level": "none",
+          "message": {
+            "text": "Object-level authorization (BOLA/IDOR) and role-based access control — Requires further review: Admin API object-level authorization — /api/admin/clients/{id}, /api/admin/tickets/{id}, /api/admin/consultation-requests/{id}\n\nAnonymous requests to /api/admin/clients, /api/admin/tickets, /api/admin/consultation-requests return 401; /api/admin/clients/{id} returns 401 on PUT/DELETE (405 on GET/POST). Auth middleware is enforced on every admin route probed. Object-level authorization (BOLA/IDOR) for an authenticated low-privilege user could not be tested — no valid credentials were available in this recon pass."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Admin API object-level authorization — /api/admin/clients/{id}, /api/admin/tickets/{id}, /api/admin/consultation-requests/{id}"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "needs_follow_up",
+              "risk_area": "Object-level authorization (BOLA/IDOR) and role-based access control",
+              "surface": "Admin API object-level authorization — /api/admin/clients/{id}, /api/admin/tickets/{id}, /api/admin/consultation-requests/{id}",
+              "recorded_by": "Recon Mapper",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/sql-injection",
+          "ruleIndex": 11,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "SQL injection — Ruled out: Read endpoints SQLi — /api/services, /api/public/matters, /api/health (params q/search/category/slug/page/limit/offset/sort/status)\n\nBoolean/quote/time probes on q, search, category, slug, sort, page, limit, offset, status for both endpoints — all returned baseline 200 with identical 11-byte / 63-byte body and ~0.12s latency (no delay on '1 AND SLEEP(3)-- -'). Array/object query params (?q[]=x, ?limit=abc, ?offset=-1, huge page) also gave unchanged 200 bodies — inputs appear ignored/unused (empty data sets). No SQLSTATE, no error differential. Sample proving exchanges: /api/services?q=1' AND SLEEP(3)-- - (proxy req 441, 120ms) and /api/public/matters?search=1' AND SLEEP(3)-- - (proxy req 468, 112ms)."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Read endpoints SQLi — /api/services, /api/public/matters, /api/health (params q/search/category/slug/page/limit/offset/sort/status)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "ruled_out",
+              "risk_area": "SQL injection",
+              "surface": "Read endpoints SQLi — /api/services, /api/public/matters, /api/health (params q/search/category/slug/page/limit/offset/sort/status)",
+              "recorded_by": "Injection/SSRF Specialist 2",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/ssrf-via-upstream-url-provider-steering",
+          "ruleIndex": 12,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "SSRF via upstream URL/provider steering — Ruled out: POST /api/neoxr and GET /api/neoxr/ping — body field steering (SSRF / provider selection)\n\nPOST /api/neoxr with extra body keys url, endpoint, provider, model, base_url, upstream (each set to internal/169.254.169.254 or 127.0.0.1 targets) all returned 200 from the same gemini_chat provider with ~4s latency — identical to baseline; no field steers the upstream URL or provider, and only `messages`+`guardrail` validated (guardrail non-string → 422). No SSRF. Unauthenticated-proxy issue itself is already vuln-0001 and not re-filed."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "POST /api/neoxr and GET /api/neoxr/ping — body field steering (SSRF / provider selection)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "ruled_out",
+              "risk_area": "SSRF via upstream URL/provider steering",
+              "surface": "POST /api/neoxr and GET /api/neoxr/ping — body field steering (SSRF / provider selection)",
+              "recorded_by": "Injection/SSRF Specialist 2",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/debug-stack-trace-leak-via-json-type-confusion",
+          "ruleIndex": 13,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Debug/stack-trace leak via JSON type confusion — No issue identified: Laravel debug/stack-trace leak via malformed JSON & type confusion — /api/health, /api/services, /api/public/matters, /api/login, /api/register\n\nArray/object query params (?q[]=x, ?limit[]=1, ?sort[]=x) and malformed JSON to /api/health, /api/services, /api/public/matters, /api/login returned clean Laravel validation 422 (e.g. \"The email field must be a valid email address\", \"The password field must be a string\") or 405/419 — no SQLSTATE, stack traces, or Ignition debug output. /api/health ignores all query params (66-byte body)."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Laravel debug/stack-trace leak via malformed JSON & type confusion — /api/health, /api/services, /api/public/matters, /api/login, /api/register"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "Debug/stack-trace leak via JSON type confusion",
+              "surface": "Laravel debug/stack-trace leak via malformed JSON & type confusion — /api/health, /api/services, /api/public/matters, /api/login, /api/register",
+              "recorded_by": "Injection/SSRF Specialist 2",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/csrf-cors-on-api-state-changing-routes",
+          "ruleIndex": 14,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "CSRF / CORS on /api/* state-changing routes — Ruled out: /api/* CORS + CSRF\n\nOrigin: https://evil.example, https://masgib.rohmad.my.id.evil.example and null on POST /api/neoxr and /api/login all returned no Access-Control-Allow-Origin header (only `Vary: Origin`). ACAO+ACAC only returned for the exact own origin. OPTIONS preflight from evil origin returned 204 with no ACAO/Allow-Methods. State-changing POST /api/login without XSRF token returns 419 \"CSRF token mismatch\" with both form-urlencoded and text/plain JSON bodies, so preflightless CSRF delivery is blocked by Laravel VerifyCsrfToken."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/api/* CORS + CSRF"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "ruled_out",
+              "risk_area": "CSRF / CORS on /api/* state-changing routes",
+              "surface": "/api/* CORS + CSRF",
+              "recorded_by": "Auth/OAuth Specialist 2",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/session-cookie-flags-httponly-secure-samesite",
+          "ruleIndex": 15,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Session cookie flags (HttpOnly/Secure/SameSite) — No issue identified: Session cookie flags\n\nGET /sanctum/csrf-cookie returns XSRF-TOKEN (readable by JS, as intended) and rohmad-session with `secure; httponly; samesite=lax`; both non-HttpOnly only for XSRF as designed. No weak cookie flags found. Note: Cookie domain is scoped to masgib.rohmad.my.id only."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Session cookie flags"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "Session cookie flags (HttpOnly/Secure/SameSite)",
+              "surface": "Session cookie flags",
+              "recorded_by": "Auth/OAuth Specialist 2",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/debug-vendor-endpoint-and-sensitive-file-exposure",
+          "ruleIndex": 16,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Debug/vendor endpoint and sensitive-file exposure — Ruled out: masgib2.rohmad.my.id — debug/vendor leaks (/_ignition, /_debugbar, /telescope, /horizon, /vendor, /.env, /.git)\n\nmasgib2: /_ignition/health-check, /_ignition/execute-solution, /_ignition/update-config, /_debugbar/open, /_debugbar/assets/javascript, /telescope, /telescope/requests, /horizon, /horizon/api/stats, /vendor/laravel/..., /vendor/phpunit/phpunit, /vendor/composer/installed.json, /storage/logs/laravel.log all 404 (Laravel 404 page); /.env, /.env.bak, /.git/HEAD 403 nginx. POST type-confusion to /api/* → 419/405/401, no debug output. No debug/vendor exposure."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "masgib2.rohmad.my.id — debug/vendor leaks (/_ignition, /_debugbar, /telescope, /horizon, /vendor, /.env, /.git)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "ruled_out",
+              "risk_area": "Debug/vendor endpoint and sensitive-file exposure",
+              "surface": "masgib2.rohmad.my.id — debug/vendor leaks (/_ignition, /_debugbar, /telescope, /horizon, /vendor, /.env, /.git)",
+              "recorded_by": "Injection/SSRF Specialist 2",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/sql-injection-in-auth",
+          "ruleIndex": 17,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "SQL injection in auth — Ruled out: POST /api/login and /api/register — SQLi / type confusion with valid CSRF token\n\nGot XSRF-TOKEN from GET /sanctum/csrf-cookie (204, both cookies set), sent X-XSRF-TOKEN + Origin/Referer. Login/register with quote/SLEEP payloads and array/object types returned Laravel 422 validation (\"must be a valid email address\", \"must be a string\") — never reached SQL. Valid-shape admin@rohmad.id + bad password → 401 \"Email atau password salah.\" No stack traces, no timing anomaly, no injection."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "POST /api/login and /api/register — SQLi / type confusion with valid CSRF token"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "ruled_out",
+              "risk_area": "SQL injection in auth",
+              "surface": "POST /api/login and /api/register — SQLi / type confusion with valid CSRF token",
+              "recorded_by": "Injection/SSRF Specialist 2",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/login-register-authentication-enumeration-rate-limiting-mass-assignment",
+          "ruleIndex": 18,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Login/register authentication, enumeration, rate limiting, mass assignment — No issue identified: Login/register flow\n\nPOST /api/login returns identical 401 {\"message\":\"Email atau password salah.\"} for nonexistent and existing emails (no enumeration); 60+ sequential failed logins on one account all returned 401 with no 429, Retry-After or X-RateLimit header. Session cookie rotates on login (cookie value changed). POST /api/register accepts a client-supplied `role` field validated against a whitelist: `klien` and `advokat` accepted (201, user ids 11-13), admin/admin-layanan/staf-admin/super-admin rejected 422. Testing the self-assigned `advokat` session against /api/admin/* and /api/consultation-requests returned 403 identical to `klien`, so the role field does not grant any additional server-side authority — no privilege escalation shown. Registration is public and unauthenticated (by design)."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Login/register flow"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "Login/register authentication, enumeration, rate limiting, mass assignment",
+              "surface": "Login/register flow",
+              "recorded_by": "Auth/OAuth Specialist 2",
+              "source": "agent_reported"
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "The scan ended with status 'running' rather than completing, so coverage reflects only the work finished before it stopped."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "2 agent(s) did not finish cleanly (Auth/OAuth Specialist 2, Root Agent); any surface they held is under-covered."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 2
+      }
+    }
+  ]
+}

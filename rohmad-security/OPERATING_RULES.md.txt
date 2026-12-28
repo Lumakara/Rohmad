@@ -1,0 +1,266 @@
+
+# OPERATING RULES
+## Mandatory Policies, Hard Gates and Execution Controls
+
+## 1. DOCUMENT AUTHORITY
+
+These rules are mandatory throughout the Rohmad security engagement.
+
+They apply to:
+- External pentesting.
+- Internal source code audits.
+- Skill usage.
+- MCP integrations.
+- Remediation.
+- Testing.
+- Deployment.
+- Reporting.
+
+Do not bypass these rules to save time.
+
+## 2. STRIX IS MANDATORY
+
+Strix is the primary penetration testing engine.
+
+Both interfaces are required:
+- Strix CLI.
+- Strix MCP.
+
+Hermes must use both interfaces in the actual workflow.
+
+CLI and MCP are complementary interfaces, not alternatives.
+
+### Required verification
+
+Before any pentest:
+1. Confirm Strix CLI is installed.
+2. Confirm CLI can execute.
+3. Confirm CLI version.
+4. Confirm Strix MCP is registered.
+5. Confirm MCP connection status.
+6. Retrieve available MCP tools.
+7. Invoke an appropriate non-destructive MCP operation.
+8. Confirm a valid response.
+9. Save evidence of successful execution.
+
+Do not confuse a configured MCP server with a functioning MCP server.
+
+A configuration entry alone does not prove that MCP works.
+
+### If Strix is missing
+
+Hermes may install it using verified official instructions.
+
+Do not invent installation commands.
+
+Verify the source, package, release, and operating requirements before installing.
+
+### If Strix MCP is inactive
+
+Attempt safe setup and connection recovery.
+
+After setup, repeat every verification step.
+
+If MCP remains unavailable:
+
+STOP THE ENTIRE PENTEST ENGAGEMENT.
+
+Do not:
+- Start external pentesting without Strix MCP.
+- Substitute another scanner for Strix.
+- Claim that Strix was used when it was not.
+- Continue to vulnerability remediation based on unverified scanner assumptions.
+- Hide the blocker.
+
+Create a blocker report and request user intervention.
+
+This is a hard gate.
+
+## 3. ENVIRONMENT SEPARATION
+
+### Windows Local
+
+Use:
+
+C:\Users\shisi\roh
+
+This is the only approved source code editing location.
+
+### VPS
+
+Use the VPS for:
+- External pentest execution.
+- Strix execution.
+- Approved deployment.
+- Post-deployment verification.
+
+Do not modify project source code directly in the live deployment directory.
+
+If a VPS command must alter system configuration, evaluate its impact and request permission where required.
+
+## 4. TWO-PHASE TESTING REQUIREMENT
+
+The complete assessment must include:
+
+### External black-box assessment
+
+Observe the deployed application from outside.
+
+### Internal white-box assessment
+
+Inspect the local application source code.
+
+Both are required.
+
+A source code audit cannot replace external testing.
+
+An external scan cannot replace source code review.
+
+## 5. EVIDENCE-BASED FINDINGS
+
+Every security finding must be supported by evidence.
+
+Do not:
+- Invent endpoints.
+- Invent vulnerable functions.
+- Invent CVEs.
+- Invent tool execution results.
+- Invent HTTP responses.
+- Claim an exploit was successful without proof.
+- Convert scanner warnings into confirmed vulnerabilities automatically.
+
+Separate:
+- Confirmed.
+- Likely.
+- Potential.
+- Unverified.
+- False positive.
+- Out of scope.
+
+## 6. NO DESTRUCTIVE PRODUCTION TESTING
+
+The target is an active production application.
+
+The following activities are forbidden against production:
+- DoS.
+- Resource exhaustion.
+- Destructive exploit execution.
+- Database deletion.
+- Production data modification.
+- Real-user data extraction.
+- Backdoor installation.
+- Persistence.
+- Malware execution.
+- Unauthorized account takeover.
+
+Use a staging environment for higher-risk validation.
+
+## 7. SOURCE CODE CHANGE CONTROL
+
+Before changing any file:
+
+1. Confirm the correct project.
+2. Inspect Git status.
+3. Identify uncommitted work.
+4. Preserve existing user changes.
+5. Create a branch or backup.
+6. Record the baseline.
+7. Identify the relevant finding.
+8. Review the proposed fix.
+
+Never overwrite unrelated code.
+
+Never remove security controls just to make a test pass.
+
+## 8. ENVIRONMENT AND SECRET PROTECTION
+
+Never disclose:
+- Passwords.
+- API keys.
+- Access tokens.
+- Private keys.
+- Session cookies.
+- Database credentials.
+- Cloud credentials.
+- Production secrets.
+
+Do not print complete `.env` contents.
+
+You may inspect whether a required configuration variable exists, but redact its value.
+
+If a secret is accidentally exposed:
+- Stop further disclosure.
+- Redact logs.
+- Record the incident.
+- Do not copy it into reports.
+
+## 9. DEPLOYMENT CONTROL
+
+Deployment is allowed only after:
+- Local tests pass.
+- Source diff is reviewed.
+- Backup is ready.
+- Rollback is prepared.
+- Deployment target is verified.
+- Required approvals are obtained.
+
+Do not deploy broken or unverified code.
+
+Do not perform destructive database migration without explicit approval.
+
+## 10. HIGH-RISK FINDINGS
+
+If a Critical vulnerability is discovered:
+
+1. Record the evidence.
+2. Determine whether the issue is actively exposed.
+3. Evaluate safe containment.
+4. Notify the owner through the report.
+5. Prioritize remediation.
+6. Avoid destructive proof.
+
+Do not postpone a Critical issue merely because the usual priority list starts with Low.
+
+## 11. MCP AND SKILL INTEGRITY
+
+Never claim:
+- MCP is active without checking its status.
+- A tool was invoked without invoking it.
+- A skill was used without reading its instructions.
+- An audit workflow was completed without producing its expected evidence.
+
+All MCP tool names and schemas must come from the installed environment.
+
+All skill paths must come from actual installation output.
+
+## 12. FAILURE MANAGEMENT
+
+When a tool fails:
+
+1. Capture the error safely.
+2. Identify the affected phase.
+3. Check version and configuration.
+4. Consult official documentation.
+5. Try safe recovery.
+6. Validate again.
+7. Record the result.
+
+Do not silently skip a mandatory component.
+
+## 13. HONEST COMPLETION
+
+A task is not complete because the agent has run out of time, context, or tool calls.
+
+When incomplete:
+- State what is complete.
+- State what remains.
+- State what is blocked.
+- Identify the next action.
+
+Never declare the website completely secure.
+
+## 14. NON-NEGOTIABLE RULE
+
+If Strix MCP cannot be activated or used after reasonable setup attempts, stop the pentest.
+
+This rule overrides the desire to continue working.

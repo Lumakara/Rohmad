@@ -1,7 +1,7 @@
 /**
  * Pembayaran QR & Neoxr Invoice Maker (Putaran 20B).
  * - Buat/edit invoice QR: mode demo lokal siap pakai, status pending/paid/expired.
- * - Lampiran gambar: URL publik hasil unggah sapahukum-media, fallback QR lokal.
+ * - Lampiran gambar: URL publik hasil unggah rohmad-media, fallback QR lokal.
  * - Konfirmasi manual → Neoxr Invoice Maker lewat proxy server (fallback lokal).
  * - Hasil invoice bisa dicetak thermal (58/80mm) atau diunduh PNG:
  *   <Nama-Client>_<Tgl-Bln-Waktu>_<Status-Pembayaran>.png (WIB).
@@ -25,7 +25,7 @@ import {
 import { play } from '../../lib/sound'
 import { AdminHead, RoleGate } from './shared'
 
-const STORE = 'SapaHukum'
+const STORE = 'Rohmad'
 const STATUS_TONE: Record<InvoiceStatus, 'wait' | 'done' | 'off'> = {
   pending: 'wait',
   paid: 'done',
@@ -397,7 +397,7 @@ export default function AdminPayments() {
                 className="input"
                 value={draft.qrUrl}
                 onChange={(e) => setDraft({ ...draft, qrUrl: e.target.value })}
-                placeholder="URL publik sapahukum-media atau QR lokal"
+                placeholder="URL publik rohmad-media atau QR lokal"
               />
               <div className="cluster" style={{ marginTop: 'var(--s-2)' }}>
                 <button type="button" className="btn btn-secondary btn-sm" onClick={() => void generateQr()}>

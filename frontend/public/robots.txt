@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+
+Disallow: /p7Qk2vX9aF/
+Disallow: /admin/
+Disallow: /login
+Disallow: /masuk
+Disallow: /profil
+Disallow: /konsultasi
+
+Allow: /api/services
+Allow: /api/public/articles
+Allow: /api/public/matters
+
+Sitemap: https://masgib.rohmad.my.id/sitemap.xml

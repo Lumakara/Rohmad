@@ -6,11 +6,10 @@ import { motion, useReducedMotion } from 'framer-motion'
  * dijeda saat hover / fokus dan dimatikan untuk prefers-reduced-motion.
  */
 const messages = [
-  'Welcome — selamat datang di SapaHukum',
+  'Welcome — selamat datang di Rohmad',
   'Info layanan & jadwal baru setiap minggu',
   'Konsultasi awal tanpa akun',
   'Progres perkara terpantau di Portal Klien',
-  'Semua data di situs ini adalah data contoh',
 ]
 
 export default function WelcomeTicker() {

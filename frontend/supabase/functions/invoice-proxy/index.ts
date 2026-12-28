@@ -35,7 +35,7 @@ const num = (v: unknown, min: number, max: number) => {
 interface Item { label: string; qty: number; price: number }
 
 function validate(body: Body): { ok: true; data: { store: string; invoice: string; date: string; status: string; image: string; items: Item[]; total: number } } | { ok: false; error: string } {
-  const store = str(body.store, 120) || 'SapaHukum'
+  const store = str(body.store, 120) || 'Rohmad'
   const invoice = str(body.invoice, 80).trim()
   if (invoice.length < 4) return { ok: false, error: 'Nomor invoice wajib (min 4 karakter)' }
 

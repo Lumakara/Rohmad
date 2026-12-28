@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SapaHukum — Putaran 4: ultra-motion, editorial flat, intro gate, /status
+   Rohmad — Putaran 4: ultra-motion, editorial flat, intro gate, /status
    Dimuat terakhir. Aturan keras: tanpa gradient dekoratif, tanpa glow.
    Semua efek berat dimatikan untuk prefers-reduced-motion & pointer: coarse.
    ========================================================================== */
@@ -124,8 +124,8 @@
   width: 58px;
   height: 58px;
   border-radius: var(--r-lg);
-  background: var(--cream);
-  color: var(--green-deep);
+  background: transparent;
+  color: #fff;
   font-family: var(--font-display);
   font-size: var(--text-2xl);
   font-weight: 700;

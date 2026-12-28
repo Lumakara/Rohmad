@@ -27,12 +27,12 @@ import {
 
 function Brand({ onNavigate }: { onNavigate?: () => void }) {
   return (
-    <Link className="brand" to={ADMIN_BASE} aria-label="Dashboard internal SapaHukum" onClick={onNavigate}>
+    <Link className="brand" to={ADMIN_BASE} aria-label="Dashboard internal Rohmad" onClick={onNavigate}>
       <span className="brand-mark" aria-hidden="true">
         SH
       </span>
       <span className="brand-text">
-        <span className="brand-name">SapaHukum</span>
+        <span className="brand-name">Rohmad</span>
         <span className="brand-sub">Ruang Internal</span>
       </span>
     </Link>
@@ -303,7 +303,7 @@ export function AdminLayout({
   session,
   onSignOut,
 }: {
-  session?: { email: string; role: string; mode: 'supabase' | 'demo' }
+  session?: { email: string; role: string; mode: 'remote' | 'demo' }
   onSignOut?: () => void
 } = {}) {
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -330,10 +330,10 @@ export function AdminLayout({
     }
     const onOpen = () => setPaletteOpen(true)
     document.addEventListener('keydown', onKey)
-    window.addEventListener('sapahukum:open-palette', onOpen)
+    window.addEventListener('rohmad:open-palette', onOpen)
     return () => {
       document.removeEventListener('keydown', onKey)
-      window.removeEventListener('sapahukum:open-palette', onOpen)
+      window.removeEventListener('rohmad:open-palette', onOpen)
     }
   }, [])
 
@@ -408,7 +408,7 @@ export function AdminLayout({
             >
               <Menu size={18} aria-hidden="true" />
             </button>
-            <span className="brand-name">SapaHukum</span>
+            <span className="brand-name">Rohmad</span>
             <span className="admin-role-pill" style={{ marginLeft: 'auto' }}>
               {roleLabel}
             </span>
@@ -431,7 +431,7 @@ export function AdminLayout({
               )}
               <div className="portal-user-meta" style={{ textAlign: 'right' }}>
                 <strong>{session?.email ?? adminName}</strong>
-                <span>{session ? (session.mode === 'supabase' ? `Supabase · ${session.role}` : 'Mode demo lokal') : 'Internal'}</span>
+                <span>{session ? (session.mode === 'remote' ? `Server · ${session.role}` : 'Mode server') : 'Internal'}</span>
               </div>
               {onSignOut ? (
                 <button
@@ -490,7 +490,7 @@ function paletteActions(navigate: (to: string) => void, pushToast: (tone: ToastT
       label: 'Muat ulang data tiket',
       hint: 'aksi',
       run: () => {
-        window.dispatchEvent(new CustomEvent('sapahukum:refresh-tickets'))
+        window.dispatchEvent(new CustomEvent('rohmad:refresh-tickets'))
         pushToast('info', 'Permintaan muat ulang tiket dikirim.')
       },
     },

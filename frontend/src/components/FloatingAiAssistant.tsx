@@ -32,7 +32,7 @@ const greeting: Entry = {
   id: 'greet',
   role: 'assistant',
   content:
-    'Selamat datang di SapaHukum. Saya dapat membantu soal katalog layanan, langkah awal konsultasi, ' +
+    'Selamat datang di Rohmad. Saya dapat membantu soal katalog layanan, langkah awal konsultasi, ' +
     'syarat dokumen, dan pemantauan progres perkara.\n\n' +
     '- **Katalog layanan** & estimasi durasi\n' +
     '- **Langkah konsultasi** awal\n' +
@@ -231,7 +231,7 @@ export default function FloatingAiAssistant() {
                 <Bot size={18} />
               </span>
               <div className="ai-panel-title">
-                <h2 id="ai-panel-title">CS AI SapaHukum</h2>
+                <h2 id="ai-panel-title">CS AI Rohmad</h2>
                 <span>
                   {isAiConfigured(config)
                     ? `Model: ${config.model}`

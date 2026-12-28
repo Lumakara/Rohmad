@@ -13,25 +13,25 @@ import { useSession } from '../../context/SessionContext'
 const contacts: { label: string; value: string; note: string; icon: typeof MapPin }[] = [
   {
     label: 'Alamat kantor',
-    value: 'Alamat resmi diinformasikan saat konfirmasi jadwal',
+    value: 'Depok, Jawa Barat',
     note: 'Kunjungan kantor dilakukan dengan perjanjian agar tim yang tepat dapat menerima Anda.',
     icon: MapPin,
   },
   {
     label: 'Telepon kantor',
-    value: 'Tersedia pada hari kerja',
+    value: '0858-1379-6900',
     note: 'Gunakan formulir konsultasi bila ingin dihubungi terlebih dahulu.',
     icon: Phone,
   },
   {
     label: 'WhatsApp',
-    value: 'Kanal percakapan awal',
-    note: 'Nomor resmi dikirim bersama konfirmasi permintaan konsultasi Anda.',
+    value: '0858-1379-6900',
+    note: 'Kanal percakapan awal dengan tim Rohmad.',
     icon: MessageCircle,
   },
   {
     label: 'Email',
-    value: 'Korespondensi resmi kantor',
+    value: 'humanbyy19@gmail.com',
     note: 'Gunakan formulir di bawah untuk permintaan awal agar tercatat rapi.',
     icon: Mail,
   },
@@ -269,9 +269,9 @@ export default function Contact() {
     <>
       <PublicHero
         eyebrow="Kontak"
-        title="Hubungi SapaHukum"
+        bg="/media/b-h3.webp"
+        title="Hubungi Rohmad"
         lead="Sampaikan kebutuhan Anda melalui formulir di bawah agar tercatat dan ditangani tim yang tepat. Untuk pertanyaan singkat, Anda juga dapat menggunakan asisten CS di pojok kanan bawah halaman."
-        crumbs={[{ label: 'Beranda', to: '/' }, { label: 'Kontak' }]}
         actions={[
           { label: 'Ajukan konsultasi', to: '/konsultasi' },
           { label: 'Lihat layanan', to: '/layanan', variant: 'ghost', arrow: false },

@@ -1,6 +1,5 @@
 import { Check, Circle } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { useEffect, useState } from 'react'
 import { Alert, Badge, CardHead } from '../../components/ui'
 import { useSession } from '../../context/SessionContext'
 import {
@@ -15,7 +14,6 @@ import { formatDate, formatIdr } from '../../lib/i18n'
 import { adminPath } from '../../lib/adminRoutes'
 import { AdminHead } from './shared'
 import { MagicBento } from '../../components/admin/MagicBento'
-import { checkDemoMode } from '../../lib/demo'
 import { useAdminMatters, useAdminConsultations, useAdminAppointments } from '../../lib/adminOps'
 import { useAdminClients } from '../../lib/adminCrud'
 import { RealtimeBadge } from '../../components/admin/RealtimeBadge'
@@ -26,12 +24,6 @@ export default function AdminDashboard() {
   const { rows: consultationRequests } = useAdminConsultations()
   const { rows: appointments } = useAdminAppointments()
   const { rows: clientRows } = useAdminClients()
-  const [demo, setDemo] = useState<{ active: boolean; reason: string } | null>(null)
-
-  useEffect(() => {
-    checkDemoMode().then(setDemo)
-  }, [])
-
   const activeMatters = matters.filter((m) => m.status !== 'selesai' && m.status !== 'dibatalkan')
   const newMatters = matters.filter((m) => m.status === 'baru')
   const openConsultations = consultationRequests.filter(
@@ -48,7 +40,7 @@ export default function AdminDashboard() {
   const metrics = [
     { label: 'Perkara aktif', value: String(activeMatters.length), hint: `${newMatters.length} perkara baru menunggu penugasan` },
     { label: 'Permintaan konsultasi', value: String(openConsultations.length), hint: 'Baru & menunggu konfirmasi' },
-    { label: 'Klien demo', value: String(clientRows.length), hint: 'Data fiktif prototype' },
+    { label: 'Klien terdaftar', value: String(clientRows.length), hint: 'Klien di database' },
     { label: 'Pembayaran perlu dicek', value: String(pendingPayments.length), hint: 'Verifikasi manual oleh staf' },
   ]
 
@@ -62,10 +54,9 @@ export default function AdminDashboard() {
       >
       </AdminHead>
 
-      {demo?.active && (
-        <Alert tone="warn" title="Mode demo lokal">
-          Dashboard menampilkan data simulasi karena tabel pelanggan belum tersedia ({demo.reason}). Gunakan SH-1001,
-          SH-1002, atau SH-1003 untuk uji coba prototipe.
+      {clientRows.length === 0 && (
+        <Alert tone="info" title="Belum ada klien terdaftar">
+          Klien belum masuk ke database. Perkara dan jadwal tetap aktif.
         </Alert>
       )}
 
@@ -80,7 +71,7 @@ export default function AdminDashboard() {
           <div className="admin-table-card">
             <CardHead
               title="Perkara terbaru"
-              desc="Status dan advokat penanggung jawab. Seluruh data simulasi."
+              desc="Status dan advokat penanggung jawab."
               action={
                 <Link className="btn btn-link btn-sm" to={adminPath('perkara')}>
                   Semua perkara

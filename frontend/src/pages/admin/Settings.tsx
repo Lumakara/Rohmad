@@ -5,7 +5,6 @@ import { useSession } from '../../context/SessionContext'
 import { demoRoles } from '../../data/team'
 import { canWrite } from '../../lib/roles'
 import { AdminHead, RoleGate } from './shared'
-import { SupabaseConnectionPanel } from '../../components/admin/SupabaseConnectionPanel'
 
 interface ToggleDef {
   id: string
@@ -47,7 +46,7 @@ export default function AdminSettings() {
     Object.fromEntries(publicToggles.map((t) => [t.id, t.defaultOn])),
   )
   const [info, setInfo] = useState({
-    displayName: 'SapaHukum',
+    displayName: 'Rohmad',
     tagline: 'Kantor hukum & layanan digital',
     whatsapp: '',
     email: '',
@@ -108,7 +107,7 @@ export default function AdminSettings() {
                       className="input"
                       type="email"
                       value={info.email}
-                      placeholder="kontak@sapahukum.id"
+                      placeholder="kontak@rohmad.id"
                       onChange={(e) => setInfo((f) => ({ ...f, email: e.target.value }))}
                     />
                   </Field>
@@ -148,14 +147,13 @@ export default function AdminSettings() {
                 </p>
                 <p className="inline-note">
                   Bila proxy Neoxr gagal atau belum ter-deploy, chat tetap menjawab dari panduan
-                  internal layanan SapaHukum.
+                  internal layanan Rohmad.
                 </p>
               </div>
             </div>
           </div>
 
           <div className="stack-sm">
-            <SupabaseConnectionPanel />
             <div className="card">
               <CardHead title="Modul publik" desc="Aktifkan atau nonaktifkan modul pada sesi ini." />
               <div className="card-body stack-sm">

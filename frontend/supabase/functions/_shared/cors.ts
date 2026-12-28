@@ -5,8 +5,8 @@
 // dari domain orang lain.
 
 export const ALLOWED_ORIGINS = [
-  'https://rohmad.web.id',
-  'https://www.rohmad.web.id',
+  'https://masgib.rohmad.my.id',
+  'https://www.masgib.rohmad.my.id',
   // Vercel: produksi + preview (pola tetap, bukan wildcard domain liar).
   'https://rohmad.vercel.app',
   // Dev lokal eksplisit.

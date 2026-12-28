@@ -49,7 +49,7 @@ export interface ClientNote {
 export interface ClientMessage {
   id: string
   matterId: string
-  sender: 'klien' | 'sapahukum'
+  sender: 'klien' | 'rohmad'
   channel: 'portal' | 'whatsapp' | 'email'
   subject: string
   body: string

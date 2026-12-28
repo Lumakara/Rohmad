@@ -131,7 +131,7 @@ export default function AdminGate() {
           <p>
             {real
               ? 'Gunakan akun admin terdaftar. Akses ditentukan oleh tabel admin_users dan RLS.'
-              : 'Supabase belum dikonfigurasi. Mode demo lokal aktif — siapa pun di browser ini bisa masuk, jadi ini BUKAN keamanan.'}
+              : 'Akses dibatasi oleh mode server; bukan keamanan internal.'}
           </p>
 
           {locked ? (
@@ -147,7 +147,7 @@ export default function AdminGate() {
               type="email"
               value={email}
               autoComplete="username"
-              placeholder="admin@sapahukum.id"
+              placeholder="admin@rohmad.id"
               onChange={(e) => setEmail(e.target.value)}
               required={real}
               disabled={locked}

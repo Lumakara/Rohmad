@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SapaHukum — Round 3: hero sinematik (video background)
+   Rohmad — Round 3: hero sinematik (video background)
    Dimuat terakhir; menimpa .hero-bg/.hero-overlay dari redesign.css.
    ========================================================================== */
 
@@ -238,3 +238,132 @@
     opacity: 1;
   }
 }
+
+/* ---- Hero background per-page (image) ---- */
+.page-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.page-hero .page-hero-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  z-index: 0;
+  opacity: 0.9;
+}
+.page-hero .page-hero-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(9, 40, 38, 0.55);
+}
+.page-hero > .container { position: relative; z-index: 1; }
+.page-hero .container > .page-hero-bg { position: absolute; inset: 0; }
+.page-hero .container { position: relative; z-index: 1; }
+
+/* ---- Bottom nav: 5-slot dengan FAB tengah (lihat docs/navbar.jpg) ---- */
+@media (max-width: 1023px) {
+  .bottom-nav {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    min-height: 72px;
+    padding: 0 4px env(safe-area-inset-bottom, 0px);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 95;
+  }
+  .bottom-nav-items {
+    display: flex;
+    flex: 1;
+    align-items: stretch;
+  }
+  .bottom-nav-items a {
+    flex: 1;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 3px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    padding: 6px 2px;
+    min-height: 72px;
+  }
+  .bottom-nav-items a svg { width: 24px; height: 24px; }
+  .bottom-nav-items a[aria-current='page'] {
+    color: var(--cta);
+    box-shadow: inset 0 2px 0 var(--cta);
+  }
+  .bottom-nav-fab {
+    position: relative;
+    flex: 0 0 74px;
+    display: grid;
+    place-items: center;
+    margin-top: -26px;
+    color: #fff;
+    text-decoration: none;
+  }
+  .bottom-nav-fab .fab-label {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--cta);
+    display: grid;
+    place-items: center;
+    font-size: 26px;
+    line-height: 1;
+    font-weight: 400;
+    box-shadow: 0 0 0 2px var(--surface), 0 0 0 8px rgba(46, 91, 87, 0.15);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .bottom-nav-fab:hover .fab-label { transform: scale(1.06); }
+  .bottom-nav-auth {
+    flex: 0 0 74px;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 3px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--cta);
+    min-height: 72px;
+  }
+  .bottom-nav-auth svg { width: 24px; height: 24px; }
+}
+
+/* ---- Footer: icon social interaktif ---- */
+.footer-social {
+  display: flex;
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+}
+.footer-icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-full);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink-soft);
+  transition: transform 0.25s var(--ease), background-color 0.25s var(--ease), color 0.25s var(--ease);
+}
+.footer-icon:hover {
+  transform: translateY(-3px) rotate(-4deg);
+  background: var(--green-deep);
+  color: var(--cream);
+}
+.footer-icon:active { transform: translateY(-1px) scale(0.96); }
+.footer-icon:focus-visible {
+  outline: 2px solid var(--cta);
+  outline-offset: 2px;
+}
+.footer-icon.ig:hover { background: #b4267c; border-color: #b4267c; }
+.footer-icon.wa:hover { background: #1faf6d; border-color: #1faf6d; }
+.footer-icon.tt:hover { background: #111; border-color: #111; }
+.footer-icon.li:hover { background: #0b7285; border-color: #0b7285; }

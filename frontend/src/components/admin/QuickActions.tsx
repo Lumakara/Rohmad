@@ -51,7 +51,7 @@ export function QuickActionsDock() {
         type="button"
         className="quick-dock quick-dock-right"
         aria-label="Buka perintah cepat (Ctrl+K)"
-        onClick={() => window.dispatchEvent(new CustomEvent('sapahukum:open-palette'))}
+        onClick={() => window.dispatchEvent(new CustomEvent('rohmad:open-palette'))}
       >
         <Command size={18} aria-hidden="true" />
       </button>
@@ -82,7 +82,7 @@ function QuickActionsModal({
   const [theme, setTheme] = useState<ThemeMode>(() => readTheme())
   const [escalatedOnly, setEscalatedOnly] = useState(() => {
     try {
-      return localStorage.getItem('sapahukum:escalated-only') === '1'
+      return localStorage.getItem('rohmad:escalated-only') === '1'
     } catch {
       return false
     }
@@ -119,17 +119,17 @@ function QuickActionsModal({
   const applyFilter = (on: boolean) => {
     setEscalatedOnly(on)
     try {
-      localStorage.setItem('sapahukum:escalated-only', on ? '1' : '0')
+      localStorage.setItem('rohmad:escalated-only', on ? '1' : '0')
     } catch {
       /* mode privat */
     }
-    window.dispatchEvent(new CustomEvent('sapahukum:escalation-filter', { detail: on }))
+    window.dispatchEvent(new CustomEvent('rohmad:escalation-filter', { detail: on }))
     pushToast('info', on ? 'Filter eskalasi aktif: hanya tiket prioritas tinggi.' : 'Filter eskalasi dimatikan.')
     onGoto(adminPath('monitoring'))
   }
 
   const refresh = () => {
-    window.dispatchEvent(new CustomEvent('sapahukum:refresh-tickets'))
+    window.dispatchEvent(new CustomEvent('rohmad:refresh-tickets'))
     pushToast('info', 'Permintaan muat ulang data dikirim.')
     play('swap')
   }

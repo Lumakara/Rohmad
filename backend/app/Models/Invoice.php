@@ -16,11 +16,20 @@ class Invoice extends Model
         'amount',
         'status',
         'due_at',
+        'matter_ref',
+        'qr_url',
+        'invoice_url',
+        'items',
+        'issued_at',
+        'paid_at',
     ];
 
     protected $casts = [
         'amount' => 'decimal:2',
         'due_at' => 'datetime',
+        'items' => 'array',
+        'issued_at' => 'datetime',
+        'paid_at' => 'datetime',
     ];
 
     public function client(): BelongsTo

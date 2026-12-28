@@ -1,0 +1,305 @@
+
+# DEPLOYMENT AND ROLLBACK
+## Controlled Deployment to Rohmad VPS
+
+# 1. OBJECTIVE
+
+Deploy verified source code changes from the Windows local project to the existing VPS environment.
+
+The VPS is used for deployment and external security testing.
+
+Source code modifications must remain in:
+
+C:\Users\shisi\roh
+
+Do not directly edit the deployed source code to implement security fixes.
+
+# 2. DEPLOYMENT AUTODISCOVERY
+
+Hermes is responsible for discovering the existing deployment method.
+
+Do not assume the method.
+
+Investigate:
+
+- Project deployment documentation.
+- Git remotes.
+- Existing Git workflows.
+- Docker configuration.
+- Docker Compose files.
+- aaPanel configuration, if present.
+- SSH configuration.
+- File transfer practices.
+- CI/CD pipelines.
+- Web server configuration.
+- Deployment scripts.
+- Existing VPS directory structure.
+
+Select the method that is already used and is most appropriate for the project.
+
+Do not introduce a new deployment architecture unnecessarily.
+
+# 3. DEPLOYMENT METHOD EVALUATION
+
+Possible mechanisms include:
+
+### Git-based deployment
+
+Inspect existing branches, remotes, and deployment process.
+
+### SSH-based deployment
+
+Verify the authorized SSH workflow and destination.
+
+### File transfer
+
+Consider existing secure transfer mechanisms.
+
+### Docker / Docker Compose
+
+Inspect the existing container configuration and deployment procedure.
+
+### aaPanel
+
+If aaPanel is already managing the application, inspect its existing deployment configuration.
+
+### CI/CD
+
+If a deployment pipeline exists, inspect its triggers, permissions, and behavior.
+
+These are discovery options only.
+
+Do not execute a deployment method before understanding its effects.
+
+# 4. DEPLOYMENT PRECONDITIONS
+
+Before deploying:
+
+- Local tests pass.
+- Security regression tests pass where applicable.
+- Build succeeds.
+- Diff review is complete.
+- Target environment is verified.
+- Backup exists.
+- Rollback strategy is ready.
+- No user changes will be overwritten.
+- No secrets will be exposed.
+- No unapproved destructive migration is included.
+
+If any critical prerequisite fails, stop deployment.
+
+# 5. PRE-DEPLOYMENT REPORT
+
+Before execution, document:
+
+- Deployment method.
+- Source revision.
+- Changed files.
+- Target service.
+- Target directory.
+- Required environment variables by name only.
+- Existing service dependencies.
+- Backup location.
+- Rollback method.
+- Health check plan.
+- Potential downtime.
+- Database impact.
+
+Do not include passwords or tokens.
+
+# 6. BACKUP REQUIREMENT
+
+Use a backup procedure appropriate to the deployment method.
+
+Preserve:
+- Existing application release or artifact.
+- Relevant configuration references.
+- Required deployment metadata.
+- Database backup if the deployment can affect data.
+
+Do not assume a file backup alone protects a database.
+
+Verify that the backup exists and is usable to the extent possible without performing destructive restoration tests in production.
+
+# 7. DATABASE AND MIGRATION SAFETY
+
+Before executing database migrations:
+
+1. Inspect migration files.
+2. Identify schema changes.
+3. Identify data changes.
+4. Identify irreversible operations.
+5. Check compatibility with the deployed version.
+6. Determine backup requirements.
+7. Determine rollback feasibility.
+
+Require explicit approval for migrations that can delete or transform production data.
+
+Do not execute destructive migration commands automatically.
+
+Do not reset production databases.
+
+# 8. PRODUCTION CONFIGURATION
+
+Protect:
+- Environment files.
+- Database credentials.
+- API keys.
+- Application keys.
+- Session secrets.
+- Mail credentials.
+- Storage credentials.
+- Production service configuration.
+
+Never overwrite a production `.env` with a local development file.
+
+Never put secrets into source control.
+
+Do not copy development secrets into production.
+
+# 9. DEPLOYMENT EXECUTION
+
+After all gates pass:
+
+1. Confirm selected deployment method.
+2. Confirm target.
+3. Confirm source version.
+4. Confirm backup.
+5. Confirm rollback.
+6. Execute the existing authorized deployment procedure.
+7. Monitor output.
+8. Record deployment status.
+9. Check service health.
+
+Do not blindly retry a failed deployment.
+
+Investigate the failure first.
+
+# 10. APPROVAL BOUNDARIES
+
+Routine application deployment may proceed under the owner's existing authorization when all safety requirements are satisfied.
+
+Ask for explicit approval before:
+- Destructive database migrations.
+- Data deletion or transformation.
+- Credential rotation.
+- DNS changes.
+- Firewall changes.
+- Production architecture changes.
+- High-impact authentication changes.
+- Changes with uncertain rollback.
+- Actions likely to cause extended downtime.
+
+# 11. POST-DEPLOYMENT HEALTH CHECKS
+
+After deployment:
+
+### Website
+
+Verify:
+- Domain resolves.
+- HTTPS works.
+- Main page responds.
+- Expected HTTP status.
+- No obvious routing failure.
+
+### Backend
+
+Verify appropriate health indicators.
+
+Check:
+- Application availability.
+- API health.
+- Error logs.
+- Database connectivity indicators.
+- Background worker health if applicable.
+
+Do not display secrets from logs.
+
+### Frontend
+
+Verify:
+- Application loads.
+- Required assets load.
+- No critical runtime error is observed.
+- Main navigation works.
+- Authentication interface behaves as expected.
+
+### API
+
+Verify only safe health and test-account endpoints.
+
+Do not alter real production data to test functionality.
+
+# 12. ROLLBACK CONDITIONS
+
+Initiate a prepared rollback if:
+- Application fails to start.
+- Critical functionality is broken.
+- Service health degrades.
+- Deployment introduces a severe security issue.
+- Unexpected data behavior appears.
+- The deployed release is unusable.
+
+Rollback must follow the prepared procedure.
+
+Do not improvise destructive rollback commands.
+
+# 13. ROLLBACK VERIFICATION
+
+After rollback:
+
+- Verify application availability.
+- Verify expected release.
+- Verify relevant services.
+- Check error logs.
+- Record the reason.
+- Record the result.
+- Identify the next safe action.
+
+# 14. POST-DEPLOYMENT STRIX RETEST
+
+After successful deployment:
+
+Use Strix CLI and Strix MCP for relevant retesting.
+
+Confirm:
+- The original finding is no longer reproducible under the same safe conditions.
+- The relevant endpoint remains available.
+- The intended security control is present.
+- No related issue has appeared.
+- No unexpected regression is observed.
+
+Do not claim a finding is fixed based solely on a changed HTTP response.
+
+# 15. DEPLOYMENT DELIVERABLES
+
+Create:
+
+reports/deployment/
+
+├── deployment-discovery.md
+├── deployment-plan.md
+├── pre-deployment-checklist.md
+├── backup-record.md
+├── deployment-log.md
+├── post-deployment-health.md
+├── rollback-plan.md
+├── rollback-record.md
+└── deployment-verification.md
+
+# 16. FINAL DEPLOYMENT STATUS
+
+Use:
+
+DEPLOYED — VERIFIED
+
+DEPLOYED — VERIFICATION PENDING
+
+DEPLOYMENT FAILED
+
+ROLLED BACK
+
+BLOCKED
+
+Do not state DEPLOYED — VERIFIED until post-deployment checks succeed.

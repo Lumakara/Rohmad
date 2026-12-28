@@ -2,13 +2,13 @@ import type { ReactNode } from 'react'
 import { useEffect, useRef } from 'react'
 import { useReducedMotion } from 'framer-motion'
 
-const HERO_VIDEO = '/media/intro-sapahukum.webm'
+const HERO_VIDEO = '/media/intro-rohmad.webm'
 const HERO_POSTER = '/media/galeri-lobi-kantor.jpg'
 
 /* Allowlist aset media lokal yang nyata (public/media). Jalur di luar daftar
    ini tidak pernah dikirim ke <video>: build lama sempat menunjuk .mp4 yang
    tidak ada, dan <video> diam-diam gagal tanpa pesan. */
-const LOCAL_MEDIA = new Set(['/media/intro-sapahukum.webm'])
+const LOCAL_MEDIA = new Set(['/media/intro-rohmad.webm'])
 const localMedia = (src: string): string | undefined => (LOCAL_MEDIA.has(src) ? src : undefined)
 
 /**

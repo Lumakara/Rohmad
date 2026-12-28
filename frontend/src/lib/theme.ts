@@ -5,7 +5,7 @@
 
 export type ThemeMode = 'light' | 'dark' | 'system'
 
-const KEY = 'sapahukum:theme'
+const KEY = 'rohmad:theme'
 
 export function readTheme(): ThemeMode {
   try {

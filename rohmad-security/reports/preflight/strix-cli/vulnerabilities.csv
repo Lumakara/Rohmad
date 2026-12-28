@@ -1,0 +1,4 @@
+id,title,severity,timestamp,file
+vuln-0001,Unauthenticated LLM relay proxy at /api/neoxr allows anonymous model invocation and quota abuse,MEDIUM,2026-12-28 07:01:09 UTC,vulnerabilities/vuln-0001.md
+vuln-0003,Google OAuth flow missing state parameter and PKCE (login CSRF precondition),MEDIUM,2026-12-28 08:00:12 UTC,vulnerabilities/vuln-0003.md
+vuln-0002,Logout endpoint /api/logout returns 500 and session is never invalidated,LOW,2026-12-28 07:57:15 UTC,vulnerabilities/vuln-0002.md
