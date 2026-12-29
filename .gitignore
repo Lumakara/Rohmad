@@ -46,3 +46,8 @@ vps_*.sh
 scripts/vps_*.sh
 served*.js
 apex*.html
+scripts/check_*.sh
+scripts/fix_*.sh
+scripts/probe_*.sh
+scripts/switch_fpm*.sh
+scripts/install_*.sh
