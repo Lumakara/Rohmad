@@ -27,6 +27,12 @@ import { articlePhoto, articlePhotoFallback } from '../../data/media'
 import { advocates } from '../../data/team'
 import { useSession } from '../../context/SessionContext'
 import { formatDate } from '../../lib/i18n'
+import { Seo } from '../../components/Seo'
+
+const HOME_SEO = {
+  title: 'Rohmad — Kantor Hukum & Layanan Hukum Online',
+  description: 'Konsultasi hukum online, layanan pengacara perceraian, perdata, pidana, dan bisnis di Indonesia. Hubungi tim hukum kami untuk bantuan hukum yang jelas dan terarah.',
+}
 
 const marqueeMessages = [
   'Konsultasi awal tanpa akun',
@@ -407,6 +413,7 @@ export default function Home() {
 
   return (
     <>
+      <Seo {...HOME_SEO} />
       <Hero />
 
       {/* ===================== MARQUEE PEMBUKA =========================== */}

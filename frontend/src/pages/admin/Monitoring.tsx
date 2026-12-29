@@ -30,14 +30,13 @@ import { play } from '../../lib/sound'
 
 type Interval = '30d' | '1m' | '5m' | 'off'
 const INTERVAL_MS: Record<Interval, number | null> = { '30d': 30_000, '1m': 60_000, '5m': 300_000, off: null }
-const INTERVAL_KEY = 'rohmad:ping-interval'
 
 const providerLabel = (p: ApiHealthRow['provider']) => (p === 'gemini_chat' ? 'Gemini Chat' : 'Chat GPT-3')
 
 export default function AdminMonitoring() {
   const [health, setHealth] = useState<ApiHealthRow[]>(() => readHealthRows())
   const [checking, setChecking] = useState(false)
-  const [interval, setInterval_] = useState<Interval>(() => (localStorage.getItem(INTERVAL_KEY) as Interval) || '1m')
+  const [interval, setInterval_] = useState<Interval>('1m')
   const [kpiCollapsed, setKpiCollapsed] = useState(false)
   const [logStatus, setLogStatus] = useState<'semua' | '200' | 'error'>('semua')
   const [logProvider, setLogProvider] = useState<'semua' | ApiHealthRow['provider']>('semua')
@@ -94,11 +93,6 @@ export default function AdminMonitoring() {
 
   const setIntervalSafe = (next: Interval) => {
     setInterval_(next)
-    try {
-      localStorage.setItem(INTERVAL_KEY, next)
-    } catch {
-      /* diabaikan */
-    }
   }
 
   /* Log inspector: baris health + filter. */

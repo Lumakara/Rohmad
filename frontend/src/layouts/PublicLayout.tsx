@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { Seo, ORGANIZATION_LD } from '../components/Seo'
+import { SeoFallback, resetSeoClaim } from '../components/Seo'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
@@ -228,6 +228,8 @@ export function PublicLayout() {
   const [scrolled, setScrolled] = useState(false)
   const [assistantReady, setAssistantReady] = useState(false)
   const { pathname } = useLocation()
+  // Reset sebelum effect anak jalan (child effect jalan lebih dulu dari parent).
+  resetSeoClaim()
   const { clientSignedIn } = useSession()
 
   /* Lazy setelah first paint: asisten AI tidak memblokir klik pertama. */
@@ -296,11 +298,7 @@ export function PublicLayout() {
       <a className="skip-link" href="#main">
         Lewati ke konten utama
       </a>
-      <Seo
-        title="Layanan Hukum yang Jelas dan Terarah"
-        path="/"
-        jsonLd={ORGANIZATION_LD}
-      />
+      <SeoFallback title="Layanan Hukum yang Jelas dan Terarah" />
       <header className={`site-header${scrolled ? ' site-header--scrolled' : ''}`}>
         <ScrollProgress />
         <div className="container site-header-inner">

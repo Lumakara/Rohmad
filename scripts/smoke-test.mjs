@@ -95,7 +95,7 @@ check('FloatingAiAssistant terpasang di layout publik', readFileSync(join(root, 
 const ai = readFileSync(join(root, 'src/lib/aiClient.ts'), 'utf8')
 check('aiClient memakai endpoint /chat/completions', ai.includes('/chat/completions'))
 check('aiClient membaca env VITE_AI_BASE_URL', ai.includes('VITE_AI_BASE_URL'))
-check('aiClient menyimpan konfigurasi di localStorage', ai.includes('localStorage'))
+check('aiClient tanpa penyimpanan browser', !ai.includes('localStorage') && !ai.includes('sessionStorage') && !ai.includes('indexedDB'))
 check('Admin pengaturan tidak lagi meminta baseUrl/apiKey/model AI', (() => {
   const s = readFileSync(join(root, 'src/pages/admin/Settings.tsx'), 'utf8')
   return !s.includes('saveAiConfig') && !s.includes('id="ai-base"') && !s.includes('id="ai-key"')

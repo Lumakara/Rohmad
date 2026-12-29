@@ -80,13 +80,7 @@ function QuickActionsModal({
   const [muted, setMutedState] = useState(() => isMuted())
   const [toggles, setToggles] = useState(() => readToggles())
   const [theme, setTheme] = useState<ThemeMode>(() => readTheme())
-  const [escalatedOnly, setEscalatedOnly] = useState(() => {
-    try {
-      return localStorage.getItem('rohmad:escalated-only') === '1'
-    } catch {
-      return false
-    }
-  })
+  const [escalatedOnly, setEscalatedOnly] = useState<boolean>(false)
 
   useEffect(() => subscribe(() => setMutedState(isMuted())), [])
 
@@ -118,11 +112,6 @@ function QuickActionsModal({
 
   const applyFilter = (on: boolean) => {
     setEscalatedOnly(on)
-    try {
-      localStorage.setItem('rohmad:escalated-only', on ? '1' : '0')
-    } catch {
-      /* mode privat */
-    }
     window.dispatchEvent(new CustomEvent('rohmad:escalation-filter', { detail: on }))
     pushToast('info', on ? 'Filter eskalasi aktif: hanya tiket prioritas tinggi.' : 'Filter eskalasi dimatikan.')
     onGoto(adminPath('monitoring'))

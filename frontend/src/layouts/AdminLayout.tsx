@@ -303,7 +303,7 @@ export function AdminLayout({
   session,
   onSignOut,
 }: {
-  session?: { email: string; role: string; mode: 'remote' | 'demo' }
+  session?: { email: string; role: string; mode: 'demo' | 'real' }
   onSignOut?: () => void
 } = {}) {
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -431,7 +431,7 @@ export function AdminLayout({
               )}
               <div className="portal-user-meta" style={{ textAlign: 'right' }}>
                 <strong>{session?.email ?? adminName}</strong>
-                <span>{session ? (session.mode === 'remote' ? `Server · ${session.role}` : 'Mode server') : 'Internal'}</span>
+                <span>{session ? (session.mode === 'real' ? `Server · ${session.role}` : 'Mode server') : 'Internal'}</span>
               </div>
               {onSignOut ? (
                 <button

@@ -7,34 +7,15 @@
 
 type Sfx = 'click' | 'hover' | 'swap' | 'tab' | 'open' | 'close' | 'toast' | 'success' | 'send' | 'receive'
 
-const MUTE_KEY = 'rohmad:sound:muted'
-const VOLUME_KEY = 'rohmad:sound:volume'
 
 let ctx: AudioContext | null = null
 let master: GainNode | null = null
 let ambient: { osc: OscillatorNode; gain: GainNode } | null = null
 
-let muted = readMuted()
-let volume = readVolume()
+let muted = false
+let volume = 0.5
 
-function readMuted(): boolean {
-  try {
-    return localStorage.getItem(MUTE_KEY) === '1'
-  } catch {
-    return false
-  }
-}
-
-function readVolume(): number {
-  try {
-    const raw = localStorage.getItem(VOLUME_KEY)
-    if (raw == null) return 0.5
-    const n = Number(raw)
-    return Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0.5
-  } catch {
-    return 0.5
-  }
-}
+/* Preferensi suara hidup di memori tab; tidak ada persistensi browser. */
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
@@ -160,11 +141,6 @@ export function setMuted(next: boolean): void {
   muted = next
   if (master && ctx) master.gain.value = next ? 0 : volume * 0.35
   if (next) stopAmbient()
-  try {
-    localStorage.setItem(MUTE_KEY, next ? '1' : '0')
-  } catch {
-    /* mode privat */
-  }
   notify()
 }
 
@@ -173,11 +149,6 @@ export const getVolume = () => volume
 export function setVolume(next: number): void {
   volume = Math.min(1, Math.max(0, next))
   if (master && ctx && !muted) master.gain.value = volume * 0.35
-  try {
-    localStorage.setItem(VOLUME_KEY, String(volume))
-  } catch {
-    /* mode privat */
-  }
   notify()
 }
 

@@ -39,10 +39,11 @@ export interface TicketPatch {
   notes?: string
 }
 
-const HEALTH_KEY = 'rohmad:api-health'
-const CHAT_LOG_KEY = 'rohmad:chat-logs'
-const TOGGLES_KEY = 'rohmad:provider-toggles'
-const AUDIT_KEY = 'rohmad:audit-log'
+/** State monitoring hidup di memori modul; tidak ada persistensi browser. */
+let healthRows: ApiHealthRow[] = []
+let chatLogRows: ChatLogRow[] = []
+let togglesState: ProviderToggles = { gemini_chat: true, chatgpt_3: true }
+let auditRows: AuditEntry[] = []
 
 export const NEOXR_PRIMARY = 'https://api.neoxr.eu/run/R29vZ2xlIEdlbWluaSBDaGF0'
 export const NEOXR_FALLBACK = 'https://api.neoxr.eu/run/Q2hhdCBHUFQtMw=='
@@ -58,21 +59,11 @@ const newRow = (provider: ApiHealthRow['provider']): ApiHealthRow => ({
 })
 
 function saveRows(rows: ApiHealthRow[]) {
-  const next = [...rows, ...readHealthRows()].slice(0, 60)
-  try {
-    localStorage.setItem(HEALTH_KEY, JSON.stringify(next))
-  } catch {
-    /* diabaikan */
-  }
+  healthRows = [...rows, ...healthRows].slice(0, 60)
 }
 
 export function readHealthRows(): ApiHealthRow[] {
-  try {
-    const raw = localStorage.getItem(HEALTH_KEY)
-    return raw ? (JSON.parse(raw) as ApiHealthRow[]) : []
-  } catch {
-    return []
-  }
+  return healthRows
 }
 
 /**
@@ -147,40 +138,21 @@ export function providerStats(rows: ApiHealthRow[], provider: ApiHealthRow['prov
 export type ProviderToggles = { gemini_chat: boolean; chatgpt_3: boolean }
 
 export function readToggles(): ProviderToggles {
-  try {
-    const raw = localStorage.getItem(TOGGLES_KEY)
-    return raw ? (JSON.parse(raw) as ProviderToggles) : { gemini_chat: true, chatgpt_3: true }
-  } catch {
-    return { gemini_chat: true, chatgpt_3: true }
-  }
+  return togglesState
 }
 
 export function writeToggles(next: ProviderToggles) {
-  try {
-    localStorage.setItem(TOGGLES_KEY, JSON.stringify(next))
-  } catch {
-    /* diabaikan */
-  }
+  togglesState = next
 }
 
 /* -------------------------------- Chat logs ------------------------------- */
 export async function logChat(entry: Omit<ChatLogRow, 'id' | 'createdAt'>) {
   const row: ChatLogRow = { ...entry, id: `log-${Date.now()}`, createdAt: new Date().toISOString() }
-  try {
-    const prev = readChatLogs()
-    localStorage.setItem(CHAT_LOG_KEY, JSON.stringify([row, ...prev].slice(0, 80)))
-  } catch {
-    /* diabaikan */
-  }
+  chatLogRows = [row, ...chatLogRows].slice(0, 80)
 }
 
 export function readChatLogs(): ChatLogRow[] {
-  try {
-    const raw = localStorage.getItem(CHAT_LOG_KEY)
-    return raw ? (JSON.parse(raw) as ChatLogRow[]) : []
-  } catch {
-    return []
-  }
+  return chatLogRows
 }
 
 /** Masking privasi: email, telepon, dan kode referensi disamarkan. */
@@ -201,21 +173,12 @@ export interface AuditEntry {
 }
 
 export function readAudit(): AuditEntry[] {
-  try {
-    const raw = localStorage.getItem(AUDIT_KEY)
-    return raw ? (JSON.parse(raw) as AuditEntry[]) : []
-  } catch {
-    return []
-  }
+  return auditRows
 }
 
 export function pushAudit(entry: Omit<AuditEntry, 'id' | 'at'>) {
   const row: AuditEntry = { ...entry, id: `audit-${Date.now()}`, at: new Date().toISOString() }
-  try {
-    localStorage.setItem(AUDIT_KEY, JSON.stringify([row, ...readAudit()].slice(0, 100)))
-  } catch {
-    /* diabaikan */
-  }
+  auditRows = [row, ...auditRows].slice(0, 100)
 }
 
 /* ---------------------------------- Tiket --------------------------------- */

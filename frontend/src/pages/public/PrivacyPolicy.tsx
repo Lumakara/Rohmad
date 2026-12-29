@@ -1,8 +1,10 @@
 import { PublicHero } from '../../components/PublicHero'
+import { SeoFallback } from '../../components/Seo'
 
 export default function PrivacyPolicy() {
   return (
     <>
+      <SeoFallback title="Kebijakan Privasi — Rohmad" />
       <PublicHero
         eyebrow="Kebijakan Privasi"
         bg="/media/b-h4.webp"

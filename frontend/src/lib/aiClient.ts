@@ -4,7 +4,7 @@
  * Jalur panggilan:
  *  1. Proxy Neoxr: Edge Function `chat-proxy` bila ter-deploy, atau proxy Vite
  *     dev `/api/neoxr` (API key dari env server, tidak pernah ke browser).
- *  2. Endpoint OpenAI-compatible yang dikonfigurasi admin (localStorage).
+ *  2. Endpoint OpenAI-compatible yang dikonfigurasi admin (memori tab).
  *  3. Jawaban lokal dari panduan internal (selalu tersedia).
  *
  * Catatan produksi: `/api/neoxr` hanya ada saat `vite dev`. Di build produksi
@@ -36,46 +36,24 @@ export interface ChatReply {
   latencyMs?: number
 }
 
-const STORAGE_KEY = 'rohmad.ai.config'
-const HISTORY_KEY = 'rohmad.ai.history'
-
 const envDefaults = (): AiConfig => ({
   baseUrl: import.meta.env.VITE_AI_BASE_URL ?? '',
   apiKey: import.meta.env.VITE_AI_API_KEY ?? '',
   model: import.meta.env.VITE_AI_MODEL ?? 'gpt-4o-mini',
 })
 
-export const loadAiConfig = (): AiConfig => {
-  const fallback = envDefaults()
-  if (typeof localStorage === 'undefined') return fallback
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return fallback
-    const parsed = JSON.parse(raw) as Partial<AiConfig>
-    return {
-      baseUrl: typeof parsed.baseUrl === 'string' ? parsed.baseUrl : fallback.baseUrl,
-      apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey : fallback.apiKey,
-      model: typeof parsed.model === 'string' ? parsed.model : fallback.model,
-    }
-  } catch {
-    return fallback
-  }
-}
+/* Konfigurasi AI hidup di memori tab; tidak ada persistensi browser. */
+let savedConfig: AiConfig | null = null
+let chatHistory: ChatMessage[] = []
+
+export const loadAiConfig = (): AiConfig => savedConfig ?? envDefaults()
 
 export const saveAiConfig = (config: AiConfig) => {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(config))
-  } catch {
-    /* localStorage penuh/diblokir — konfigurasi cukup berlaku untuk sesi ini */
-  }
+  savedConfig = config
 }
 
 export const clearAiConfig = () => {
-  try {
-    localStorage.removeItem(STORAGE_KEY)
-  } catch {
-    /* diabaikan */
-  }
+  savedConfig = null
 }
 
 export const isAiConfigured = (config: AiConfig) =>
@@ -228,38 +206,15 @@ export async function askAi(
    Riwayat percakapan (lokal, dibatasi 40 pesan terakhir)
    -------------------------------------------------------------------------- */
 export function loadHistory(): ChatMessage[] {
-  try {
-    const raw = localStorage.getItem(HISTORY_KEY)
-    if (!raw) return []
-    const parsed = JSON.parse(raw) as unknown
-    if (!Array.isArray(parsed)) return []
-    return parsed
-      .filter(
-        (m): m is ChatMessage =>
-          Boolean(m) &&
-          typeof (m as ChatMessage).content === 'string' &&
-          ((m as ChatMessage).role === 'user' || (m as ChatMessage).role === 'assistant'),
-      )
-      .slice(-40)
-  } catch {
-    return []
-  }
+  return chatHistory.slice(-40)
 }
 
 export function saveHistory(messages: ChatMessage[]) {
-  try {
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(messages.slice(-40)))
-  } catch {
-    /* diabaikan */
-  }
+  chatHistory = messages.slice(-40)
 }
 
 export function clearHistory() {
-  try {
-    localStorage.removeItem(HISTORY_KEY)
-  } catch {
-    /* diabaikan */
-  }
+  chatHistory = []
 }
 
 /* --------------------------------------------------------------------------

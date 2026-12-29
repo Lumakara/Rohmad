@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, Eye, EyeOff, ShieldCheck } from 'lucide-react'
 import { useSession } from '../../context/SessionContext'
+import { SeoFallback } from '../../components/Seo'
 import { DotGrid } from '../../components/Bits'
 import { play } from '../../lib/sound'
 import { isBlank } from '../../lib/validation'
@@ -142,6 +143,8 @@ export default function Login() {
   }
 
   return (
+    <>
+    <SeoFallback title="Masuk — Rohmad" noindex />
     <div className="auth-screen">
       <DotGrid className="auth-dotgrid" />
       {/* Video latar + scrim dalam satu container; kartu mengambang di atasnya. */}
@@ -323,5 +326,6 @@ export default function Login() {
         </div>
       </motion.div>
     </div>
+      </>
   )
 }

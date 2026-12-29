@@ -1,0 +1,17 @@
+[Unit]
+Description=Rohmad Laravel Scheduler
+After=network.target mariadb.service mysql.service rohmad-queue-worker.service
+
+[Service]
+User=www
+Group=www
+WorkingDirectory=/var/www/rohmad/backend
+ExecStart=/www/server/php/84/bin/php artisan schedule:work
+Restart=always
+RestartSec=60
+Environment=APP_ENV=production
+StandardOutput=append:/var/www/rohmad/backend/storage/logs/scheduler.log
+StandardError=append:/var/www/rohmad/backend/storage/logs/scheduler.log
+
+[Install]
+WantedBy=multi-user.target
