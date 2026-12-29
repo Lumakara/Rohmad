@@ -47,6 +47,19 @@ return [
             'report' => false,
         ],
 
+        'seafile' => [
+            'driver' => 'sftp',
+            'host' => env('SEAFILE_SFTP_HOST', '127.0.0.1'),
+            'port' => (int) env('SEAFILE_SFTP_PORT', 22),
+            'username' => env('SEAFILE_SFTP_USERNAME'),
+            'privateKey' => env('SEAFILE_SFTP_PRIVATE_KEY'),
+            'passphrase' => env('SEAFILE_SFTP_PASSPHRASE'),
+            'root' => env('SEAFILE_SFTP_ROOT', 'rohmad_sftp'),
+            'timeout' => (int) env('SEAFILE_SFTP_TIMEOUT', 30),
+            'throw' => false,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
