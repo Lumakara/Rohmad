@@ -16,7 +16,7 @@ const MODES: { id: ThemeMode; label: string; icon: typeof Sun }[] = [
   { id: 'system', label: 'Sistem', icon: Monitor },
 ]
 
-/** Toggle Light / Dark / System; default Light, persist di localStorage. */
+/** Toggle Light / Dark / System; default Light, state di memori modul. */
 export function ThemeToggle({ compact }: { compact?: boolean }) {
   const [mode, setMode] = useState<ThemeMode>(() => initTheme())
 

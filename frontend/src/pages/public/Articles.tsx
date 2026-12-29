@@ -21,33 +21,17 @@ import { articleCategories, articles } from '../../data/articles'
 import { articlePhoto, articlePhotoFallback } from '../../data/media'
 import { formatDate } from '../../lib/i18n'
 import { play } from '../../lib/sound'
+import { getSaved, toggleSaved } from '../../lib/bookmarks'
 import type { Article } from '../../data/types'
 
 import { Seo } from '../../components/Seo'
 
-const BOOKMARK_KEY = 'sapahukum:artikel-tersimpan'
-
 function useBookmarks() {
-  const [saved, setSaved] = useState<string[]>(() => {
-    try {
-      const raw = localStorage.getItem(BOOKMARK_KEY)
-      return raw ? (JSON.parse(raw) as string[]) : []
-    } catch {
-      return []
-    }
-  })
+  const [saved, setSaved] = useState<string[]>(() => getSaved())
 
   const toggle = useCallback((slug: string) => {
     play('swap')
-    setSaved((prev) => {
-      const next = prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug]
-      try {
-        localStorage.setItem(BOOKMARK_KEY, JSON.stringify(next))
-      } catch {
-        /* mode privat / kuota penuh — bookmark tetap jalan di sesi ini */
-      }
-      return next
-    })
+    setSaved(toggleSaved(slug))
   }, [])
 
   return { saved, toggle }

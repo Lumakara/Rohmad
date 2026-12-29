@@ -1,7 +1,7 @@
 /**
  * Data admin yang bisa diubah (Putaran 20B).
  *
- * Sumber data: seed lokal + localStorage. Tidak ada klien database di browser;
+ * Sumber data: seed lokal di memori modul. Tidak ada klien database di browser;
  * otorisasi dan persistensi canonical tetap di backend Laravel.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -153,9 +153,7 @@ const seedServiceRows: AdminServiceRow[] = seedServices.map((s) => ({
 
 const seedInvoiceRows: InvoiceRow[] = []
 
-/* ------------------------------- Storage key ------------------------------ */
-
-const LOCAL_KEY = 'rohmad:admin-crud'
+/* ------------------------------- State memori ------------------------------ */
 
 interface LocalCache {
   clients: AdminClientRow[]
@@ -165,43 +163,28 @@ interface LocalCache {
   services: AdminServiceRow[]
 }
 
+/** Semua state admin hidup di memori proses tab; tidak ada persistensi browser. */
+let cache: LocalCache = {
+  clients: seedClientRows,
+  advocates: seedAdvocateRows,
+  articles: seedArticleRows,
+  invoices: seedInvoiceRows,
+  services: seedServiceRows,
+}
+
 function readLocal(): LocalCache {
-  const base: LocalCache = {
-    clients: seedClientRows,
-    advocates: seedAdvocateRows,
-    articles: seedArticleRows,
-    invoices: seedInvoiceRows,
-    services: seedServiceRows,
-  }
-  try {
-    const raw = localStorage.getItem(LOCAL_KEY)
-    if (!raw) return base
-    const parsed = JSON.parse(raw) as Partial<LocalCache>
-    return {
-      clients: parsed.clients ?? base.clients,
-      advocates: parsed.advocates ?? base.advocates,
-      articles: parsed.articles ?? base.articles,
-      invoices: parsed.invoices ?? base.invoices,
-      services: parsed.services ?? base.services,
-    }
-  } catch {
-    return base
-  }
+  return cache
 }
 
 function writeLocal(data: LocalCache) {
-  try {
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(data))
-  } catch {
-    /* mode privat */
-  }
+  cache = data
 }
 
 /* ------------------------------ Hook generik ------------------------------ */
 
 export type SaveResult<T = unknown> = { ok: true; data?: T } | { ok: false; error: string }
 
-/** State tabel admin: seed lokal + localStorage. Mode selalu 'local'. */
+/** State tabel admin: seed lokal di memori modul. Mode selalu 'local'. */
 function useCrudTable<T>(fallback: T[]) {
   const [rows, setRows] = useState<T[]>(() => fallback)
   const [mode] = useState<DataMode>('local')

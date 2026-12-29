@@ -1,0 +1,12 @@
+# Checklist
+- [ ] Network browser: data hanya dari api.rohmad.web.id
+- [ ] Tambah/ubah/hapus di admin tercermin di MySQL VPS dan web publik
+- [ ] Hapus data browser, login lagi: data tetap ada
+- [ ] Browser lain melihat data yang sama
+- [ ] API mati: tampil error, bukan data lama
+- [ ] Tanpa login endpoint admin ditolak (401/403)
+- [ ] File tidak bisa dibuka tanpa izin; URL kedaluwarsa ditolak
+- [ ] File > 5 MB, tipe palsu, dan file uji EICAR ditolak
+- [ ] Form kontak EmailJS terkirim
+- [ ] Bundle tidak berisi rahasia atau supabase
+- [ ] Semua halaman jalan di HP dan desktop, refresh tidak 404

@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { DecryptedText, SplitText } from '../../components/Bits'
 import { RevealSection, StaggerGrid, StaggerItem } from '../../components/MotionPrimitives'
 import { PublicHero } from '../../components/PublicHero'
+import { SeoFallback } from '../../components/Seo'
 import { HoverMagnetText, Tilt3DCard } from '../../components/Ultra'
 import { useHorizontalSwipe } from '../../lib/ultraHooks'
 import { serviceCategories, services } from '../../data/services'
@@ -313,6 +314,7 @@ export default function About() {
 
   return (
     <>
+      <SeoFallback title="Tentang Rohmad — Kantor Hukum" />
       <PublicHero
         eyebrow="Tentang Rohmad"
         bg="/media/b-h3.webp"

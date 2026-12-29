@@ -9,9 +9,7 @@
  * butuh HTML mentah yang sudah berisi metadata per URL untuk crawler tanpa JS.
  */
 import { useEffect } from 'react'
-
-const SITE = 'https://masgib.rohmad.my.id'
-const BRAND = 'Rohmad'
+import { SITE_URL as SITE, BRAND } from '../lib/site'
 
 export type SeoInput = {
   title?: string
@@ -19,6 +17,7 @@ export type SeoInput = {
   path?: string
   image?: string
   type?: 'website' | 'article'
+  noindex?: boolean
   jsonLd?: Record<string, unknown> | Record<string, unknown>[]
 }
 
@@ -43,8 +42,8 @@ const upsertLink = (rel: string, href: string) => {
 }
 
 const setJsonLd = (data: SeoInput['jsonLd']) => {
+  if (data === undefined) return
   document.head.querySelectorAll('script[data-seo-jsonld]').forEach((n) => n.remove())
-  if (!data) return
   const arr = Array.isArray(data) ? data : [data]
   for (const item of arr) {
     const s = document.createElement('script')
@@ -55,60 +54,69 @@ const setJsonLd = (data: SeoInput['jsonLd']) => {
   }
 }
 
-export function Seo({ title, description, path = '/', image, type = 'website', jsonLd }: SeoInput) {
+/** Efek murni ke <head>. Dipanggil dari effect, bukan hook. */
+const applySeo = ({
+  title,
+  description,
+  path = '/',
+  image,
+  type = 'website',
+  noindex,
+  jsonLd,
+}: SeoInput) => {
+  const fullTitle = title ? `${title} — ${BRAND}` : `${BRAND} — Layanan Hukum yang Jelas dan Terarah`
+  const desc =
+    description ??
+    'Rohmad — kantor hukum yang menghubungkan calon klien dengan layanan hukum yang jelas, terarah, dan transparan.'
+  const url = `${SITE}${path.startsWith('/') ? path : `/${path}`}`
+  document.title = fullTitle
+  upsertMeta('description', desc)
+  upsertMeta('robots', noindex ? 'noindex, nofollow' : 'index, follow')
+  upsertMeta('og:title', fullTitle, 'property')
+  upsertMeta('og:description', desc, 'property')
+  upsertMeta('og:url', url, 'property')
+  upsertMeta('og:type', type === 'article' ? 'article' : 'website', 'property')
+  upsertMeta('twitter:card', 'summary_large_image')
+  upsertMeta('twitter:title', fullTitle)
+  upsertMeta('twitter:description', desc)
+  if (image) {
+    upsertMeta('og:image', image, 'property')
+    upsertMeta('twitter:image', image)
+  }
+  if (noindex) document.head.querySelector('link[rel="canonical"]')?.remove()
+  else upsertLink('canonical', url)
+  setJsonLd(jsonLd)
+}
+
+/* Effect anak jalan sebelum effect induk (PublicLayout). Layout memakai
+   <SeoFallback>, jadi penanda ini mencegah layout menimpa title/canonical halaman. */
+let claimed = false
+
+export function Seo(props: SeoInput) {
+  const { title, description, path, image, type, noindex, jsonLd } = props
   useEffect(() => {
-    const fullTitle = title ? `${title} — ${BRAND}` : `${BRAND} — Layanan Hukum yang Jelas dan Terarah`
-    const desc =
-      description ??
-      'Rohmad — kantor hukum yang menghubungkan calon klien dengan layanan hukum yang jelas, terarah, dan transparan.'
-    const url = `${SITE}${path.startsWith('/') ? path : `/${path}`}`
-    document.title = fullTitle
-    upsertMeta('description', desc)
-    upsertMeta('og:title', fullTitle, 'property')
-    upsertMeta('og:description', desc, 'property')
-    upsertMeta('og:url', url, 'property')
-    upsertMeta('og:type', type === 'article' ? 'article' : 'website', 'property')
-    upsertMeta('twitter:card', 'summary_large_image')
-    upsertMeta('twitter:title', fullTitle)
-    upsertMeta('twitter:description', desc)
-    if (image) {
-      upsertMeta('og:image', image, 'property')
-      upsertMeta('twitter:image', image)
-    }
-    upsertLink('canonical', url)
-    setJsonLd(jsonLd)
-  }, [title, description, path, image, type, jsonLd])
+    claimed = true
+    applySeo(props)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [title, description, path, image, type, noindex, jsonLd])
   return null
 }
 
-export const ORGANIZATION_LD = {
-  '@context': 'https://schema.org',
-  '@type': 'LegalService',
-  name: 'Rohmad — Kantor Hukum',
-  alternateName: 'Rohmad',
-  url: `${SITE}/`,
-  legalName: 'Rohmad — Kantor Hukum',
-  description:
-    'Kantor hukum yang menghubungkan calon klien dengan layanan hukum yang jelas, terarah, dan transparan.',
-  areaServed: 'ID',
-  contactPoint: {
-    '@type': 'ContactPoint',
-    telephone: '+62-858-1379-6900',
-    email: 'humanbyy19@gmail.com',
-    contactType: 'customer service',
-    areaServed: 'ID',
-    availableLanguage: 'Indonesian',
-  },
-  sameAs: [
-    'https://instagram.com/rohmad.law',
-    'https://www.tiktok.com/@rohmad.law',
-    'https://www.linkedin.com/company/rohmad-law',
-  ],
+/** Fallback untuk route publik tanpa <Seo> sendiri (kebijakan, login, 404, dll). */
+export function SeoFallback(props: Omit<SeoInput, 'path' | 'jsonLd'>) {
+  const { title, description, noindex } = props
+  useEffect(() => {
+    if (claimed) return
+    claimed = true
+    applySeo({ ...props, path: window.location.pathname })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [title, description, noindex])
+  return null
 }
 
-/**
- * Catatan: telepon & email diambil dari data kontak situs (`pages/public/Contact.tsx`).
- * `sameAs` belum terverifikasi — ganti setelah pemilik konfirmasi akun resmi.
- */
+/** Reset penanda tiap ganti route — Seo halaman baru akan mengklaim ulang. */
+export function resetSeoClaim() {
+  claimed = false
+}
 
 export const siteUrl = SITE

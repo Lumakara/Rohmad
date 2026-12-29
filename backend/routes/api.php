@@ -111,8 +111,11 @@ Route::middleware('web')->group(function () {
     Route::middleware('auth:sanctum')->get('/portal/data', [PortalController::class, 'data']);
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/matters/{matter}/documents', [DocumentController::class, 'index']);
-        Route::post('/matters/{matter}/documents', [DocumentController::class, 'store']);
-        Route::get('/documents/{document}/download', [DocumentController::class, 'download']);
+        Route::post('/matters/{matter}/documents', [DocumentController::class, 'store'])
+            ->name('documents.store')
+            ->middleware('throttle:5,1');
+        Route::get('/documents/{document}/download', [DocumentController::class, 'download'])
+            ->name('documents.download');
         Route::delete('/documents/{document}', [DocumentController::class, 'destroy']);
     });
 });

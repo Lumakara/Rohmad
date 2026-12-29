@@ -35,3 +35,14 @@ backend/database/*.sqlite
 backend/.env
 backend/.env.*
 !.backend/.env.example
+
+# --- infra artifacts (jangan commit) ---
+scripts/*.key
+scripts/*.pem
+scripts/*.csr
+scripts/cf_origin_*.json
+.diag_*.sh
+vps_*.sh
+scripts/vps_*.sh
+served*.js
+apex*.html

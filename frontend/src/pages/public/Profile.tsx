@@ -9,6 +9,7 @@ import {
 } from '../../data/operations'
 import type { Client, DocumentStatusRecord, ClientProgressNote, MessageRecord } from '../../data/types'
 import { useClientPortal } from '../../lib/clientPortal'
+import { SeoFallback } from '../../components/Seo'
 import { matterStatusMap, docStatusMap, appointmentStatusMap } from '../../lib/status'
 import { formatDate, formatDateShort } from '../../lib/i18n'
 import { Badge, Alert, Tabs, Modal, DetailList, EmptyState } from '../../components/ui'
@@ -159,6 +160,7 @@ export default function Profile() {
 
   return (
     <>
+      <SeoFallback title="Profil Klien — Rohmad" noindex />
       <div className="page-head">
         <div>
           <span className="eyebrow">Profil Anda</span>

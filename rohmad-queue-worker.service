@@ -1,0 +1,18 @@
+[Unit]
+Description=Rohmad Laravel Queue Worker
+After=network.target mariadb.service mysql.service
+
+[Service]
+User=www
+Group=www
+WorkingDirectory=/var/www/rohmad/backend
+ExecStart=/www/server/php/84/bin/php artisan queue:work --sleep=3 --tries=3 --max-time=3600
+Restart=always
+RestartSec=5
+Environment=APP_ENV=production
+# Hindari log diletakkan di root-owned storage; sudah di-chown ke www:www
+StandardOutput=append:/var/www/rohmad/backend/storage/logs/queue-worker.log
+StandardError=append:/var/www/rohmad/backend/storage/logs/queue-worker.log
+
+[Install]
+WantedBy=multi-user.target

@@ -1,58 +1,56 @@
 /**
- * Admin auth untuk /admin — sesi demo lokal.
- *
- * Tanpa backend auth admin, sesi disimpan di sessionStorage. UI harus
- * menjelaskan bahwa ini bukan keamanan sungguhan.
+ * Admin auth untuk /admin — sesi melalui API Laravel (cookie Sanctum).
  */
 import { useEffect, useState } from 'react'
+import { apiLogin, apiLogout, apiMe, isApiConfigured } from '../lib/api'
 
 export type AdminRole = 'super_admin' | 'admin' | 'moderator' | 'viewer'
 
 export interface AdminSession {
   email: string
   role: AdminRole
-  /** 'demo' = simulasi lokal */
-  mode: 'demo'
+  /** 'demo' = simulasi lokal, 'real' = sesi server via cookie */
+  mode: 'demo' | 'real'
 }
 
-const DEMO_KEY = 'rohmad:admin-demo-session'
-
-const readDemo = (): AdminSession | null => {
-  try {
-    const raw = sessionStorage.getItem(DEMO_KEY)
-    return raw ? (JSON.parse(raw) as AdminSession) : null
-  } catch {
-    return null
-  }
-}
-
-const writeDemo = (session: AdminSession | null) => {
-  try {
-    if (session) sessionStorage.setItem(DEMO_KEY, JSON.stringify(session))
-    else sessionStorage.removeItem(DEMO_KEY)
-  } catch {
-    /* diabaikan */
-  }
-}
-
-export const isAdminAuthReal = () => false
+export const isAdminAuthReal = () => isApiConfigured()
 
 export async function getAdminSession(): Promise<AdminSession | null> {
-  return readDemo()
+  if (!isApiConfigured()) return null
+  const res = await apiMe()
+  if (res.ok && res.data) {
+    return {
+      email: res.data.email,
+      role: (res.data.role as AdminRole) ?? 'viewer',
+      mode: 'real',
+    }
+  }
+  return null
 }
 
 export async function signInAdmin(
   email: string,
   password: string,
 ): Promise<{ session: AdminSession | null; error: string | null }> {
-  void password
-  const session: AdminSession = { email: email || 'admin.demo@rohmad.invalid', role: 'super_admin', mode: 'demo' }
-  writeDemo(session)
-  return { session, error: null }
+  if (!isApiConfigured()) {
+    return { session: null, error: 'Backend API tidak dikonfigurasi (VITE_API_URL).' }
+  }
+  const res = await apiLogin(email, password)
+  if (!res.ok || !res.data) {
+    return { session: null, error: !res.ok ? res.error : 'Login gagal.' }
+  }
+  return {
+    session: {
+      email: res.data.email,
+      role: (res.data.role as AdminRole) ?? 'viewer',
+      mode: 'real',
+    },
+    error: null,
+  }
 }
 
 export async function signOutAdmin(): Promise<void> {
-  writeDemo(null)
+  if (isApiConfigured()) await apiLogout()
 }
 
 /** Hook kecil: sesi admin saat ini + status loading. */

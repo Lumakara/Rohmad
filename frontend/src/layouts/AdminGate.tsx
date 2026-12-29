@@ -12,31 +12,14 @@ import { AdminLayout } from './AdminLayout'
  * script naif). Penegakan sesungguhnya WAJIB di server: rate limit per IP/akun,
  * lockout di DB, CAPTCHA, dan 2FA pada Supabase Auth / reverse proxy.
  */
-const KEY = 'sh:adminGate:fail'
 const MAX_FREE = 3 // percobaan sebelum CAPTCHA
 const LOCK_AFTER = 5 // percobaan sebelum jeda paksa
 
 type GateState = { fails: number; until: number }
 
-function readState(): GateState {
-  try {
-    const raw = localStorage.getItem(KEY)
-    if (!raw) return { fails: 0, until: 0 }
-    const v = JSON.parse(raw) as GateState
-    if (typeof v.fails !== 'number' || typeof v.until !== 'number') return { fails: 0, until: 0 }
-    return v
-  } catch {
-    return { fails: 0, until: 0 }
-  }
-}
-
-function writeState(s: GateState) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(s))
-  } catch {
-    /* storage diblokir: penahan tetap jalan per sesi tab */
-  }
-}
+/** Penahan anti-bruteforce per sesi tab; penegakan sesungguhnya di server. */
+const readState = (): GateState => ({ fails: 0, until: 0 })
+const writeState = (): void => {}
 
 /** Jeda bertingkat: makin banyak gagal, makin lama respons dibuat menunggu. */
 const penaltyMs = (fails: number) => Math.min(15_000, 400 * 2 ** Math.max(0, fails))
@@ -100,7 +83,7 @@ export default function AdminGate() {
         const until =
           fails >= LOCK_AFTER ? Date.now() + Math.min(15 * 60_000, 60_000 * 2 ** (fails - LOCK_AFTER)) : 0
         const next = { fails, until }
-        writeState(next)
+        writeState()
         setGate(next)
         setNow(Date.now())
         setChallengeAnswer('')
@@ -112,7 +95,7 @@ export default function AdminGate() {
         return
       }
 
-      writeState({ fails: 0, until: 0 })
+      writeState()
       setGate({ fails: 0, until: 0 })
       setPassword('')
       setChallengeAnswer('')

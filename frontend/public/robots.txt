@@ -1,15 +1,18 @@
 User-agent: *
 Allow: /
 
-Disallow: /p7Qk2vX9aF/
-Disallow: /admin/
-Disallow: /login
-Disallow: /masuk
+# Area pribadi — jangan dirayapi (bukan kontrol akses; otorisasi tetap di server).
 Disallow: /profil
-Disallow: /konsultasi
+Disallow: /masuk
+
+# Endpoint API internal; katalog publik tetap terbuka lewat Allow di bawah.
+Disallow: /api/
 
 Allow: /api/services
 Allow: /api/public/articles
 Allow: /api/public/matters
+
+# Catatan: lokasi dashboard admin tidak dicantumkan di sini agar tidak bocor
+# ke publik. Perlindungannya autentikasi server-side + noindex on-page.
 
 Sitemap: https://masgib.rohmad.my.id/sitemap.xml

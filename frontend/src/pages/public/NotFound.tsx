@@ -1,8 +1,11 @@
 import { Link } from 'react-router-dom'
 import { EmptyState } from '../../components/ui'
+import { SeoFallback } from '../../components/Seo'
 
 export default function NotFound() {
   return (
+    <>
+    <SeoFallback title="Halaman tidak ditemukan" noindex />
     <div className="section">
       <div className="container">
         <EmptyState
@@ -21,5 +24,6 @@ export default function NotFound() {
         />
       </div>
     </div>
+    </>
   )
 }

@@ -1,8 +1,10 @@
 import { PublicHero } from '../../components/PublicHero'
+import { SeoFallback } from '../../components/Seo'
 
 export default function TermsOfService() {
   return (
     <>
+      <SeoFallback title="Syarat & Ketentuan — Rohmad" />
       <PublicHero
         eyebrow="Syarat & Ketentuan"
         bg="/media/b-h5.webp"

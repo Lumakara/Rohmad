@@ -1,20 +1,15 @@
 /**
  * Tema Light / Dark / System. Default Light (Editorial Cream).
- * Disimpan di localStorage, diterapkan lewat `data-theme` pada <html>.
+ * Disimpan di memori tab, diterapkan lewat `data-theme` pada <html>.
  */
 
 export type ThemeMode = 'light' | 'dark' | 'system'
 
-const KEY = 'rohmad:theme'
+/* Tema hidup di memori tab; default Light (Editorial Cream). */
+let themeMode: ThemeMode = 'light'
 
 export function readTheme(): ThemeMode {
-  try {
-    const raw = localStorage.getItem(KEY)
-    if (raw === 'dark' || raw === 'light' || raw === 'system') return raw
-  } catch {
-    /* mode privat */
-  }
-  return 'light'
+  return themeMode
 }
 
 export function resolveTheme(mode: ThemeMode): 'light' | 'dark' {
@@ -31,11 +26,7 @@ export function applyTheme(mode: ThemeMode): void {
 }
 
 export function saveTheme(mode: ThemeMode): void {
-  try {
-    localStorage.setItem(KEY, mode)
-  } catch {
-    /* mode privat */
-  }
+  themeMode = mode
   applyTheme(mode)
 }
 

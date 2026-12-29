@@ -3,24 +3,14 @@ import { Link, useParams } from 'react-router-dom'
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { ArrowRight, Bookmark, BookmarkCheck, Check, Clock, Link2 } from 'lucide-react'
 import { Alert, EmptyState } from '../../components/ui'
-import { Seo } from '../../components/Seo'
+import { Seo, siteUrl } from '../../components/Seo'
 import { DotGrid, SpotlightCard } from '../../components/Bits'
 import { articleBySlug, articles } from '../../data/articles'
 import { articlePhoto, articlePhotoFallback } from '../../data/media'
 import { services } from '../../data/services'
 import { formatDate } from '../../lib/i18n'
 import { play } from '../../lib/sound'
-
-const BOOKMARK_KEY = 'rohmad:artikel-tersimpan'
-
-function readSaved(): string[] {
-  try {
-    const raw = localStorage.getItem(BOOKMARK_KEY)
-    return raw ? (JSON.parse(raw) as string[]) : []
-  } catch {
-    return []
-  }
-}
+import { toggleSaved, getSaved } from '../../lib/bookmarks'
 
 export default function ArticleDetail() {
   const { slug } = useParams()
@@ -42,7 +32,7 @@ export default function ArticleDetail() {
   const photoY = useTransform(heroProgress, [0, 1], ['0%', '18%'])
   const photoScale = useTransform(heroProgress, [0, 1], [1, 1.08])
 
-  const [saved, setSaved] = useState<string[]>(readSaved)
+  const [saved, setSaved] = useState<string[]>(() => getSaved())
   const [copied, setCopied] = useState(false)
 
   if (!article) {
@@ -69,13 +59,7 @@ export default function ArticleDetail() {
 
   const toggleBookmark = () => {
     play('swap')
-    const next = isSaved ? saved.filter((s) => s !== article.slug) : [...saved, article.slug]
-    setSaved(next)
-    try {
-      localStorage.setItem(BOOKMARK_KEY, JSON.stringify(next))
-    } catch {
-      /* penyimpanan penuh / mode privat */
-    }
+    setSaved(toggleSaved(article.slug))
   }
 
   const copyLink = async () => {
@@ -91,13 +75,26 @@ export default function ArticleDetail() {
   return (
     <>
       {article ? (
-        <Seo
-          title={article.title}
-          description={article.excerpt}
-          path={`/artikel/${article.slug}`}
-          type="article"
-        />
-      ) : null}
+              <Seo
+                title={article.title}
+                description={article.excerpt}
+                path={`/artikel/${article.slug}`}
+                type="article"
+                jsonLd={{
+                  '@context': 'https://schema.org',
+                  '@type': 'Article',
+                  headline: article.title,
+                  description: article.excerpt,
+                  datePublished: article.publishedAt,
+                  dateModified: article.publishedAt,
+                  author: { '@type': 'Person', name: article.authorName },
+                  publisher: { '@type': 'Organization', name: 'Rohmad — Kantor Hukum' },
+                  url: `${siteUrl}/artikel/${article.slug}`,
+                  keywords: article.keywords.join(', '),
+                  inLanguage: 'id-ID',
+                }}
+              />
+            ) : null}
       {reduce ? null : (
         <motion.div
           className="reading-progress"

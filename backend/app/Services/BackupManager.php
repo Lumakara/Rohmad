@@ -145,10 +145,10 @@ class BackupManager
         $canary = false;
         for ($i = 0; $i < $zip->numFiles; $i++) {
             $name = (string) $zip->getNameIndex($i);
-            if (str_ends_with($name, '.sqlite') || str_ends_with($name, '.db') || str_ends_with($name, 'database.sqlite')) {
+            if (str_ends_with($name, '.sqlite') || str_ends_with($name, '.db') || str_ends_with($name, 'database.sqlite') || str_ends_with($name, '.sql')) {
                 $hasSqlite = true;
             }
-            if (str_contains($name, 'canary') || str_contains($name, '.env')) {
+            if (str_contains($name, 'canary') || str_contains($name, '.env') || str_ends_with($name, 'artisan') || str_ends_with($name, 'composer.json')) {
                 $canary = true;
             }
             if ($zip->locateName($name) === false) {
@@ -248,7 +248,11 @@ class BackupManager
         $out = $tmpDir.'/'.md5($source['type']).'.bin';
 
         if ($source['type'] === 'database') {
-            $db = (string) config('database.connections.'.config('database.default').'.database', '');
+            $driver = (string) config('database.default');
+            if (in_array($driver, ['mysql', 'mariadb'], true)) {
+                return $this->dumpMysql($out);
+            }
+            $db = (string) config('database.connections.'.$driver.'.database', '');
             if (! is_file($db)) {
                 return null;
             }
@@ -281,6 +285,46 @@ class BackupManager
             return null;
         }
         return $tmp;
+    }
+
+    /**
+     * Dump MySQL/MariaDB lewat mysqldump host. Kredensial dari config database
+     * (MYSQL_PWD supaya password tidak muncul di ps).
+     */
+    private function dumpMysql(string $out): ?string
+    {
+        $conn = (string) config('database.default');
+        $cfg = (array) config('database.connections.'.$conn, []);
+        $host = (string) ($cfg['host'] ?? '127.0.0.1');
+        $port = (string) ($cfg['port'] ?? '3306');
+        $db = (string) ($cfg['database'] ?? '');
+        $user = (string) ($cfg['username'] ?? '');
+        $pass = (string) ($cfg['password'] ?? '');
+        if ($db === '' || $user === '') {
+            return null;
+        }
+
+        $cmd = sprintf(
+            'mysqldump -h %s -P %s -u %s --single-transaction --no-tablespaces --skip-comments --skip-lock-tables %s 2>/dev/null',
+            escapeshellarg($host),
+            escapeshellarg($port),
+            escapeshellarg($user),
+            escapeshellarg($db)
+        );
+
+        // jalankan via proc_open, tulis stdout ke file, env MYSQL_PWD
+        $descriptors = [1 => ['file', $out, 'w'], 2 => ['file', '/dev/null', 'w']];
+        $env = ['MYSQL_PWD' => $pass, 'PATH' => getenv('PATH') ?: '/usr/bin:/bin'];
+        $proc = @proc_open($cmd, $descriptors, $pipes, null, $env);
+        if (! is_resource($proc)) {
+            return null;
+        }
+        $code = proc_close($proc);
+        if ($code !== 0 || ! is_file($out) || filesize($out) === 0) {
+            @unlink($out);
+            return null;
+        }
+        return $out;
     }
 
     private function addDir(\ZipArchive $zip, string $dir, string $prefix, array $excludes): void
