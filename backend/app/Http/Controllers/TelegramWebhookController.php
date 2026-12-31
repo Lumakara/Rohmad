@@ -22,7 +22,12 @@ class TelegramWebhookController extends Controller
         $secret = (string) config('telegram.monitoring.webhook_secret');
         $received = (string) $request->header('X-Telegram-Bot-Api-Secret-Token', '');
 
-        if ($secret !== '' && $received !== $secret) {
+        // Fail-closed: secret wajib dikonfigurasi dan request tanpa secret selalu ditolak.
+        if ($secret === '') {
+            Log::error('Telegram webhook ditolak: TELEGRAM_WEBHOOK_SECRET belum diset');
+            return response()->json(['ok' => false], 403);
+        }
+        if (!hash_equals($secret, $received)) {
             Log::warning('Telegram webhook ditolak: secret token tidak cocok');
             return response()->json(['ok' => false], 403);
         }
