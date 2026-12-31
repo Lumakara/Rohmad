@@ -51,3 +51,6 @@ scripts/fix_*.sh
 scripts/probe_*.sh
 scripts/switch_fpm*.sh
 scripts/install_*.sh
+
+# audit workspace (local clones)
+audit/
