@@ -94,8 +94,10 @@ class AuthController extends Controller
                 $token,
                 now()->addMinutes(60)
             );
-            // Simulasi kirim email (MAIL_MAILER=log) — isi token ke log.
-            \Illuminate\Support\Facades\Log::info("Password reset token for {$user->email}: {$token}");
+            // ponytail: MAIL_MAILER=log masih aktif; token TIDAK ditulis ke log (secret exposure).
+            // Untuk pengiriman nyata, konfigurasi SMTP di .env (MAIL_MAILER=smtp) dan ganti baris ini
+            // dengan Mail::send(new PasswordResetMail($user, $token)).
+            \Illuminate\Support\Facades\Log::info("Password reset requested for {$user->email} (token not logged).");
         }
 
         return response()->json(['message' => 'Jika email terdaftar, link reset akan dikirim.']);

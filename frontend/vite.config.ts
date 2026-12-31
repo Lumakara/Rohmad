@@ -133,7 +133,6 @@ export default defineConfig(({ mode }) => {
         'framer-motion',
         'lucide-react',
         '@emailjs/browser',
-        '@supabase/supabase-js',
       ],
     },
     build: {

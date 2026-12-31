@@ -123,7 +123,6 @@ export interface PublicAiConfig {
   fallbackProvider: string
   isActive: boolean
   timeoutMs: number
-  /** true bila VITE_SUPABASE_URL tersedia sehingga proxy bisa dipanggil. */
   proxyReady: boolean
 }
 
