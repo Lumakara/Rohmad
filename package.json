@@ -6,7 +6,7 @@
     "dev": "npm --prefix frontend run dev",
     "build": "npm --prefix frontend run build",
     "lint": "npm --prefix frontend run lint",
-    "typecheck": "cd frontend && npx tsc -b",
+    "typecheck": "npm --prefix frontend run typecheck",
     "test": "node scripts/smoke-test.mjs",
     "check:rich": "node scripts/rich-text-check.mjs"
   }

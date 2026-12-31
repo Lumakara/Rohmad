@@ -40,10 +40,10 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Test
-        run: npm run test
-
       - name: Build
         run: npm run build
         env:
           VITE_API_URL: ${{ vars.VITE_API_URL }}
+
+      - name: Test
+        run: npm run test

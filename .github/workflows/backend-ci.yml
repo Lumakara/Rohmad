@@ -36,7 +36,7 @@ jobs:
         run: composer install --no-interaction --prefer-dist --no-progress
 
       - name: Run PHPUnit tests
-        run: vendor/bin/phpunit --testsuite=Unit --testsuite=Feature
+        run: vendor/bin/phpunit
         env:
           APP_ENV: testing
           CACHE_STORE: array
