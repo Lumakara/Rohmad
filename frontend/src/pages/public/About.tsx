@@ -28,27 +28,27 @@ const CATEGORY_ORDER: CategoryId[] = [
 const CATEGORY_PHOTO: Record<CategoryId, { src: string; fallback: string }> = {
   hukum: {
     src: '/media/galeri-lobi-kantor.jpg',
-    fallback: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=900&q=70',
+    fallback: '/media/galeri-ruang-konsultasi.jpg',
   },
   perdata: {
     src: '/media/galeri-dokumen-notaris.jpg',
-    fallback: 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=900&q=70',
+    fallback: '/media/galeri-perpustakaan-hukum.jpg',
   },
   pidana: {
     src: '/media/galeri-ruang-sidang.jpg',
-    fallback: 'https://images.unsplash.com/photo-1589578527966-fdac0f44566c?auto=format&fit=crop&w=900&q=70',
+    fallback: '/media/galeri-arsip-hukum.jpg',
   },
   bisnis: {
     src: '/media/galeri-ruang-kerja.jpg',
-    fallback: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=70',
+    fallback: '/media/galeri-gedung-kantor.jpg',
   },
   properti: {
     src: '/media/galeri-gedung-kantor.jpg',
-    fallback: 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=900&q=70',
+    fallback: '/media/galeri-perpustakaan-hukum.jpg',
   },
   administrasi: {
     src: '/media/galeri-arsip-hukum.jpg',
-    fallback: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=900&q=70',
+    fallback: '/media/galeri-ruang-konsultasi.jpg',
   },
 }
 

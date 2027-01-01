@@ -72,7 +72,9 @@ export function readHealthRows(): ApiHealthRow[] {
  */
 export async function runHealthCheck(): Promise<ApiHealthRow[]> {
   const started = performance.now()
-  const res = await fetch('/api/neoxr/ping', {
+  const apiBase = (import.meta.env.VITE_API_URL ?? '').trim().replace(/\/+$/, '')
+  const url = apiBase ? `${apiBase}/api/neoxr/ping` : '/api/neoxr/ping'
+  const res = await fetch(url, {
     credentials: 'include',
     signal: AbortSignal.timeout(20_000),
     headers: { accept: 'application/json' },

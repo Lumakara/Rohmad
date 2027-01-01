@@ -102,8 +102,10 @@ async function askProxy(
   messages: ChatMessage[],
   signal?: AbortSignal,
 ): Promise<ChatReply> {
+  const apiBase = (import.meta.env.VITE_API_URL ?? '').trim().replace(/\/+$/, '')
   const candidates: { url: string; headers: Record<string, string> }[] = []
-  // Proxy Vite dev (vite.config.ts) → api.neoxr.eu. Di build produksi 404 → dilewati.
+  // Produksi: backend Laravel di VPS (VITE_API_URL). Dev: proxy Vite /api/neoxr.
+  if (apiBase) candidates.push({ url: `${apiBase}/api/neoxr`, headers: {} })
   candidates.push({ url: '/api/neoxr', headers: {} })
   if (!candidates.length) throw new Error('Proxy belum dikonfigurasi')
 

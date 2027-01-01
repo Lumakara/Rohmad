@@ -197,7 +197,7 @@ body {
 .hero-bg {
   position: absolute;
   inset: 0;
-  background-image: url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2000&q=80');
+  background-image: url('/media/galeri-lobi-kantor.jpg');
   background-size: cover;
   background-position: center 30%;
   opacity: 0.55;

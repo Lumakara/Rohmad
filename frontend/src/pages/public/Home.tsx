@@ -174,11 +174,13 @@ const availabilityMap = {
   'tidak-bertugas': { label: 'Tidak bertugas', tone: 'off' as const },
 }
 
+/* Foto advokat: aset lokal galeri kantor (URL Unsplash lama sudah 404).
+   Bila kosong, ProfileCard memakai inisial. */
 const advocatePhoto: Record<string, string> = {
-  'adv-01': 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80',
-  'adv-02': 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=400&q=80',
-  'adv-03': 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=400&q=80',
-  'adv-04': 'https://images.unsplash.com/photo-1556157382-97eda2d62296?auto=format&fit=crop&w=400&q=80',
+  'adv-01': '/media/galeri-ruang-konsultasi.jpg',
+  'adv-02': '/media/galeri-ruang-sidang.jpg',
+  'adv-03': '/media/galeri-perpustakaan-hukum.jpg',
+  'adv-04': '/media/galeri-ruang-kerja.jpg',
 }
 
 

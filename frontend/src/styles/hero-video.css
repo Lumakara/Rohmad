@@ -27,7 +27,7 @@
 .hero-media .hero-bg {
   position: absolute;
   inset: 0;
-  background-image: url('https://images.pexels.com/videos/17154494/aerial-aerial-footage-africa-city-skyline-17154494.jpeg?auto=compress&cs=tinysrgb&w=1920');
+  background-image: url('/media/galeri-lobi-kantor.jpg');
   background-size: cover;
   background-position: center 40%;
   opacity: 1;

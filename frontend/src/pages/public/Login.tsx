@@ -149,30 +149,12 @@ export default function Login() {
       <DotGrid className="auth-dotgrid" />
       {/* Video latar + scrim dalam satu container; kartu mengambang di atasnya. */}
       <div className="auth-backdrop" aria-hidden="true">
-        {reduce ? (
-          <img
-            src="https://images.pexels.com/videos/17154494/aerial-aerial-footage-africa-city-skyline-17154494.jpeg?auto=compress&cs=tinysrgb&w=1600"
-            alt=""
-            loading="lazy"
-            decoding="async"
-          />
-        ) : (
-          <video
-            className="auth-video"
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            poster="https://images.pexels.com/videos/17154494/aerial-aerial-footage-africa-city-skyline-17154494.jpeg?auto=compress&cs=tinysrgb&w=1600"
-            tabIndex={-1}
-          >
-            <source
-              src="https://videos.pexels.com/video-files/4812214/4812214-hd_1920_1080_25fps.mp4"
-              type="video/mp4"
-            />
-          </video>
-        )}
+        <img
+          src="/media/galeri-lobi-kantor.jpg"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
         <span className="auth-backdrop-scrim" />
       </div>
 
