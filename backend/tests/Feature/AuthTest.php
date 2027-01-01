@@ -85,4 +85,31 @@ class AuthTest extends TestCase
             ->assertStatus(422)
             ->assertJsonValidationErrors(['email', 'password']);
     }
+
+    public function test_google_callback_state_salah_ditolak(): void
+    {
+        session()->put('oauth.google.state', 'benar');
+        $this->get('/api/auth/google/callback?state=salah&code=x')
+            ->assertRedirect(config('app.frontend_url') . '/login?error=google_csrf');
+    }
+
+    public function test_google_callback_buat_user_baru(): void
+    {
+        session()->put('oauth.google.state', 'state-abc');
+        $this->withoutExceptionHandling();
+
+        \Laravel\Socialite\Facades\Socialite::shouldReceive('driver')
+            ->with('google')->andReturnSelf()
+            ->shouldReceive('stateless')->andReturnSelf()
+            ->shouldReceive('user')->andReturn(new class {
+                public function getId() { return 'gid-123'; }
+                public function getName() { return 'G User'; }
+                public function getEmail() { return 'g@rohmad.local'; }
+                public function getNickname() { return null; }
+            });
+
+        $this->get('/api/auth/google/callback?state=state-abc&code=x')
+            ->assertRedirect();
+        $this->assertDatabaseHas('users', ['email' => 'g@rohmad.local', 'google_id' => 'gid-123']);
+    }
 }

@@ -137,7 +137,7 @@ class AuthController extends Controller
         return Socialite::driver('google')
             ->stateless()
             ->with(['state' => $state])
-            ->redirect()->getTargetUrl();
+            ->redirect();
     }
 
     /** Callback Google OAuth. Buat user baru jika belum ada, login session. */
@@ -155,15 +155,15 @@ class AuthController extends Controller
             return redirect(config('app.frontend_url', 'http://localhost:1234') . '/login?error=google_gagal');
         }
 
-        $user = User::firstOrCreate(
-            ['google_id' => $googleUser->getId()],
-            [
-                'name' => $googleUser->getName(),
-                'email' => $googleUser->getEmail(),
-                'password' => Hash::make(\Illuminate\Support\Str::random(24)),
-                'role' => 'klien',
-            ]
-        );
+        $email = $googleUser->getEmail();
+        $user = User::firstOrNew(['email' => $email]);
+        $user->google_id = $googleUser->getId();
+        $user->name = $googleUser->getName() ?: $googleUser->getNickname() ?: $email;
+        if (! $user->exists) {
+            $user->password = Hash::make(\Illuminate\Support\Str::random(24));
+            $user->role = 'klien';
+        }
+        $user->save();
 
         auth()->login($user, true);
         $request->session()->regenerate();
